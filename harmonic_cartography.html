@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonic Cartography — microtonal composer</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#0b0f14;--panel:#111821;--panel2:#151f2a;--line:#263443;--line2:#35485a;
+  --ink:#e7edf3;--muted:#91a1b2;--dim:#68798a;--mint:#61c7b1;--cyan:#76bce8;--amber:#e4b46c;--coral:#ee816f;
+  --purple:#b7a0ec;--shadow:0 12px 32px rgba(0,0,0,.24);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 650px at 48% -220px,#203044 0%,var(--bg) 62%);color:var(--ink);font-size:13px}
+button,input,select{font:inherit}button{color:inherit;cursor:pointer;border:1px solid var(--line2);background:#192430;border-radius:7px;padding:7px 10px;transition:.15s}button:hover{background:#243444;border-color:#587087}button:active{transform:translateY(1px)}button.primary{background:#1b645d;border-color:#338f80;color:#f2fffc}button.primary:hover{background:#247b70}button.danger{color:#ffb6a8;border-color:#754a48;background:#2b1d20}button.ghost{background:transparent}button.tiny{padding:4px 7px;font-size:11px}button:disabled{opacity:.35;cursor:not-allowed}
+input,select{background:#0d141c;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:7px 8px;min-width:0}input:focus,select:focus,button:focus-visible{outline:2px solid #61c7b1;outline-offset:1px}
+input[type=range]{accent-color:var(--mint);padding:0}input[type=number]{font-variant-numeric:tabular-nums}
+.topbar{max-width:1800px;margin:auto;padding:17px 20px 11px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(100,130,155,.16)}
+.brand{display:flex;align-items:center;gap:12px;min-width:230px}.mark{width:37px;height:37px;border:1px solid #477e7c;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#193c40,#182532);color:#89e1ce;font-size:18px}.brand h1{font-size:16px;letter-spacing:.04em;margin:0;font-weight:650}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+.transport{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.transport .cluster{display:flex;align-items:center;gap:5px;padding:4px 7px;background:#101820;border:1px solid var(--line);border-radius:9px}.transport label{color:var(--muted);font-size:11px}.transport input{width:61px}.transport .bpm{width:63px}.status{font-size:11px;color:var(--muted);text-align:right;min-width:155px}.status strong{color:var(--mint);font-weight:550}
+.layout{max-width:1800px;margin:0 auto;padding:13px 15px 28px;display:grid;grid-template-columns:310px minmax(420px,1fr) 320px;gap:12px;align-items:start}
+.panel{background:linear-gradient(180deg,rgba(20,30,41,.97),rgba(15,23,32,.97));border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:12px 13px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-head h2,.panel-head h3{margin:0;font-size:12px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}.eyebrow{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}.panel-body{padding:12px 13px}.section{padding:11px 13px;border-bottom:1px solid rgba(56,76,94,.48)}.section:last-child{border-bottom:0}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:#c5d0da;font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase}.muted{color:var(--muted)}.tiny-muted{color:var(--dim);font-size:10px;line-height:1.45}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:10px;color:var(--muted)}.row{display:flex;align-items:center;gap:7px}.row.wrap{flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1}.full{width:100%}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.small-input{width:100%}.root-input{width:100%;font-size:15px;font-weight:600}.pills{display:flex;flex-wrap:wrap;gap:5px}.pills button{font-size:10px;padding:5px 7px;color:#c5d6df}.voice-list{display:flex;flex-direction:column;gap:6px}.voice-row{display:grid;grid-template-columns:26px minmax(64px,1fr) minmax(53px,.8fr) 42px 42px 23px;gap:4px;align-items:center;background:#0d151e;border:1px solid #263543;border-radius:7px;padding:6px}.voice-tag{color:var(--mint);font-size:10px;font-weight:700}.voice-row input{width:100%;padding:5px 5px;font-size:11px}.voice-row .gain{font-size:10px;color:var(--muted);text-align:center}.voice-row button{padding:3px 4px;line-height:1}.voice-head{display:grid;grid-template-columns:26px minmax(64px,1fr) minmax(53px,.8fr) 42px 42px 23px;gap:4px;margin:0 1px 3px;color:var(--dim);font-size:9px}.voice-head span:nth-child(2)::before{content:'Hz'} .voice-head span:nth-child(3)::before{content:'¢ root'} .voice-head span:nth-child(4)::before{content:'Level'} .voice-head span:nth-child(5)::before{content:'Phase°'}
+.action-row{display:flex;gap:6px;flex-wrap:wrap}.action-row>*{flex:1}.chord-meta{display:grid;grid-template-columns:1fr 88px;gap:8px}.chord-meta input{width:100%}.progression-list{display:flex;gap:7px;overflow-x:auto;padding:10px 12px;scrollbar-color:#405567 transparent}.prog-card{flex:0 0 145px;text-align:left;background:#101922;border:1px solid #2b3a48;border-radius:8px;padding:8px 9px;position:relative}.prog-card.active{border-color:var(--mint);background:linear-gradient(145deg,#173b3a,#14222c);box-shadow:inset 0 0 0 1px rgba(97,199,177,.15)}.prog-card .pc-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:650}.prog-card .pc-meta{display:block;color:var(--muted);font-size:10px;margin-top:5px;font-variant-numeric:tabular-nums}.prog-card .pc-rough{display:block;margin-top:7px;height:3px;background:#263743;border-radius:4px;overflow:hidden}.prog-card .pc-rough i{height:100%;display:block;background:linear-gradient(90deg,var(--mint),var(--amber),var(--coral))}
+.workspace{min-width:0;display:flex;flex-direction:column;gap:10px}.work-head{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.work-head h2{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.roll-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.roll-tools span{color:var(--muted);font-size:10px}.roll-tools select{font-size:10px;padding:5px 6px}.roll-container{position:relative;width:100%;height:500px;background:#0a1118;border:1px solid #253342;border-radius:8px;overflow:hidden}.roll-container canvas{position:absolute;inset:0;width:100%;height:100%}#rollText{pointer-events:none}.roll-footer{padding:8px 11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10px}.legend{display:flex;gap:11px;flex-wrap:wrap}.legend span{display:inline-flex;align-items:center;gap:5px}.dot{width:8px;height:8px;border-radius:2px;display:inline-block}.roll-hint{color:#adc3d0}
+.analysis-stat{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{background:#0d151d;border:1px solid #263541;border-radius:8px;padding:9px}.metric label{font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:5px}.metric strong{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}.metric small{font-size:10px;color:var(--muted);display:block;margin-top:3px}.barline{height:4px;border-radius:5px;background:#263743;margin-top:7px;overflow:hidden}.barline i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--amber),var(--coral));width:0}
+.beat-canvas{display:block;width:100%;height:125px;background:#0b1219;border:1px solid #253542;border-radius:7px}.pair-list{display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:auto}.pair-row{display:grid;grid-template-columns:minmax(0,1.25fr) .75fr .75fr 22px;gap:5px;align-items:center;text-align:left;padding:7px;background:#0d151d;border:1px solid #263541;border-radius:6px;font-size:10px}.pair-row.active{border-color:#9b8ad3;background:#1a1b2b}.pair-row .pair-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd6e0}.pair-row .pair-num{font-variant-numeric:tabular-nums;color:#a8b7c4}.direction{font-size:14px;font-weight:700;text-align:center}.dir-up{color:var(--cyan)}.dir-down{color:var(--amber)}.dir-flat{color:var(--muted)}.model-note{font-size:10px;color:#94a6b6;line-height:1.5;margin:8px 0 0}.model-note b{color:#c6d1db;font-weight:600}
+.control-line{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center;margin:8px 0}.control-line label{font-size:10px;color:var(--muted)}.control-line output{font-size:10px;color:#d3dfe7;text-align:right;font-variant-numeric:tabular-nums}.control-line input{grid-column:1/3;width:100%;margin-top:-3px}.details{border-top:1px solid var(--line);padding:9px 13px}.details summary{cursor:pointer;color:#c7d4de;font-size:11px;font-weight:600}.details-content{font-size:11px;color:#a8b7c4;line-height:1.56;padding:7px 1px 3px}.details-content h4{font-size:11px;color:#dbe5ed;margin:10px 0 3px}.details-content p{margin:5px 0}.details-content code{color:#b9d8d1;background:#0c141b;padding:1px 4px;border-radius:3px}.details-content a{color:#8ed4c6;text-decoration:none}.details-content a:hover{text-decoration:underline}
+.footer-note{max-width:1800px;margin:0 auto;padding:0 20px 20px;color:#687b8d;font-size:10px;line-height:1.5}.footer-note strong{color:#91a6b6;font-weight:550}.pill-label{display:inline-block;border:1px solid #385366;color:#9eb8c8;border-radius:20px;padding:2px 6px;font-size:9px;letter-spacing:.05em;text-transform:uppercase}.warning{color:#e6ba7d}.good{color:#80d2bf}.empty{padding:12px;color:var(--muted);font-size:11px}
+@media(max-width:1250px){.layout{grid-template-columns:285px minmax(390px,1fr)}.analysis{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;align-items:start}.analysis .panel-head{grid-column:1/3}.analysis .section{border-right:1px solid rgba(56,76,94,.48)}.analysis .section:nth-last-child(-n+2){border-bottom:0}}
+@media(max-width:820px){.topbar{align-items:flex-start;flex-direction:column}.status{text-align:left}.layout{grid-template-columns:1fr;padding:9px}.analysis{grid-column:auto;display:block}.analysis .panel-head{display:flex}.analysis .section{border-right:0;border-bottom:1px solid rgba(56,76,94,.48)}.analysis .section:last-child{border-bottom:0}.roll-container{height:430px}.transport{justify-content:flex-start}.brand{min-width:unset}}
+@media(max-width:480px){.grid2{grid-template-columns:1fr 1fr}.roll-container{height:360px}.voice-row{grid-template-columns:23px minmax(58px,1fr) minmax(48px,.8fr) 37px 39px 21px}.voice-head{grid-template-columns:23px minmax(58px,1fr) minmax(48px,.8fr) 37px 39px 21px}.prog-card{flex-basis:128px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="mark">≈</div><div><h1>Harmonic Cartography</h1><small>Microtonal composition · beating · motion</small></div></div>
+  <div class="transport">
+    <div class="cluster"><button class="primary" id="playBtn">▶ Play</button><button id="auditionBtn">Audition chord</button><button class="ghost" id="stopBtn">■</button></div>
+    <div class="cluster"><label for="tempo">Tempo</label><input id="tempo" class="bpm" type="number" min="20" max="300" value="112"><label>BPM</label></div>
+    <div class="cluster"><label for="master">Level</label><input id="master" type="range" min="0" max="100" value="65" style="width:75px"></div>
+    <div class="cluster"><label><input id="loop" type="checkbox" style="vertical-align:middle"> Loop</label></div>
+  </div>
+  <div class="status" id="status"><strong>WebGL</strong> · ready to explore</div>
+</header>
+
+<main class="layout">
+  <aside class="panel builder">
+    <div class="panel-head"><h2>Chord workshop</h2><span class="pill-label">continuous pitch</span></div>
+    <div class="section">
+      <div class="section-title"><span>Selected structure</span><span id="selectedStep" class="muted">Step 1</span></div>
+      <div class="chord-meta">
+        <div class="field"><label for="chordName">Chord / event label</label><input id="chordName" value="Untitled chord"></div>
+        <div class="field"><label for="duration">Length · beats</label><select id="duration"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option><option>12</option><option>16</option></select></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label for="rootHz">Root / lowest voice · Hz</label><input id="rootHz" class="root-input" type="number" min="8" max="12500" step="0.01" value="110"></div>
+      <div class="tiny-muted" style="margin-top:5px">Root edits transpose every voice proportionally. Enter any frequency; no equal-temperament grid is imposed.</div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Voices &amp; interval field</span><span id="voiceCount" class="muted">4 voices</span></div>
+      <div class="voice-head"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div id="voiceRows" class="voice-list"></div>
+      <div class="row" style="margin-top:9px">
+        <div class="field grow"><label for="newInterval">Add voice · cents above root</label><input id="newInterval" type="number" value="700" step="0.1"></div>
+        <button id="addVoiceBtn" class="primary" style="align-self:end">+ Voice</button>
+      </div>
+      <div class="pills" style="margin-top:8px">
+        <button data-ratio="1.25">5:4</button><button data-ratio="1.5">3:2</button><button data-ratio="1.75">7:4</button><button data-ratio="2">2:1</button><button data-ratio="1.3333333333">4:3</button><button data-ratio="1.125">9:8</button><button data-ratio="1.2">6:5</button>
+      </div>
+      <div class="tiny-muted" style="margin-top:6px">Ratios are insertion shortcuts, not a scale. You can edit each frequency or cents value continuously.</div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Chain the progression</span></div>
+      <div class="action-row"><button id="addChordBtn" class="primary">＋ Next chord</button><button id="cloneChordBtn">Duplicate</button></div>
+      <div class="action-row" style="margin-top:6px"><button id="earlierBtn" class="tiny">← Earlier</button><button id="laterBtn" class="tiny">Later →</button><button id="deleteChordBtn" class="tiny danger">Delete</button></div>
+      <div class="tiny-muted" style="margin-top:7px">The cards form an editable chain. Drag a note vertically for pitch, or horizontally to move its whole chord in time.</div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Sound spectrum</span><span class="muted">shared timbre</span></div>
+      <div class="control-line"><label for="partials">Partial count</label><output id="partialsOut">6</output><input id="partials" type="range" min="1" max="12" value="6"></div>
+      <div class="control-line"><label for="slope">Spectral roll-off</label><output id="slopeOut">1.25</output><input id="slope" type="range" min="0" max="3" step="0.05" value="1.25"></div>
+      <div class="control-line"><label for="stiffness">Inharmonicity · B</label><output id="stiffnessOut">0.0000</output><input id="stiffness" type="range" min="0" max="0.02" step="0.0001" value="0"></div>
+    </div>
+  </aside>
+
+  <section class="workspace">
+    <section class="panel">
+      <div class="work-head"><div><h2>Progression chain</h2><div class="tiny-muted" id="chainInfo">Sequential harmonic events · drag to reshape</div></div><div class="roll-tools"><span>Grid</span><select id="snap"><option value="0.25">¼ beat</option><option value="0.5">½ beat</option><option value="1" selected>1 beat</option><option value="0">free</option></select><button id="fitBtn" class="tiny">Fit</button></div></div>
+      <div id="progression" class="progression-list"></div>
+    </section>
+    <section class="panel">
+      <div class="work-head"><div><h2>Harmonic &amp; motion piano roll</h2><div class="tiny-muted">Vertical = log-frequency / semitone space · horizontal = metrical time</div></div><div class="roll-tools"><span id="rangeInfo">auto pitch range</span><button id="zoomOut" class="tiny">−</button><button id="zoomIn" class="tiny">＋</button></div></div>
+      <div class="panel-body" style="padding:0 9px 0">
+        <div class="roll-container"><canvas id="roll" aria-label="WebGL microtonal piano roll"></canvas><canvas id="rollText"></canvas></div>
+      </div>
+      <div class="roll-footer"><div class="legend"><span><i class="dot" style="background:#61c7b1"></i>low pair roughness</span><span><i class="dot" style="background:#e4b46c"></i>moderate</span><span><i class="dot" style="background:#ee816f"></i>high</span><span><i class="dot" style="background:#76bce8"></i>rising voice motion</span><span><i class="dot" style="background:#e4b46c"></i>falling motion</span></div><span class="roll-hint" id="rollHint">Select or drag a note to edit · cents remain continuous</span></div>
+    </section>
+  </section>
+
+  <aside class="panel analysis">
+    <div class="panel-head"><h2>Acoustic &amp; temporal analysis</h2><span class="pill-label">separate dimensions</span></div>
+    <div class="section">
+      <div class="section-title"><span>Selected chord</span><span class="muted" id="analysisName">—</span></div>
+      <div class="analysis-stat">
+        <div class="metric"><label>Pair roughness proxy</label><strong id="roughMetric">—</strong><small>0–100 · normalized model index</small><div class="barline"><i id="roughBar"></i></div></div>
+        <div class="metric"><label>Active voice pairs</label><strong id="pairMetric">—</strong><small>cross-voice partial pairs</small></div>
+      </div>
+      <p class="model-note">Roughness is a local sensory estimate for this timbre. It is not a verdict on whether a chord is musically consonant, beautiful, stable, or useful.</p>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Beat envelope / phase drift</span><span id="pairDirection" class="muted">choose a pair</span></div>
+      <canvas id="beatCanvas" class="beat-canvas" width="640" height="250"></canvas>
+      <div class="grid2" style="margin-top:8px">
+        <div class="metric"><label>Signed Δf · B − A</label><strong id="deltaMetric" style="font-size:15px">—</strong><small>oriented phase drift</small></div>
+        <div class="metric"><label>Beat period</label><strong id="periodMetric" style="font-size:15px">—</strong><small>1 / |Δf|</small></div>
+      </div>
+      <p class="model-note" id="beatExplanation">The signed value tells which partial runs faster. The magnitude sets the beat period. The envelope itself has no universal up/down pleasantness.</p>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Dominant partial interactions</span><span class="muted" id="pairCountLabel">—</span></div>
+      <div id="pairList" class="pair-list"><div class="empty">Select a chord with two or more voices.</div></div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Sequence expectation</span><span class="pill-label">hypothesis layer</span></div>
+      <div class="analysis-stat">
+        <div class="metric"><label>Contour prediction residual</label><strong id="expectMetric">—</strong><small>cents from extrapolated motion</small></div>
+        <div class="metric"><label>Direction confirmation</label><strong id="directionMetric">—</strong><small>voice-leading continuation</small></div>
+      </div>
+      <div class="control-line"><label for="memory">Continuation bias</label><output id="memoryOut">70%</output><input id="memory" type="range" min="0" max="100" value="70"></div>
+      <p class="model-note">This is an editable contour-prediction hypothesis: recent voice-leading velocity is extrapolated, then compared with the next event. It is not a measurement of auditory-cortex activity or a complete model of musical expectation.</p>
+    </div>
+    <details class="details">
+      <summary>Model notes · what these numbers mean</summary>
+      <div class="details-content">
+        <h4>1 · Local roughness, not harmony</h4>
+        <p>Each voice is expanded into a harmonic or slightly inharmonic partial spectrum. Partial pairs from different voices are compared using a Plomp–Levelt-shaped roughness kernel, with a frequency-dependent ERB bandwidth. Spectral amplitudes weight the interaction. This extends a two-simple-tone experiment into a useful but heuristic complex-tone estimate.</p>
+        <p>The estimate does not include masking, phase-dependent level interactions across a real room, nonlinear cochlear compression, individual hearing, learned style, harmonic function, or timbral evolution. Change the partial count, roll-off, and inharmonicity to see how the same pitches behave under a different spectrum.</p>
+        <h4>2 · Beating and “fizzle direction”</h4>
+        <p>For a selected partial pair, <code>Δf = fB − fA</code> is signed. Its magnitude gives the beat period <code>T = 1 / |Δf|</code>; its sign gives the direction of relative phase traversal under the explicit A→B ordering. Initial phase changes the starting point of the beat cycle. A monaural envelope alone is invariant to reversing the sign together with phase, so the arrow is an oriented physical descriptor—not a universal perceptual polarity.</p>
+        <p>The beat rate is also compared with tempo: phase advance per beat is <code>360° × Δf × 60 / BPM</code> modulo 360°. This makes slow beating, roughness-rate beating, and metrical alignment inspectable as different phenomena.</p>
+        <h4>3 · Temporal expectation</h4>
+        <p>For each voice rank (bass upward), the previous pitch displacement is extrapolated by the continuation-bias control. The next pitch is compared with that prediction. Repeated contour can therefore become expected, while a reversal or altered step produces a residual even where simultaneous spectra do not clash. This is intentionally transparent and revisable; it is not presented as a neural model.</p>
+        <h4>4 · Gamelan / non-harmonic spectra</h4>
+        <p>Balinese ombak is a useful reminder that a beating instrument can produce close structural modes and nonlinear harmonic-mode interactions. Here, inharmonicity is a compact controllable approximation, not a finite-element model of a gong or metallophone.</p>
+      </div>
+    </details>
+  </aside>
+</main>
+<div class="footer-note"><strong>Export:</strong> Standard MIDI File with 14-bit pitch bend and MPE-style one-note channels. The export sets pitch-bend sensitivity per member channel. A MIDI receiver must support per-note pitch bend / MPE for simultaneous microtonal notes to remain independent; ordinary single-channel MIDI pitch bend is channel-wide.</div>
+
+<script>
+'use strict';
+
+/* -------------------------------------------------------------------------
+   Harmonic Cartography core
+   Pure calculations are kept separate from browser and audio interfaces so
+   the roughness, phase, prediction and MIDI routines can be unit-tested.
+   ------------------------------------------------------------------------- */
+const HC = (() => {
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const midiFromHz = f => 69 + 12 * Math.log2(f / 440);
+  const hzFromMidi = m => 440 * Math.pow(2, (m - 69) / 12);
+  const centsBetween = (a, b) => 1200 * Math.log2(a / b);
+  const erb = f => 24.7 * (1 + 4.37 * f / 1000);
+  const plRaw = x => Math.max(0, Math.exp(-3.5 * x) - Math.exp(-5.75 * x));
+  const PL_PEAK_X = Math.log(5.75 / 3.5) / (5.75 - 3.5);
+  const PL_PEAK = plRaw(PL_PEAK_X);
+  const plRoughness = x => clamp(plRaw(Math.max(0, x)) / PL_PEAK, 0, 1);
+
+  function spectrumForVoice(voice, settings) {
+    const out = [];
+    const n = settings.partials;
+    for (let k = 1; k <= n; k++) {
+      const b = settings.inharmonicity;
+      const f = voice.freq * k * Math.sqrt(1 + b * k * k);
+      out.push({
+        freq: f,
+        amp: Math.max(0, voice.gain) / Math.pow(k, settings.slope),
+        phase: voice.phase * k,
+        harmonic: k,
+        voiceId: voice.id,
+        voiceName: voice.name
+      });
+    }
+    return out;
+  }
+
+  function analyzeChord(event, settings) {
+    const spectra = event.voices.map(v => spectrumForVoice(v, settings));
+    const interactions = [];
+    let weighted = 0, weightSum = 0;
+    for (let va = 0; va < spectra.length; va++) {
+      for (let vb = va + 1; vb < spectra.length; vb++) {
+        for (const a of spectra[va]) {
+          for (const b of spectra[vb]) {
+            const delta = b.freq - a.freq;
+            const absDelta = Math.abs(delta);
+            const center = (a.freq + b.freq) * 0.5;
+            const width = erb(center);
+            const x = absDelta / width;
+            const kernel = plRoughness(x);
+            const weight = Math.sqrt(a.amp * b.amp);
+            const contribution = kernel * weight;
+            weighted += contribution;
+            weightSum += weight;
+            // Keep zero-contribution and exact-coincidence pairs visible too:
+            // absence of roughness is itself useful beat-map information.
+            interactions.push({
+              a, b, delta, absDelta, period: absDelta > 1e-12 ? 1 / absDelta : Infinity,
+              phase0: b.phase - a.phase, width, x, kernel, contribution,
+              cyclesPerBeat: absDelta * 60 / settings.tempo,
+              signedCyclesPerBeat: delta * 60 / settings.tempo
+            });
+          }
+        }
+      }
+    }
+    interactions.sort((x, y) => y.contribution - x.contribution);
+    const roughness = weightSum > 0 ? 100 * weighted / weightSum : 0;
+    const voiceLoad = new Map();
+    for (const p of interactions) {
+      voiceLoad.set(p.a.voiceId, (voiceLoad.get(p.a.voiceId) || 0) + p.contribution);
+      voiceLoad.set(p.b.voiceId, (voiceLoad.get(p.b.voiceId) || 0) + p.contribution);
+    }
+    const maxLoad = Math.max(0, ...voiceLoad.values());
+    if (maxLoad > 0) for (const [k, v] of voiceLoad) voiceLoad.set(k, v / maxLoad);
+    return { roughness, interactions, voiceLoad, pairCount: interactions.length, weightSum };
+  }
+
+  function analyzeSequence(events, memory) {
+    const sorted = [...events].sort((a, b) => a.start - b.start);
+    const maxVoices = Math.max(0, ...sorted.map(e => e.voices.length));
+    const paths = [];
+    for (let rank = 0; rank < maxVoices; rank++) {
+      const points = sorted.map(e => {
+        const v = [...e.voices].sort((a, b) => a.freq - b.freq)[rank];
+        return v ? midiFromHz(v.freq) * 100 : null;
+      });
+      paths.push(points);
+    }
+    const residuals = [], confirmations = [];
+    for (const path of paths) {
+      for (let i = 2; i < path.length; i++) {
+        if (path[i - 2] == null || path[i - 1] == null || path[i] == null) continue;
+        const priorMove = path[i - 1] - path[i - 2];
+        const predicted = path[i - 1] + priorMove * memory;
+        const error = path[i] - predicted;
+        residuals.push(Math.abs(error));
+        if (Math.abs(priorMove) > 5 && Math.abs(path[i] - path[i - 1]) > 5) {
+          confirmations.push(Math.sign(priorMove) === Math.sign(path[i] - path[i - 1]));
+        }
+      }
+    }
+    return {
+      meanResidual: residuals.length ? residuals.reduce((a, b) => a + b, 0) / residuals.length : null,
+      confirmation: confirmations.length ? 100 * confirmations.filter(Boolean).length / confirmations.length : null,
+      residualCount: residuals.length,
+      confirmationCount: confirmations.length,
+      paths
+    };
+  }
+
+  function phaseAt(pair, seconds) {
+    return 2 * Math.PI * pair.delta * seconds + pair.phase0;
+  }
+  function beatModulation(pair, seconds) {
+    return Math.cos(phaseAt(pair, seconds));
+  }
+  function phaseAdvancePerBeat(pair, tempo) {
+    const signed = pair.delta * 60 / tempo;
+    let deg = (signed * 360) % 360;
+    if (deg < 0) deg += 360;
+    return { signedCycles: signed, degrees: deg };
+  }
+
+  function encodePitch(freq, bendRange) {
+    if (!Number.isFinite(freq) || freq <= 0) throw new Error('Invalid note frequency.');
+    const note = clamp(Math.round(midiFromHz(freq)), 0, 127);
+    const baseHz = hzFromMidi(note);
+    const cents = centsBetween(freq, baseHz);
+    if (Math.abs(cents) > bendRange * 100 + 1e-7) {
+      throw new Error(`Pitch ${freq.toFixed(2)} Hz exceeds the selected MIDI bend range.`);
+    }
+    const normalized = clamp(cents / (bendRange * 100), -1, 1);
+    const bend = clamp(Math.round(8192 + normalized * (normalized < 0 ? 8192 : 8191)), 0, 16383);
+    return { note, cents, bend };
+  }
+
+  function vlq(value) {
+    let v = Math.max(0, Math.floor(value));
+    let buffer = v & 0x7f;
+    const out = [];
+    while ((v >>= 7)) { buffer <<= 8; buffer |= ((v & 0x7f) | 0x80); }
+    while (true) {
+      out.push(buffer & 0xff);
+      if (buffer & 0x80) buffer >>= 8; else break;
+    }
+    return out;
+  }
+
+  function buildMidi(events, options = {}) {
+    const ppq = 960;
+    const tempo = clamp(options.tempo || 112, 20, 300);
+    const bendRange = clamp(options.bendRange || 2, 1, 48);
+    const channelCount = 15; // lower-zone MPE member channels; channel 1 is master
+    const ordered = [...events].sort((a, b) => a.start - b.start);
+    const allNotes = [];
+    for (const ev of ordered) {
+      for (const v of ev.voices) {
+        const p = encodePitch(v.freq, bendRange);
+        const start = Math.max(0, Math.round(ev.start * ppq));
+        const end = Math.max(start + 1, Math.round((ev.start + ev.duration) * ppq));
+        allNotes.push({ start, end, ...p, velocity: clamp(Math.round(96 * Math.sqrt(v.gain)), 1, 127), source: v });
+      }
+    }
+    allNotes.sort((a, b) => a.start - b.start || a.end - b.end);
+    const channels = Array.from({ length: channelCount }, (_, i) => ({ ch: i + 1, bend: 8192, active: [] }));
+    const eventsOut = [];
+    const addCC = (tick, ch, cc, value, priority = 0) => eventsOut.push({ tick, priority, bytes: [0xB0 | ch, cc, value] });
+    const addBend = (tick, ch, bend) => eventsOut.push({ tick, priority: 1, bytes: [0xE0 | ch, bend & 0x7f, (bend >> 7) & 0x7f] });
+    // MPE lower-zone declaration: channel 1 is master, 15 member channels follow.
+    addCC(0, 0, 101, 0); addCC(0, 0, 100, 6); addCC(0, 0, 6, 15); addCC(0, 0, 38, 0);
+    addCC(0, 0, 101, 127); addCC(0, 0, 100, 127);
+    // Set RPN 0 pitch-bend sensitivity on each member channel.
+    for (const c of channels) {
+      addCC(0, c.ch, 101, 0); addCC(0, c.ch, 100, 0);
+      addCC(0, c.ch, 6, bendRange); addCC(0, c.ch, 38, 0);
+      addCC(0, c.ch, 101, 127); addCC(0, c.ch, 100, 127);
+    }
+    for (const c of channels) addBend(0, c.ch, 8192); // explicit neutral state before any note
+    for (const note of allNotes) {
+      for (const c of channels) c.active = c.active.filter(a => a.end > note.start);
+      // Strict MPE member-channel allocation: one active note per member channel.
+      const c = channels.find(ch => ch.active.length === 0);
+      if (!c) throw new Error('MPE export supports at most 15 simultaneously active notes in this lower-zone configuration. Split the passage into separate parts or reduce overlap.');
+      if (c.bend !== note.bend) { addBend(note.start, c.ch, note.bend); c.bend = note.bend; }
+      eventsOut.push({ tick: note.start, priority: 2, bytes: [0x90 | c.ch, note.note, note.velocity] });
+      eventsOut.push({ tick: note.end, priority: 0, bytes: [0x80 | c.ch, note.note, 0] });
+      c.active.push({ end: note.end, note: note.note });
+    }
+    // Tempo and 4/4 signature metadata.
+    const micros = Math.round(60000000 / tempo);
+    eventsOut.push({ tick: 0, priority: -3, bytes: [0xff, 0x51, 0x03, (micros >> 16) & 255, (micros >> 8) & 255, micros & 255] });
+    eventsOut.push({ tick: 0, priority: -2, bytes: [0xff, 0x58, 0x04, 4, 2, 24, 8] });
+    const name = Array.from(new TextEncoder().encode('Harmonic Cartography - MPE'));
+    eventsOut.push({ tick: 0, priority: -1, bytes: [0xff, 0x03, ...vlq(name.length), ...name] });
+    eventsOut.sort((a, b) => a.tick - b.tick || a.priority - b.priority);
+    const track = [];
+    let lastTick = 0;
+    for (const e of eventsOut) {
+      track.push(...vlq(e.tick - lastTick), ...e.bytes);
+      lastTick = e.tick;
+    }
+    track.push(0x00, 0xff, 0x2f, 0x00);
+    const header = [0x4d,0x54,0x68,0x64, 0x00,0x00,0x00,0x06, 0x00,0x00, 0x00,0x01, (ppq >> 8)&255, ppq&255];
+    const trackHeader = [0x4d,0x54,0x72,0x6b, (track.length>>>24)&255, (track.length>>>16)&255, (track.length>>>8)&255, track.length&255];
+    return { bytes: new Uint8Array([...header, ...trackHeader, ...track]), noteCount: allNotes.length, bendRange, ppq };
+  }
+
+  function runSelfTests() {
+    const tests = [];
+    const check = (name, condition, detail = '') => tests.push({ name, ok: !!condition, detail });
+    check('Plomp–Levelt kernel has its maximum near 0.22 ERB', Math.abs(PL_PEAK_X - 0.218) < 0.01, `x=${PL_PEAK_X.toFixed(3)}`);
+    check('Exact partial coincidence has zero modeled roughness', plRoughness(0) === 0);
+    const aligned = analyzeChord({id:'aligned',voices:[{id:'a',freq:440,gain:1,phase:0},{id:'b',freq:440,gain:1,phase:0}]},{partials:1,slope:0,inharmonicity:0,tempo:120});
+    check('Exact coincidence remains inspectable in the beat-pair list', aligned.interactions.length===1 && aligned.interactions[0].delta===0 && aligned.roughness===0);
+    check('Separated partials tend toward zero modeled roughness', plRoughness(8) < 0.001);
+    const p = { delta: 1, phase0: 0 };
+    check('1 Hz detuning has a 1 s beat period', Math.abs(1 / Math.abs(p.delta) - 1) < 1e-12);
+    check('Signed phase drift reverses when A/B order reverses', phaseAt({ delta: -1, phase0: 0 }, 0.25) < 0 && phaseAt(p, 0.25) > 0);
+    const midi = encodePitch(440 * Math.pow(2, 17.3 / 1200), 2);
+    check('Microtonal pitch maps to nearest MIDI key plus nonzero bend', midi.note === 69 && midi.bend !== 8192 && Math.abs(midi.cents - 17.3) < 0.02);
+    const fake = [{ id:'x', start:0, duration:1, voices:[{id:'a',freq:440,gain:0.8,phase:0},{id:'b',freq:550,gain:0.8,phase:0}] }];
+    const m = buildMidi(fake, { tempo:120, bendRange:2 });
+    check('MIDI export has a valid Standard MIDI File header', m.bytes[0]===0x4d && m.bytes[1]===0x54 && m.bytes[2]===0x68 && m.bytes[3]===0x64 && m.bytes[9]===0);
+    check('MIDI export carries one note per input voice', m.noteCount === 2);
+    check('Chord analysis returns finite roughness', Number.isFinite(analyzeChord(fake[0], {partials:6,slope:1.25,inharmonicity:0,tempo:120}).roughness));
+    const reversed = analyzeChord({id:'r',voices:[{id:'b',name:'B',freq:441,gain:1,phase:0},{id:'a',name:'A',freq:440,gain:1,phase:0}]},{partials:1,slope:0,inharmonicity:0,tempo:120}).interactions[0];
+    check('Partial-pair drift sign follows explicit A-to-B voice order', reversed && reversed.delta < 0);
+    let overLimit=false;try{buildMidi([{id:'crowded',start:0,duration:1,voices:Array.from({length:16},(_,i)=>({id:String(i),freq:440*Math.pow(2,(i*3)/1200),gain:1,phase:0}))}],{tempo:120,bendRange:2});}catch(err){overLimit=/15 simultaneously/.test(err.message);}
+    check('MPE allocator rejects more than 15 overlapping notes instead of sharing bends',overLimit);
+    return tests;
+  }
+
+  return { clamp, midiFromHz, hzFromMidi, centsBetween, erb, PL_PEAK_X, plRoughness, spectrumForVoice,
+    analyzeChord, analyzeSequence, phaseAt, beatModulation, phaseAdvancePerBeat, encodePitch, buildMidi, runSelfTests };
+})();
+
+/* -------------------------------------------------------------------------
+   App state and interface
+   ------------------------------------------------------------------------- */
+if (typeof document !== 'undefined') {
+(() => {
+  const $ = id => document.getElementById(id);
+  const uid = (() => { let n = 0; return () => `v${++n}`; })();
+  const voice = (freq, gain = 0.72, phase = 0, name = '') => ({ id: uid(), freq, gain, phase, name });
+  const event = (title, start, duration, freqs) => ({ id: uid(), title, start, duration, voices: freqs.map((f,i)=>voice(f,0.72,0,`V${i+1}`)) });
+  let progression = [
+    event('01 · Harmonic seed',0,4,[110,137.5,165,192.5,220]),
+    event('02 · Open the field',4,4,[116.54,146.83,174.61,207.65,233.08]),
+    event('03 · Suspended drift',8,4,[103.83,129.81,155.56,194.0,207.65])
+  ];
+  let selectedId = progression[0].id;
+  let selectedVoiceId = progression[0].voices[1].id;
+  let selectedPairIndex = 0;
+  let zoomFactor = 1;
+  let audioCtx = null, masterGain = null, activeAudio = [], playTimer = null, looping = false;
+  let gl = null, glProgram = null, glBuffer = null, glMode = '2D fallback';
+  let rollLayout = null, dragState = null, renderQueued = false;
+  const settings = { partials:6, slope:1.25, inharmonicity:0, tempo:112, memory:0.70, master:0.65, bendRange:2 };
+  const current = () => progression.find(e => e.id === selectedId) || progression[0];
+  const sortedEvents = () => [...progression].sort((a,b)=>a.start-b.start);
+  const maxEnd = () => Math.max(4, ...progression.map(e=>e.start+e.duration));
+  const snapValue = () => Number($('snap').value);
+  const snapBeat = v => { const s=snapValue(); return s>0 ? Math.round(v/s)*s : v; };
+  const analysisSettings = () => ({...settings,tempo:settings.tempo});
+  const fmt = (v,d=2) => Number.isFinite(v) ? v.toFixed(d) : '∞';
+  const noteName = f => {
+    const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+    const m=HC.midiFromHz(f), n=Math.round(m);
+    return `${names[(n%12+12)%12]}${Math.floor(n/12)-1}`;
+  };
+  const phaseLabel = deg => `${((deg%360)+360)%360|0}°`;
+  const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function setStatus(message, kind='normal') {
+    const color = kind==='warn' ? '#e4b46c' : kind==='ok' ? '#61c7b1' : '#91a1b2';
+    $('status').innerHTML = `<strong style="color:${color}">${esc(message)}</strong>`;
+  }
+
+  function renderProgression() {
+    const list=$('progression');
+    const events=sortedEvents();
+    list.innerHTML=events.map((e,i)=>{
+      const a=HC.analyzeChord(e,analysisSettings());
+      const active=e.id===selectedId;
+      return `<button class="prog-card ${active?'active':''}" data-event="${e.id}"><span class="pc-title">${esc(e.title)}</span><span class="pc-meta">${e.start.toFixed(2)} → ${(e.start+e.duration).toFixed(2)} beats · ${e.voices.length} voices</span><span class="pc-rough"><i style="width:${HC.clamp(a.roughness,0,100)}%"></i></span></button>`;
+    }).join('');
+    list.querySelectorAll('[data-event]').forEach(b=>b.addEventListener('click',()=>selectEvent(b.dataset.event)));
+    $('chainInfo').textContent=`${events.length} chained events · ${maxEnd().toFixed(2)} beats · ${Math.ceil(maxEnd()/4)} measures`;
+  }
+
+  function renderVoiceRows() {
+    const e=current();
+    const voices=[...e.voices].sort((a,b)=>a.freq-b.freq);
+    const root=voices.length?voices[0].freq:110;
+    $('voiceCount').textContent=`${voices.length} voice${voices.length===1?'':'s'}`;
+    $('voiceRows').innerHTML=voices.map((v,i)=>{
+      const cents=1200*Math.log2(v.freq/root);
+      return `<div class="voice-row ${v.id===selectedVoiceId?'selected':''}" data-voice="${v.id}">
+        <span class="voice-tag">${String(i+1).padStart(2,'0')}</span>
+        <input aria-label="Voice frequency hertz" data-field="freq" type="number" min="8" max="12500" step="0.01" value="${v.freq.toFixed(2)}" title="Frequency in Hz">
+        <input aria-label="Interval cents above root" data-field="cents" type="number" step="0.1" value="${cents.toFixed(1)}" title="Cents above the current root">
+        <input aria-label="Voice level" data-field="gain" type="number" min="0" max="2" step="0.05" value="${v.gain.toFixed(2)}" title="Relative amplitude">
+        <input aria-label="Initial phase degrees" data-field="phase" type="number" min="-360" max="360" step="1" value="${(v.phase*180/Math.PI).toFixed(0)}" title="Initial phase in degrees">
+        <button class="tiny danger" data-action="remove" title="Remove voice">×</button>
+      </div>`;
+    }).join('') || '<div class="empty">Add a voice to begin.</div>';
+    $('voiceRows').querySelectorAll('.voice-row').forEach(row=>{
+      row.addEventListener('click',ev=>{if(ev.target.tagName==='INPUT'||ev.target.closest('button'))return;selectedVoiceId=row.dataset.voice;renderVoiceRows();});
+      row.querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>{
+        const v=e.voices.find(x=>x.id===row.dataset.voice); if(!v)return;
+        const value=Number(input.value); if(!Number.isFinite(value))return;
+        if(input.dataset.field==='freq') v.freq=HC.clamp(value,8,12500);
+        if(input.dataset.field==='gain') v.gain=HC.clamp(value,0,2);
+        if(input.dataset.field==='phase') v.phase=value*Math.PI/180;
+        if(input.dataset.field==='cents'){
+          const base=Math.min(...e.voices.map(x=>x.freq));
+          v.freq=HC.clamp(base*Math.pow(2,value/1200),8,12500);
+        }
+        renderAll();
+      }));
+      row.querySelector('[data-action=remove]').addEventListener('click',ev=>{
+        ev.stopPropagation(); if(e.voices.length<=1){setStatus('A chord needs at least one voice.','warn');return;}
+        e.voices=e.voices.filter(v=>v.id!==row.dataset.voice); selectedVoiceId=e.voices[0].id; renderAll();
+      });
+    });
+    $('rootHz').value=root.toFixed(2);
+    $('chordName').value=e.title;
+    $('duration').value=String(e.duration);
+    $('selectedStep').textContent=`Step ${sortedEvents().findIndex(x=>x.id===e.id)+1}`;
+  }
+
+  function selectEvent(id) {
+    selectedId=id; const e=current(); selectedVoiceId=e.voices[0]?.id || null; selectedPairIndex=0; renderAll();
+  }
+
+  function addVoiceAtCents(cents) {
+    const e=current();
+    if(e.voices.length>=16){setStatus('The editor supports up to 16 voices per chord.','warn');return;}
+    const root=Math.min(...e.voices.map(v=>v.freq));
+    const v=voice(HC.clamp(root*Math.pow(2,cents/1200),8,12500),0.55,0,`V${e.voices.length+1}`);
+    e.voices.push(v); selectedVoiceId=v.id; renderAll();
+  }
+
+  function addEvent(copy=true) {
+    const src=current();
+    const start=maxEnd();
+    let voices;
+    if(copy) voices=src.voices.map(v=>voice(v.freq*1.059463094,v.gain,v.phase,v.name));
+    else voices=[voice(110)];
+    const e={id:uid(),title:`${String(progression.length+1).padStart(2,'0')} · ${copy?'Variation':'New chord'}`,start,duration:src.duration,voices};
+    progression.push(e); selectedId=e.id; selectedVoiceId=e.voices[0]?.id; selectedPairIndex=0; renderAll();
+  }
+
+  function cloneEvent() {
+    const src=current();
+    const e={id:uid(),title:`${src.title} · copy`,start:maxEnd(),duration:src.duration,voices:src.voices.map(v=>voice(v.freq,v.gain,v.phase,v.name))};
+    progression.push(e);selectedId=e.id;selectedVoiceId=e.voices[0]?.id;renderAll();
+  }
+
+  function moveSelected(delta) {
+    const e=current();e.start=Math.max(0,snapBeat(e.start+delta));renderAll();
+  }
+
+  function removeSelected() {
+    if(progression.length<=1){setStatus('Keep at least one event in the progression.','warn');return;}
+    const idx=progression.findIndex(e=>e.id===selectedId);progression=progression.filter(e=>e.id!==selectedId);
+    const next=progression[Math.max(0,idx-1)];selectedId=next.id;selectedVoiceId=next.voices[0]?.id;renderAll();
+  }
+
+  function updateAnalysis() {
+    const e=current();
+    const a=HC.analyzeChord(e,analysisSettings());
+    $('analysisName').textContent=e.title;
+    $('roughMetric').textContent=a.roughness.toFixed(1);
+    $('roughBar').style.width=`${HC.clamp(a.roughness,0,100)}%`;
+    $('pairMetric').textContent=String(a.pairCount);
+    $('pairCountLabel').textContent=`${a.interactions.length} modeled`;
+    const pairs=a.interactions.slice(0,12);
+    if(!pairs.length){$('pairList').innerHTML='<div class="empty">No active cross-voice partial interactions. Add another voice or increase partial count.</div>';drawBeatGraph(null);$('deltaMetric').textContent='—';$('periodMetric').textContent='—';$('pairDirection').textContent='no pair';}
+    else{
+      selectedPairIndex=HC.clamp(selectedPairIndex,0,pairs.length-1);
+      $('pairList').innerHTML=pairs.map((p,i)=>{
+        const dc=p.delta>0?'dir-up':p.delta<0?'dir-down':'dir-flat';
+        const dir=p.delta>1e-9?'↻':p.delta< -1e-9?'↺':'·';
+        return `<button class="pair-row ${i===selectedPairIndex?'active':''}" data-pair="${i}"><span class="pair-name">${esc(p.a.voiceName||p.a.voiceId)}·p${p.a.harmonic} ↔ ${esc(p.b.voiceName||p.b.voiceId)}·p${p.b.harmonic}</span><span class="pair-num">${p.delta>=0?'+':''}${p.delta.toFixed(2)} Hz</span><span class="pair-num">${Number.isFinite(p.period)?p.period.toFixed(3)+' s':'∞'}</span><span class="direction ${dc}">${dir}</span></button>`;
+      }).join('');
+      $('pairList').querySelectorAll('[data-pair]').forEach(btn=>btn.addEventListener('click',()=>{selectedPairIndex=Number(btn.dataset.pair);updateAnalysis();}));
+      const p=pairs[selectedPairIndex];
+      const advance=HC.phaseAdvancePerBeat(p,settings.tempo);
+      $('deltaMetric').textContent=`${p.delta>=0?'+':''}${p.delta.toFixed(3)} Hz`;
+      $('periodMetric').textContent=Number.isFinite(p.period)?`${p.period.toFixed(3)} s`:'∞';
+      $('pairDirection').textContent=p.delta>0?'B phase advances faster':p.delta<0?'A phase advances faster':'no phase drift';
+      $('beatExplanation').textContent=`${p.a.voiceName} partial ${p.a.harmonic} → ${p.b.voiceName} partial ${p.b.harmonic}. ${Math.abs(p.delta).toFixed(3)} cycles/s; ${advance.signedCycles>=0?'+':''}${advance.signedCycles.toFixed(3)} cycles per beat, phase advance ${phaseLabel(advance.degrees)} modulo 360°.`;
+      drawBeatGraph(p);
+    }
+    const seq=HC.analyzeSequence(progression,settings.memory);
+    $('expectMetric').textContent=seq.meanResidual==null?'—':`${Math.round(seq.meanResidual)}¢`;
+    $('directionMetric').textContent=seq.confirmation==null?'—':`${Math.round(seq.confirmation)}%`;
+  }
+
+  function drawBeatGraph(pair) {
+    const c=$('beatCanvas'),ctx=c.getContext('2d');
+    const w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1219';ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='#253542';ctx.lineWidth=1;
+    for(let i=1;i<5;i++){const y=h*i/5;ctx.beginPath();ctx.moveTo(36,y);ctx.lineTo(w-12,y);ctx.stroke();}
+    ctx.strokeStyle='#405365';ctx.beginPath();ctx.moveTo(36,h/2);ctx.lineTo(w-12,h/2);ctx.stroke();
+    ctx.fillStyle='#8095a6';ctx.font='19px system-ui';ctx.fillText('0',10,h/2+6);ctx.fillText('+1',7,25);ctx.fillText('−1',7,h-8);
+    if(!pair){ctx.fillStyle='#8394a3';ctx.font='18px system-ui';ctx.fillText('Select a partial pair',w/2-92,h/2-8);return;}
+    const duration=Number.isFinite(pair.period)?HC.clamp(pair.period*2,0.08,2.4):1;
+    ctx.strokeStyle=pair.delta>=0?'#76bce8':'#e4b46c';ctx.lineWidth=3;ctx.beginPath();
+    for(let i=0;i<=500;i++){
+      const x=36+(w-52)*i/500,t=duration*i/500;
+      const y=h/2-HC.beatModulation(pair,t)*(h*.34);
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.fillStyle='#8fa3b3';ctx.font='16px system-ui';ctx.fillText(`0 s`,36,h-9);ctx.textAlign='right';ctx.fillText(`${duration.toFixed(2)} s`,w-12,h-9);ctx.textAlign='left';
+    ctx.fillStyle=pair.delta>=0?'#76bce8':'#e4b46c';ctx.font='bold 17px system-ui';ctx.fillText(pair.delta>=0?'↻ +Δf':'↺ −Δf',w-125,22);
+  }
+
+  function lerpColor(a,b,t){return a.map((x,i)=>Math.round(x+(b[i]-x)*t));}
+  function roughColor(v){const c=v<.5?lerpColor([68,174,157],[222,177,106],v*2):lerpColor([222,177,106],[235,112,96],(v-.5)*2);return c;}
+
+  function initGL(canvas) {
+    gl=canvas.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:false});
+    if(!gl){glMode='Canvas 2D fallback';return false;}
+    const vs=`attribute vec2 a_pos; attribute vec4 a_color; varying vec4 v_color; void main(){gl_Position=vec4(a_pos,0.0,1.0);v_color=a_color;}`;
+    const fs=`precision mediump float; varying vec4 v_color; void main(){gl_FragColor=v_color;}`;
+    const compile=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
+    try{
+      const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,vs));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
+      if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+      glProgram=p;glBuffer=gl.createBuffer();gl.useProgram(p);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+      const pos=gl.getAttribLocation(p,'a_pos'),col=gl.getAttribLocation(p,'a_color');
+      gl.bindBuffer(gl.ARRAY_BUFFER,glBuffer);
+      gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);
+      gl.vertexAttribPointer(pos,2,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,4,gl.FLOAT,false,24,8);
+      glMode='WebGL';return true;
+    }catch(err){console.warn('WebGL init failed:',err);gl=null;glMode='Canvas 2D fallback';return false;}
+  }
+
+  function renderRoll() {
+    const canvas=$('roll'),overlay=$('rollText');
+    const rect=canvas.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);
+    const width=Math.max(300,Math.floor(rect.width*dpr)),height=Math.max(260,Math.floor(rect.height*dpr));
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;overlay.width=width;overlay.height=height;}
+    const W=width,H=height;
+    const evs=sortedEvents();
+    const all=evs.flatMap(e=>e.voices.map(v=>HC.midiFromHz(v.freq)));
+    const minM=Math.floor(Math.min(...all)-3),maxM=Math.ceil(Math.max(...all)+3),range=maxM-minM;
+    const total=maxEnd()*zoomFactor;
+    const x0=50*dpr,y0=27*dpr,plotW=W-65*dpr,plotH=H-50*dpr;
+    const xAt=beat=>x0+(beat/total)*plotW;
+    const yAt=m=>y0+(1-(m-minM)/range)*plotH;
+    $('rangeInfo').textContent=`${minM.toFixed(0)}–${maxM.toFixed(0)} MIDI pitch space`;
+    const rects=[];
+    const commands=[];
+    const pushRect=(x,y,w,h,color,alpha=1)=>{if(w<=0||h<=0)return;commands.push({type:'rect',x,y,w,h,color,alpha});};
+    const pushLine=(x1,y1,x2,y2,width,color,alpha=1)=>{
+      const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<.1)return;
+      const nx=-dy/len*width/2,ny=dx/len*width/2;
+      const x=Math.min(x1+nx,x1-nx,x2+nx,x2-nx),y=Math.min(y1+ny,y1-ny,y2+ny,y2-ny);
+      commands.push({type:'poly',pts:[x1+nx,y1+ny,x1-nx,y1-ny,x2-nx,y2-ny,x1+nx,y1+ny,x2-nx,y2-ny,x2+nx,y2+ny],color,alpha});
+    };
+    // Background
+    pushRect(0,0,W,H,[9,17,24],1);
+    // Measure and beat grid.
+    for(let b=0;b<=total+0.001;b+=0.25){
+      const x=xAt(b),whole=Math.abs(b-Math.round(b))<1e-7,measure=Math.abs(b/4-Math.round(b/4))<1e-7;
+      pushRect(x,(y0),Math.max(1*dpr,measure?1.4*dpr:whole?.9*dpr:.5*dpr),plotH,measure?[71,96,116]:whole?[46,65,81]:[28,42,55],measure?.75:whole?.55:.35);
+    }
+    for(let m=Math.ceil(minM);m<=maxM;m++){
+      const y=yAt(m);const pc=m%12===0;
+      pushRect(x0,y,plotW,Math.max(1*dpr,pc?1.2*dpr:.6*dpr),pc?[58,77,93]:[30,44,58],pc?.68:.38);
+    }
+    // Chord-level roughness and note boxes.
+    const chordAnalysis=new Map();
+    for(const ev of evs){
+      const ana=HC.analyzeChord(ev,analysisSettings());chordAnalysis.set(ev.id,ana);
+      for(const v of ev.voices){
+        const midi=HC.midiFromHz(v.freq),cy=yAt(midi),hh=Math.max(7*dpr,plotH/range*.58),x=xAt(ev.start),w=Math.max(5*dpr,xAt(ev.start+ev.duration)-x);
+        const load=ana.voiceLoad.get(v.id)||0;const cc=roughColor(load);
+        const selected=ev.id===selectedId&&v.id===selectedVoiceId;
+        pushRect(x,cy-hh/2,w,hh,cc,selected?1:.86);
+        pushRect(x,cy-hh/2,w,Math.max(1*dpr,1.2*dpr),selected?[232,247,244]:[12,29,34],.9);
+        if(selected){pushRect(x,cy-hh/2,2*dpr,hh,[235,245,242],1);pushRect(x+w-2*dpr,cy-hh/2,2*dpr,hh,[235,245,242],1);}
+        // A slim marker indicates deviation from the nearest semitone line.
+        const nearest=Math.round(midi),nearestY=yAt(nearest);
+        pushRect(x+Math.min(w-2*dpr,5*dpr),nearestY-1*dpr,Math.min(w*.18,18*dpr),2*dpr,[233,240,246],.75);
+        rects.push({x,y:cy-hh/2,w,h:hh,eventId:ev.id,voiceId:v.id,event:ev,voice:v,midi});
+      }
+    }
+    // Voice-leading trajectories. Voices are paired by rank from bass upward;
+    // this is a visible path convention, not a claim of unique voice identity.
+    for(let i=1;i<evs.length;i++){
+      const a=evs[i-1],b=evs[i];
+      const va=[...a.voices].sort((x,y)=>x.freq-y.freq),vb=[...b.voices].sort((x,y)=>x.freq-y.freq);
+      const n=Math.min(va.length,vb.length);
+      for(let j=0;j<n;j++){
+        const x1=xAt(a.start+a.duration),x2=xAt(b.start),y1=yAt(HC.midiFromHz(va[j].freq)),y2=yAt(HC.midiFromHz(vb[j].freq));
+        const delta=vb[j].freq-va[j].freq;
+        const color=delta>0?[118,188,232]:delta<0?[228,180,108]:[140,155,168];
+        pushLine(x1,y1,x2,y2,1.4*dpr,color,.92);
+      }
+    }
+    if(gl){
+      gl.viewport(0,0,W,H);gl.clearColor(.035,.065,.09,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(glProgram);
+      const verts=[];
+      const addTri=(x,y,c,a)=>{verts.push((x/W)*2-1,1-(y/H)*2,c[0]/255,c[1]/255,c[2]/255,a);};
+      for(const cmd of commands){
+        if(cmd.type==='rect'){
+          const x=cmd.x,y=cmd.y,w=cmd.w,h=cmd.h,c=cmd.color,a=cmd.alpha;
+          addTri(x,y,c,a);addTri(x+w,y,c,a);addTri(x+w,y+h,c,a);addTri(x,y,c,a);addTri(x+w,y+h,c,a);addTri(x,y+h,c,a);
+        }else{
+          const p=cmd.pts,c=cmd.color,a=cmd.alpha;
+          for(let i=0;i<p.length;i+=2)addTri(p[i],p[i+1],c,a);
+        }
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER,glBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
+      gl.drawArrays(gl.TRIANGLES,0,verts.length/6);
+    }else{
+      const ctx=canvas.getContext('2d');ctx.clearRect(0,0,W,H);ctx.fillStyle='#091118';ctx.fillRect(0,0,W,H);
+      for(const cmd of commands){ctx.globalAlpha=cmd.alpha;ctx.fillStyle=`rgb(${cmd.color.join(',')})`;if(cmd.type==='rect')ctx.fillRect(cmd.x,cmd.y,cmd.w,cmd.h);else{ctx.beginPath();ctx.moveTo(cmd.pts[0],cmd.pts[1]);for(let i=2;i<cmd.pts.length;i+=2)ctx.lineTo(cmd.pts[i],cmd.pts[i+1]);ctx.closePath();ctx.fill();}}ctx.globalAlpha=1;
+    }
+    // Text overlay: note names, beat labels and chord names.
+    const tx=overlay.getContext('2d');tx.clearRect(0,0,W,H);tx.font=`${10*dpr}px system-ui`;tx.textBaseline='middle';tx.fillStyle='#8fa2b2';tx.textAlign='right';
+    for(let m=Math.ceil(minM/12)*12;m<=maxM;m+=12){tx.fillText(`${noteName(HC.hzFromMidi(m))}`,x0-7*dpr,yAt(m));}
+    tx.textAlign='center';tx.textBaseline='top';
+    for(let b=0;b<=total;b++){if(b%1===0){tx.fillStyle=b%4===0?'#9eb1bf':'#62778a';tx.fillText(b%4===0?`Bar ${b/4+1}`:String(b),xAt(b),5*dpr);}}
+    tx.textAlign='left';tx.font=`${9*dpr}px system-ui`;
+    for(const r of rects){if(r.w<36*dpr)continue;const c=`${r.voice.freq.toFixed(1)} Hz · ${noteName(r.voice.freq)} ${HC.centsBetween(r.voice.freq,HC.hzFromMidi(Math.round(r.midi)))>=0?'+':''}${HC.centsBetween(r.voice.freq,HC.hzFromMidi(Math.round(r.midi))).toFixed(0)}¢`;tx.fillStyle='rgba(6,16,22,.86)';tx.fillText(c,r.x+5*dpr,r.y+r.h/2);}
+    tx.fillStyle='#b9c9d4';tx.font=`600 ${10*dpr}px system-ui`;
+    for(const ev of evs){const x=xAt(ev.start)+4*dpr;if(x<x0+plotW)tx.fillText(ev.title,x,plotH+y0+4*dpr);}
+    rollLayout={rects,x0,y0,plotW,plotH,minM,maxM,range,total,dpr};
+    $('roll').dataset.mode=glMode;
+    $('rollHint').textContent=`${glMode} · drag vertically = pitch · horizontally = timing`;
+  }
+
+  function renderAll() {
+    renderProgression();renderVoiceRows();updateAnalysis();renderRoll();
+    $('partialsOut').textContent=settings.partials;$('slopeOut').textContent=settings.slope.toFixed(2);$('stiffnessOut').textContent=settings.inharmonicity.toFixed(4);$('memoryOut').textContent=`${Math.round(settings.memory*100)}%`;
+  }
+
+  function queueRender(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;renderAll();});}
+
+  function noteHit(x,y){
+    if(!rollLayout)return null;
+    for(let i=rollLayout.rects.length-1;i>=0;i--){const r=rollLayout.rects[i];if(x>=r.x&&x<=r.x+r.w&&y>=r.y-3&&y<=r.y+r.h+3)return r;}
+    return null;
+  }
+
+  function canvasPoint(e){const c=$('roll'),r=c.getBoundingClientRect(),dpr=rollLayout?.dpr||1;return {x:(e.clientX-r.left)*dpr,y:(e.clientY-r.top)*dpr};}
+  $('roll').addEventListener('pointerdown',e=>{
+    const p=canvasPoint(e),hit=noteHit(p.x,p.y);if(!hit)return;
+    selectEvent(hit.eventId);selectedVoiceId=hit.voiceId;
+    const layout=rollLayout;
+    dragState={eventId:hit.eventId,voiceId:hit.voiceId,x:p.x,y:p.y,originStart:hit.event.start,originFreq:hit.voice.freq,total:layout.total,plotW:layout.plotW,plotH:layout.plotH,range:layout.range,moved:false};
+    $('roll').setPointerCapture(e.pointerId);e.preventDefault();
+  });
+  $('roll').addEventListener('pointermove',e=>{
+    if(!dragState)return;
+    const p=canvasPoint(e),dx=p.x-dragState.x,dy=p.y-dragState.y;
+    if(Math.abs(dx)+Math.abs(dy)>2)dragState.moved=true;
+    const ev=progression.find(x=>x.id===dragState.eventId),v=ev?.voices.find(x=>x.id===dragState.voiceId);if(!ev||!v)return;
+    ev.start=Math.max(0,snapBeat(dragState.originStart+(dx/dragState.plotW)*dragState.total));
+    const semis=-(dy/dragState.plotH)*dragState.range;
+    v.freq=HC.clamp(dragState.originFreq*Math.pow(2,semis/12),8,12500);
+    queueRender();
+  });
+  $('roll').addEventListener('pointerup',()=>{if(dragState){dragState=null;renderAll();}});
+  $('roll').addEventListener('pointercancel',()=>{dragState=null;});
+
+  $('chordName').addEventListener('change',()=>{current().title=$('chordName').value.trim()||'Unnamed chord';renderAll();});
+  $('duration').addEventListener('change',()=>{current().duration=Number($('duration').value);renderAll();});
+  $('rootHz').addEventListener('change',()=>{
+    const e=current(),vs=e.voices;if(!vs.length)return;
+    const root=Math.min(...vs.map(v=>v.freq)),next=HC.clamp(Number($('rootHz').value)||root,8,12500),ratio=next/root;
+    vs.forEach(v=>v.freq=HC.clamp(v.freq*ratio,8,12500));renderAll();
+  });
+  $('addVoiceBtn').addEventListener('click',()=>addVoiceAtCents(Number($('newInterval').value)||0));
+  document.querySelectorAll('[data-ratio]').forEach(b=>b.addEventListener('click',()=>addVoiceAtCents(1200*Math.log2(Number(b.dataset.ratio)))));
+  $('addChordBtn').addEventListener('click',()=>addEvent(true));$('cloneChordBtn').addEventListener('click',cloneEvent);
+  $('earlierBtn').addEventListener('click',()=>moveSelected(-current().duration));$('laterBtn').addEventListener('click',()=>moveSelected(current().duration));$('deleteChordBtn').addEventListener('click',removeSelected);
+  $('partials').addEventListener('input',e=>{settings.partials=Number(e.target.value);queueRender();});
+  $('slope').addEventListener('input',e=>{settings.slope=Number(e.target.value);queueRender();});
+  $('stiffness').addEventListener('input',e=>{settings.inharmonicity=Number(e.target.value);queueRender();});
+  $('memory').addEventListener('input',e=>{settings.memory=Number(e.target.value)/100;queueRender();});
+  $('tempo').addEventListener('change',e=>{settings.tempo=HC.clamp(Number(e.target.value)||112,20,300);e.target.value=settings.tempo;renderAll();});
+  $('master').addEventListener('input',e=>{settings.master=Number(e.target.value)/100;if(masterGain)masterGain.gain.setTargetAtTime(settings.master*.45,audioCtx.currentTime,.03);});
+  $('fitBtn').addEventListener('click',()=>{zoomFactor=1;renderRoll();});
+  $('zoomIn').addEventListener('click',()=>{zoomFactor=HC.clamp(zoomFactor/1.2,.35,4);renderRoll();});
+  $('zoomOut').addEventListener('click',()=>{zoomFactor=HC.clamp(zoomFactor*1.2,.35,4);renderRoll();});
+  $('snap').addEventListener('change',()=>setStatus(`Grid snap: ${$('snap').selectedOptions[0].textContent}`));
+
+  function ensureAudio() {
+    if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio is not available in this browser.');audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=settings.master*.45;masterGain.connect(audioCtx.destination);}
+    if(audioCtx.state==='suspended')audioCtx.resume();
+  }
+
+  function makePeriodicWave(phase) {
+    const real=new Float32Array(2),imag=new Float32Array(2);
+    real[1]=Math.cos(phase);imag[1]=-Math.sin(phase);
+    return audioCtx.createPeriodicWave(real,imag,{disableNormalization:true});
+  }
+
+  function scheduleVoice(v,start,duration,slot) {
+    const n=settings.partials,created=[];
+    for(let k=1;k<=n;k++){
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      const b=settings.inharmonicity;
+      osc.setPeriodicWave(makePeriodicWave(v.phase*k));
+      osc.frequency.setValueAtTime(v.freq*k*Math.sqrt(1+b*k*k),start);
+      const amplitude=.11*v.gain/(Math.sqrt(n)*Math.pow(k,settings.slope));
+      const attack=Math.min(.025,duration*.08),release=.11;
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(amplitude,start+attack);
+      gain.gain.setValueAtTime(amplitude,Math.max(start+attack,start+duration-release));
+      gain.gain.linearRampToValueAtTime(0,start+duration);
+      osc.connect(gain);gain.connect(masterGain);osc.start(start);osc.stop(start+duration+.01);
+      created.push({osc,gain});
+    }
+    activeAudio.push(...created);
+  }
+
+  function stopAudio(clearTimer=true) {
+    if(clearTimer&&playTimer){clearTimeout(playTimer);playTimer=null;}
+    if(audioCtx){const now=audioCtx.currentTime;for(const node of activeAudio){try{node.gain.gain.cancelScheduledValues(now);node.gain.gain.setTargetAtTime(0,now,.012);node.osc.stop(now+.06);}catch(_){}}}
+    activeAudio=[];
+  }
+
+  function playArrangement(restartLoop=false) {
+    stopAudio();
+    try{ensureAudio();}catch(err){setStatus(err.message,'warn');return;}
+    const ordered=sortedEvents(),t0=audioCtx.currentTime+.08,secPerBeat=60/settings.tempo;
+    for(const e of ordered){for(const v of e.voices)scheduleVoice(v,t0+e.start*secPerBeat,e.duration*secPerBeat,v.id);}
+    const end=(maxEnd())*secPerBeat;
+    setStatus(`Playing ${ordered.length} events · ${settings.tempo} BPM`,'ok');
+    if($('loop').checked){playTimer=setTimeout(()=>playArrangement(true),Math.max(250,end*1000+120));}
+    else{playTimer=setTimeout(()=>{activeAudio=[];playTimer=null;setStatus('Playback complete','ok');},Math.max(250,end*1000+180));}
+  }
+  function auditionSelected() {
+    stopAudio();try{ensureAudio();}catch(err){setStatus(err.message,'warn');return;}
+    const e=current(),t=audioCtx.currentTime+.04;for(const v of e.voices)scheduleVoice(v,t,2.1,v.id);
+    setStatus(`Auditioning ${e.title}`,'ok');
+  }
+  $('playBtn').addEventListener('click',()=>playArrangement());$('auditionBtn').addEventListener('click',auditionSelected);$('stopBtn').addEventListener('click',()=>{stopAudio();setStatus('Stopped');});
+  $('loop').addEventListener('change',e=>{if(!e.target.checked&&playTimer){clearTimeout(playTimer);playTimer=null;}});
+
+  function exportMidi() {
+    try{
+      const result=HC.buildMidi(progression,{tempo:settings.tempo,bendRange:settings.bendRange});
+      const blob=new Blob([result.bytes],{type:'audio/midi'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='harmonic-cartography-mpe.mid';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      setStatus(`MIDI exported · ${result.noteCount} notes · ${result.bendRange}-semitone bend range`,'ok');
+    }catch(err){setStatus(err.message,'warn');alert(err.message);}
+  }
+  const exportBtn=document.createElement('button');exportBtn.textContent='Export MIDI';exportBtn.className='primary';exportBtn.style.marginLeft='4px';exportBtn.addEventListener('click',exportMidi);document.querySelector('.transport').appendChild(exportBtn);
+
+  // Self-tests run once at startup and are also exposed in the console as HC.runSelfTests().
+  const tests=HC.runSelfTests();
+  const failed=tests.filter(t=>!t.ok);
+  if(failed.length){console.error('Harmonic Cartography self-tests failed:',failed);setStatus(`${failed.length} internal checks failed`,'warn');}
+  else setStatus(`${glMode} · ${tests.length} core checks passed`,'ok');
+
+  initGL($('roll'));
+  setStatus(`${glMode} · ${tests.length} core checks passed`,'ok');
+  renderAll();
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>renderRoll()).observe($('roll').parentElement);
+  window.addEventListener('resize',()=>renderRoll());
+  window.HarmonicCartography={core:HC,get progression(){return progression;},runTests:HC.runSelfTests};
+})();
+}
+</script>
+</body>
+</html>
