@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>AETHERIA — Microtonal Psychoacoustic Composer</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#0e1420;--panel2:#121b2b;--panel3:#18243a;--line:#263650;--muted:#91a0b7;--text:#e5edf8;--cyan:#42c7f5;--amber:#f5bd4b;--violet:#b69cff;--rose:#ff718e;--green:#47d7a2;--shadow:0 12px 40px #0007}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}input,select{color:var(--text);background:#090e18;border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-width:0}input[type=number]{font-variant-numeric:tabular-nums}input[type=checkbox]{accent-color:var(--cyan)}
+.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 12px;background:#0d131e;border-bottom:1px solid var(--line);z-index:5;position:relative}.brand{display:flex;align-items:center;gap:10px;min-width:180px}.brandmark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#4bc8f5,#8a70ec 65%,#f2bd50);color:#07101a;font-weight:900;font-size:17px}.brand strong{letter-spacing:.12em;font-size:12px}.brand small{display:block;color:var(--muted);font-size:10px}.topgroup{display:flex;align-items:center;gap:7px;min-width:0}.topbar select{max-width:245px}.transport{padding:4px 6px;border:1px solid var(--line);background:#080d16;border-radius:11px;display:flex;align-items:center;gap:6px}.btn{border:1px solid var(--line);background:#172237;border-radius:7px;padding:6px 9px;font-size:11px;transition:.15s}.btn:hover{border-color:#52708f;background:#1d2b42}.btn.primary{background:#45c6f2;color:#04111a;border-color:#45c6f2;font-weight:700}.btn.primary:hover{background:#74d7fa}.btn.green{background:#15352e;border-color:#286b59;color:#65e5b4}.btn.amber{background:#392d18;border-color:#785d2a;color:#f4cd75}.btn.active{background:#203f54;border-color:#3c9cc4;color:#a6e9ff}.btn.small{padding:4px 7px;font-size:10px}.btn.icon{padding:5px 8px}.inline-control{display:flex;align-items:center;gap:5px;color:var(--muted);font:10px ui-monospace,monospace}.inline-control input{width:58px;text-align:center;padding:5px}.divider-v{width:1px;height:25px;background:var(--line);margin:0 2px}.workspace{height:calc(100% - 58px);display:grid;grid-template-columns:310px minmax(320px,1fr) 315px;min-height:0}.sidebar{min-height:0;overflow:auto;background:var(--panel);padding:11px;display:flex;flex-direction:column;gap:10px}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}.panel{background:linear-gradient(180deg,#121b2a,#0e1521);border:1px solid #293951;border-radius:11px;padding:10px}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.11em;color:#a8bad2}.panel-title .accent{color:var(--cyan)}.muted{color:var(--muted)}.tiny{font-size:10px}.micro{font-size:9px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field label{display:block;font-size:10px;color:var(--muted);margin:0 0 4px}.field input,.field select{width:100%;font:11px ui-monospace,monospace}.row{display:flex;align-items:center;gap:7px}.row.between{justify-content:space-between}.row.wrap{flex-wrap:wrap}.full{width:100%}.tabs{display:flex;gap:4px;background:#080e18;border:1px solid #1d2b40;padding:4px;border-radius:9px}.tab{flex:1;background:transparent;border:0;border-radius:6px;padding:6px 4px;color:var(--muted);font-size:11px}.tab.active{background:#1b2b42;color:#8fddfb;border:1px solid #2f5772}.voice-list,.chain-list{display:flex;flex-direction:column;gap:5px}.voice{border:1px solid #26354d;background:#0a111c;border-radius:8px;padding:7px;cursor:pointer}.voice.selected{border-color:#3b9ec5;background:#0d2130}.voice-top{display:grid;grid-template-columns:42px minmax(70px,1fr) 50px 20px;align-items:center;gap:5px}.voice-tag{font:9px ui-monospace,monospace;color:#f6cb75}.voice input{width:100%;padding:4px 5px;font:10px ui-monospace,monospace}.voice-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font:9px ui-monospace,monospace;margin-top:4px}.voice-del{border:0;background:transparent;color:#7e8ba0;font-size:17px;padding:0 3px}.voice-del:hover{color:var(--rose)}.template-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.template-grid button{font-size:10px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chain-card{background:#0b121e;border:1px solid #26354d;border-radius:8px;padding:8px;cursor:pointer}.chain-card.selected{border-color:#3b9ec5;background:#0d2030}.chain-card strong{font-size:11px}.chain-card .meta{font:9px ui-monospace,monospace;color:var(--muted);margin-top:4px}.chain-actions{display:flex;gap:5px;margin-top:7px}.center{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:#080c14}.canvasbar{height:38px;flex:none;border-bottom:1px solid #202d42;background:#0d1420;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px}.layers{display:flex;align-items:center;gap:11px;flex-wrap:wrap}.layer{display:flex;align-items:center;gap:4px;font-size:10px;color:#c4cfdf;white-space:nowrap}.layer input{margin:0}.canvas-wrap{position:relative;flex:1;min-height:0;overflow:hidden;cursor:crosshair}.canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.canvas-wrap #hudCanvas{pointer-events:none}.hint{position:absolute;left:12px;bottom:10px;z-index:2;background:#080d16d9;border:1px solid #34445c;border-radius:7px;padding:5px 8px;color:#a7b5ca;font-size:9px;pointer-events:none;backdrop-filter:blur(8px)}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.metric{background:#090f19;border:1px solid #202d42;border-radius:8px;padding:8px}.metric label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.metric strong{display:block;font:600 16px ui-monospace,monospace;margin-top:3px}.metric small{font-size:9px;color:var(--muted)}.curve-wrap{height:205px;border:1px solid #26364f;border-radius:8px;overflow:hidden;background:#080d16}.curve-wrap canvas{width:100%;height:100%;display:block}.legend{display:flex;justify-content:space-between;gap:5px;margin-top:6px;flex-wrap:wrap;font-size:9px;color:#aab8ca}.legend span{display:flex;align-items:center;gap:4px}.swatch{width:12px;height:2px;display:inline-block;border-radius:2px}.pairs{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto}.pair{display:grid;grid-template-columns:1fr auto auto;gap:7px;align-items:center;padding:5px 6px;background:#090f19;border:1px solid #202d42;border-radius:6px;font:9px ui-monospace,monospace}.pair .df{color:var(--amber)}.pair{width:100%;text-align:left;cursor:pointer;font:9px ui-monospace,monospace}.pair:hover{border-color:#52728f;background:#101b2b}.pair.selected{border-color:#b69cff;background:#211b35;box-shadow:inset 2px 0 #b69cff}.pair span{white-space:nowrap}.pair span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}.interaction-detail{background:#080e18;border:1px solid #33425a;border-radius:8px;padding:8px;margin:6px 0 8px;font:9px/1.5 ui-monospace,monospace;color:#c5d2e4}.interaction-detail strong{color:#f0c46a}.field-explainer{font-size:9px;line-height:1.45;color:#9eafc5;margin:0 0 7px}.visual-key{display:flex;flex-wrap:wrap;gap:8px;font-size:9px;color:#aab8ca;margin:6px 0}.visual-key i{display:inline-block;width:10px;height:3px;border-radius:3px;margin-right:4px;vertical-align:middle}.badge{border:1px solid #3b526e;background:#142236;padding:2px 5px;border-radius:5px;color:#b8cbe2;font:9px ui-monospace,monospace}.toast{position:fixed;right:14px;bottom:14px;z-index:30;background:#101b2a;border:1px solid #4a7898;box-shadow:var(--shadow);border-radius:10px;padding:10px 13px;max-width:420px;font-size:11px;display:none}.toast.show{display:block}.status{font:10px ui-monospace,monospace;color:#a8bbd2}.subtle-rule{border:0;border-top:1px solid #25334a;margin:9px 0}.help{font-size:10px;color:var(--muted);line-height:1.45}.hidden{display:none!important}.bartrack{height:9px;border-radius:10px;background:#080e18;overflow:hidden;position:relative}.bartrack:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#64748b;z-index:1}.barfill{height:100%;background:linear-gradient(90deg,#4bc8f5,#b69cff);width:0;margin-left:50%}
+@media(max-width:1120px){.workspace{grid-template-columns:280px minmax(280px,1fr)}.right{display:none}.topbar .brand small{display:none}}
+@media(max-width:760px){html,body{overflow:auto}.topbar{height:auto;min-height:58px;flex-wrap:wrap}.workspace{height:auto;min-height:calc(100% - 58px);display:flex;flex-direction:column;overflow:visible}.left{order:2;border:0;border-top:1px solid var(--line);max-height:52vh}.center{order:1;height:58vh;min-height:380px}.right{display:flex;order:3;border:0;border-top:1px solid var(--line)}.topbar .brand{min-width:auto}.topbar select{max-width:175px}.transport{order:3}.hint{font-size:8px}.layers{gap:6px}.canvasbar{height:auto;min-height:38px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">∿</div><div><strong>AETHERIA</strong><small>Microtonal · psychoacoustic composition lab</small></div></div>
+  <div class="topgroup">
+    <label class="inline-control">ETUDE <select id="presetSelect"><option value="gamelanOmbak">Gamelan ombak</option><option value="corticalParadox">Cortical paradox</option><option value="subharmonicFizzle">Subharmonic fizzle</option><option value="blank">Seed canvas</option></select></label>
+  </div>
+  <div class="transport">
+    <button id="btnPlay" class="btn primary">▶ Play</button><button id="btnStop" class="btn icon" title="Stop and return to start">■</button><button id="btnLoop" class="btn active small">LOOP</button>
+    <span class="divider-v"></span><label class="inline-control">BPM <input id="bpmInput" type="number" min="30" max="240" step="1" value="96"></label>
+    <span class="status" id="quarterReadout">0.625s · 1.60Hz</span>
+  </div>
+  <div class="topgroup">
+    <label class="inline-control">TIMBRE <select id="timbreSelect"><option value="gamelan">Bronze</option><option value="harmonic">Harmonic</option><option value="bell">Stretched bell</option><option value="sine">Sine</option></select></label>
+    <button id="btnModeRatio" class="btn small active" title="Transpose all voices by the same ratio">Ratio</button>
+    <button id="btnModeBeatLock" class="btn small" title="Preserve selected beat offsets in Hz">Δf lock</button>
+    <button id="btnExportMidi" class="btn green">⇩ Export MIDI</button>
+  </div>
+</header>
+<main class="workspace">
+  <aside class="sidebar left">
+    <div class="tabs"><button class="tab active" data-tab="builder">Chord builder</button><button class="tab" data-tab="chain">Progression</button></div>
+    <section id="tab-builder" class="tab-content" style="display:flex;flex-direction:column;gap:10px">
+      <div class="panel">
+        <div class="panel-title"><span class="accent">Active chord</span><span id="selectedBlockTime" class="status">Beat 0–4</span></div>
+        <div class="field-grid">
+          <div class="field"><label for="chordName">Name</label><input id="chordName" type="text" maxlength="40" value="Ombak I"></div>
+          <div class="field"><label for="chordDuration">Duration (beats)</label><input id="chordDuration" type="number" min="0.25" max="64" step="0.25" value="4"></div>
+          <div class="field"><label for="chordRootHz">Root frequency (Hz)</label><input id="chordRootHz" type="number" min="8" max="16000" step="0.01" value="220"></div>
+          <div class="field"><label>Position (beat)</label><input id="chordStartBeat" type="number" min="0" max="256" step="0.25" value="0"></div>
+        </div>
+        <hr class="subtle-rule">
+        <div class="row between"><span class="tiny">Transpose selected chord</span><label class="tiny" style="color:var(--amber)"><input id="chkPreserveBeat" type="checkbox"> Preserve Δf</label></div>
+        <div class="row" style="margin-top:6px"><button class="btn small full" data-transpose="-100">−100¢</button><button class="btn small full" data-transpose="-25">−25¢</button><button class="btn small full" data-transpose="25">+25¢</button><button class="btn small full" data-transpose="100">+100¢</button></div>
+        <div id="transposeShiftLog" class="tiny" style="color:var(--amber);margin-top:6px"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span style="color:var(--amber)">Rhythm-coupled beat lock</span><span class="badge">signed Δf</span></div>
+        <p class="help">Tune one voice so its frequency difference from a nearby anchor matches a tempo-related beat rate. This is an acoustic rate match, not a claim that the resulting percept is necessarily rhythmic.</p>
+        <div class="field-grid" style="margin:8px 0">
+          <div class="field"><label for="beatLockVoiceIdx">Target voice</label><select id="beatLockVoiceIdx"></select></div>
+          <div class="field"><label for="beatLockSubdiv">Beat rate factor</label><select id="beatLockSubdiv"><option value="0.5">0.5 × quarter</option><option value="1" selected>1 × quarter</option><option value="1.3333333333">4/3 × quarter · dotted 1/8</option><option value="1.5">1.5 × quarter · custom</option><option value="2">2 × quarter</option><option value="3">3 × quarter</option><option value="4">4 × quarter</option></select></div>
+          <div class="field"><label for="beatLockSign">Offset sign</label><select id="beatLockSign"><option value="1">+Δf</option><option value="-1">−Δf</option></select></div>
+        </div>
+        <button id="btnApplyBeatLock" class="btn amber full">Lock voice to tempo</button>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;min-height:210px">
+        <div class="panel-title"><span>Chord voices</span><div class="row"><button id="btnAuditionChord" class="btn small">Audition</button><button id="btnAddVoice" class="btn small green">+ Voice</button></div></div>
+        <div id="voicesContainer" class="voice-list"></div>
+        <hr class="subtle-rule">
+        <div class="tiny muted" style="margin-bottom:6px">Spectral / interval templates</div>
+        <div class="template-grid">
+          <button class="btn small" data-template="gamelanPair">Ombak pair</button><button class="btn small" data-template="harmonic7">4:5:6:7</button><button class="btn small" data-template="subharmonic">Subharmonic</button><button class="btn small" data-template="tritoneBeat">Alpha-beat cluster</button>
+        </div>
+      </div>
+      <button id="btnAddChord" class="btn full">＋ Add chord at end</button>
+    </section>
+    <section id="tab-chain" class="tab-content hidden" style="display:flex;flex-direction:column;gap:9px">
+      <div class="row between"><strong>Progression timeline</strong><button id="btnAppendChord" class="btn small primary">＋ Chain chord</button></div>
+      <p class="help">Select a block to edit it. Duplicate and delete blocks here; drag blocks in the central field to reposition them. Overlapping blocks are supported by the audio scheduler and MIDI exporter.</p>
+      <div id="progressionChainList" class="chain-list"></div>
+    </section>
+  </aside>
+
+  <section class="center">
+    <div class="canvasbar">
+      <div class="layers">
+        <span class="tiny muted" style="font:9px ui-monospace,monospace">LAYERS</span>
+        <label class="layer"><input id="layerHeatmap" type="checkbox" checked> Pair roughness</label>
+        <label class="layer" style="color:var(--amber)"><input id="layerBeating" type="checkbox" checked> Beat envelope</label>
+        <label class="layer" style="color:var(--violet)"><input id="layerFizzle" type="checkbox" checked> Ratio-side cue</label>
+        <label class="layer"><input id="layerGrid12" type="checkbox" checked> 12-EDO grid</label>
+      </div>
+      <div class="row"><span id="cursorTelemetry" class="status">220.00 Hz · Beat 0.00</span><button id="btnZoomReset" class="btn small">Reset view</button></div>
+    </div>
+    <div id="webglContainer" class="canvas-wrap">
+      <canvas id="glCanvas" aria-label="Microtonal piano roll rendered with WebGL2"></canvas>
+      <canvas id="fieldFallback" class="hidden" aria-label="Piano roll fallback rendering"></canvas>
+      <canvas id="hudCanvas"></canvas>
+      <div class="hint"><b>Selected chord:</b> colored rails = timbre partials · rose links = pairwise roughness · amber pulse = |Δf| envelope · purple/teal arrow = signed ratio deviation (heuristic). <b>Drag</b> edit · <b>Wheel</b> zoom pitch · <b>Shift-wheel</b> zoom time · <b>Right-drag</b> pan</div>
+    </div>
+  </section>
+
+  <aside class="sidebar right">
+    <section class="panel">
+      <div class="panel-title"><span style="color:var(--violet)">Psychoacoustic telemetry</span><span id="telemetrySourceBadge" class="badge">Selected</span></div>
+      <div class="metric-grid">
+        <div class="metric"><label>Mean roughness</label><strong id="metricRoughness" style="color:var(--rose)">0.00</strong><small>normalized pair kernel</small></div>
+        <div class="metric"><label>Dynamic tension</label><strong id="metricDynamicTension" style="color:var(--amber)">0.00</strong><small>heuristic composite</small></div>
+        <div class="metric"><label>Primary signed Δf</label><strong id="metricPrimaryBeat" style="color:var(--cyan)">0.00Hz</strong><small id="metricBeatSync">No beat pair</small></div>
+        <div class="metric"><label>Fizzle vector</label><strong id="metricFizzleDir" style="color:var(--violet)">0.00</strong><small id="metricFizzleLabel">Neutral</small></div>
+      </div>
+      <hr class="subtle-rule">
+      <div class="row between tiny"><span>Cortical expectation proxy</span><span id="corticalMomentumText" class="status">Neutral (0.00)</span></div>
+      <div class="bartrack" style="margin-top:7px"><div id="corticalBar" class="barfill"></div></div>
+      <p id="corticalExplanation" class="help" style="margin:7px 0 0">The progression model is an exploratory continuity heuristic, not a physiological measurement.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-title"><span style="color:var(--amber)">Temporal interference · beat envelope</span><span class="badge">analytic signal</span></div>
+      <div class="row between tiny" style="margin-bottom:7px">
+        <span class="muted">Window around selected pair</span>
+        <select id="beatEnvelopeCycles" aria-label="Beat envelope display window" style="font:10px ui-monospace,monospace;padding:4px 6px;max-width:112px">
+          <option value="2">2 beat cycles</option>
+          <option value="4" selected>4 beat cycles</option>
+          <option value="8">8 beat cycles</option>
+        </select>
+      </div>
+      <div class="curve-wrap" style="height:184px"><canvas id="beatEnvelopeCanvas" aria-label="Selected pair and full-spectrum analytic amplitude envelopes"></canvas></div>
+      <div class="legend"><span><i class="swatch" style="background:var(--amber)"></i>Selected pair</span><span><i class="swatch" style="background:var(--cyan)"></i>Whole chord · 160 ms mean</span><span><i class="swatch" style="background:#71859f"></i>Raw composite</span></div>
+      <div id="beatEnvelopeStats" class="interaction-detail">Select a partial pair to inspect its envelope and its contribution to the complete chord spectrum.</div>
+      <p class="field-explainer">Amber: exact two-partial analytic envelope. Gray: raw coherent envelope of all partials. Solid cyan: 160 ms display moving mean, exposing slower group modulation while retaining the high-rate interference trace. The pair formula is A(t)=√(A₁²+A₂²+2A₁A₂ cos(2πΔf·t)); unequal components have a non-zero trough of |A₁−A₂|. All phases are assumed to share the oscillator note-on origin; amplitudes are relative linear values, not SPL. Smoothing is a visualization aid, not a psychoacoustic model.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-title"><span style="color:var(--rose)">Critical-band roughness · pair decomposition</span><span class="badge">Sethares kernel</span></div>
+      <div class="curve-wrap" style="height:218px"><canvas id="roughnessKernelCanvas" aria-label="Critical-band roughness kernel with partial-pair markers and contribution bars"></canvas></div>
+      <div id="roughnessStats" class="interaction-detail">Select a pair to see its critical-band distance, kernel value and share of the chord's weighted roughness.</div>
+      <p class="field-explainer">Each dot is an actual partial pair. Horizontal position is critical-band separation x; vertical position is the normalized kernel K(x)=e⁻³·⁵ˣ−e⁻⁵·⁷⁵ˣ. Dot size/opacity reflects partial amplitude weight. Bars rank how much each pair contributes to the sum before chord-level normalization.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-title"><span style="color:var(--cyan)">Dynamic consonance landscape</span><span class="badge">log Y</span></div>
+      <p class="help" style="margin:0 0 7px">One-cent probe sweep from unison to octave above the root. The probe is added to the complete existing chord spectrum; the curves show only new probe-to-chord partial interactions, not the chord’s pre-existing roughness. This exposes how each candidate pitch interacts with every current voice and every timbre partial.</p>
+      <div class="curve-wrap"><canvas id="curveCanvas"></canvas></div>
+      <div class="legend"><span><i class="swatch" style="background:var(--rose)"></i>Added roughness</span><span><i class="swatch" style="background:var(--amber)"></i>Beat-grid match</span><span><i class="swatch" style="background:var(--violet)"></i>Heuristic net</span></div>
+      <div class="row between tiny muted" style="margin-top:7px"><span>0¢ · unison</span><span>600¢ · tritone</span><span>1200¢ · octave</span></div>
+    </section>
+    <section class="panel" style="min-height:180px;display:flex;flex-direction:column">
+      <div class="panel-title"><span>Partial interaction microscope</span><span class="badge">pair contributions</span></div>
+      <p class="field-explainer">The center field draws the selected chord’s actual timbre partials and its strongest pair interactions. The two diagnostic plots above show the pair’s time-domain envelope and its exact location on the critical-band roughness kernel. Same-voice partials are included: an inharmonic spectrum can roughen against itself.</p>
+      <div class="visual-key"><span><i style="background:#ff718e"></i>roughness kernel</span><span><i style="background:#f5bd4b"></i>beat envelope</span><span><i style="background:#b69cff"></i>ratio sharp</span><span><i style="background:#47d7a2"></i>ratio flat</span></div>
+      <div id="selectedPairDetail" class="interaction-detail">Select a pair below to inspect its exact frequencies and contribution.</div>
+      <div id="partialPairsList" class="pairs"></div>
+    </section>
+    <p class="help">Interpretation: roughness is a weighted Sethares-style critical-band estimate for pairs of spectral components. Beating is the amplitude-envelope rate |f₂−f₁|; its sign only records the chosen source ordering, not an up/down pitch motion. The purple/teal cue is the pair’s signed deviation from its nearest configured simple-ratio anchor. “Fizzle” and cortical values remain composition heuristics, not established perceptual or neurological measurements.</p>
+  </aside>
+</main>
+<div id="toastBanner" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+// ---------------------------------------------------------------------------
+// 1. Timbres and psychoacoustic model
+// ---------------------------------------------------------------------------
+const TIMBRE_PROFILES = {
+  gamelan:{name:'Gamelan Bronze',partials:[{ratio:1,amp:1},{ratio:2.012,amp:.58},{ratio:2.985,amp:.34},{ratio:4.04,amp:.22},{ratio:5.42,amp:.14}],attack:.012,decay:1.8,sustain:.45,release:.65},
+  harmonic:{name:'Rich Harmonic',partials:[{ratio:1,amp:1},{ratio:2,amp:.65},{ratio:3,amp:.45},{ratio:4,amp:.32},{ratio:5,amp:.22},{ratio:6,amp:.15}],attack:.035,decay:.6,sustain:.72,release:.45},
+  bell:{name:'Stretched Bell',partials:[{ratio:1,amp:1},{ratio:1.506,amp:.62},{ratio:2,amp:.52},{ratio:2.514,amp:.35},{ratio:3.01,amp:.24}],attack:.008,decay:2.2,sustain:.3,release:.8},
+  sine:{name:'Pure Sine',partials:[{ratio:1,amp:1},{ratio:2,amp:.18}],attack:.04,decay:.4,sustain:.85,release:.4}
+};
+const BEAT_SUBDIVISIONS=[.5,1,4/3,1.5,2,3,4];
+const SIMPLE_RATIOS=[1,9/8,6/5,5/4,4/3,7/5,3/2,8/5,5/3,7/4,2,9/4,5/2,3];
+const ROUGHNESS_PEAK_X=Math.log(5.75/3.5)/(5.75-3.5);
+const ROUGHNESS_PEAK=Math.exp(-3.5*ROUGHNESS_PEAK_X)-Math.exp(-5.75*ROUGHNESS_PEAK_X);
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const centsBetween=(a,b)=>1200*Math.log2(a/b);
+const safeHz=(hz)=>Number.isFinite(hz)?clamp(hz,8,16000):220;
+
+const PsychoacousticEngine={
+  analyzePartialPair(f1,a1,f2,a2,bpm){
+    const low=Math.min(f1,f2),high=Math.max(f1,f2),df=high-low;
+    // Signed Δf is deliberately source ordered: f(partial B) - f(partial A).
+    // It is not a physical direction of pitch motion.
+    const signedDf=f2-f1;
+    const ampA=Math.max(0,a1),ampB=Math.max(0,a2);
+    const ampWeight=Math.sqrt(ampA*ampB);
+    const amplitudeSum=ampA+ampB;
+    // Exact two-component analytic-envelope extrema, normalized to Amax=1.
+    const envelopeMin=amplitudeSum>0?Math.abs(ampA-ampB)/amplitudeSum:0;
+    const envelopeSwing=1-envelopeMin;
+    const modulationIndex=Math.max(ampA,ampB)>0?Math.min(ampA,ampB)/Math.max(ampA,ampB):0;
+    const criticalScale=.24/(.021*low+19);
+    const criticalBandX=criticalScale*df;
+    const kernel=Math.max(0,Math.exp(-3.5*criticalBandX)-Math.exp(-5.75*criticalBandX));
+    const roughness=kernel*ampWeight;
+    const roughnessNorm=clamp((kernel/ROUGHNESS_PEAK)*ampWeight,0,1);
+    let beatSync=0,matchedSubdiv='';
+    if(df>.025&&df<40){
+      const quarter=bpm/60;
+      for(const factor of BEAT_SUBDIVISIONS){
+        const target=quarter*factor;if(target<=0)continue;
+        const error=Math.abs(Math.log2(df/target));
+        const sync=Math.exp(-Math.pow(error/.115,2));
+        if(sync>beatSync){
+          beatSync=sync;
+          matchedSubdiv=factor===.5?'1/2':factor===1?'1/4':Math.abs(factor-4/3)<1e-6?'4/3×quarter':factor===1.5?'1.5×quarter':factor===2?'1/8':factor===3?'1/8T':'1/16';
+        }
+      }
+    }
+    // Ratio-side deviation is a declared compositional heuristic, not a measured fizzle.
+    const ratio=high/Math.max(1e-9,low);
+    let ratioAnchor=SIMPLE_RATIOS[0],best=Infinity;
+    for(const candidate of SIMPLE_RATIOS){const d=Math.abs(Math.log2(ratio/candidate));if(d<best){best=d;ratioAnchor=candidate;}}
+    const ratioDetuneCents=1200*Math.log2(ratio/ratioAnchor);
+    const beatEnvelope=Math.exp(-Math.pow(df/24,2))*Math.min(1,df/2);
+    const fizzleProxy=Math.tanh(ratioDetuneCents/20)*beatEnvelope*ampWeight;
+    return {f1,f2,lowFreq:low,highFreq:high,df,signedDf,ratio,ratioAnchor,ratioDetuneCents,
+      criticalBandX,kernel,roughness,roughnessNorm,beatSync,period:df>.001?1/df:Infinity,
+      fizzle:fizzleProxy,ampA,ampB,ampWeight,envelopeMin,envelopeSwing,modulationIndex,matchedSubdiv};
+  },
+  evaluateChord(voiceInput,timbreKey,bpm,corticalContext=null){
+    const timbre=TIMBRE_PROFILES[timbreKey]||TIMBRE_PROFILES.gamelan;
+    const voices=voiceInput.map(v=>typeof v==='number'?{hz:safeHz(v),amp:1}:{hz:safeHz(v.hz),amp:clamp(Number.isFinite(v.amp)?v.amp:1,0,1)});
+    const partials=[];
+    voices.forEach((voice,voiceIdx)=>timbre.partials.forEach((partial,partialIdx)=>{
+      const amp=partial.amp*voice.amp;
+      partials.push({freq:voice.hz*partial.ratio,amp,voiceIdx,partialIdx,ratio:partial.ratio});
+    }));
+    let weightedRough=0,totalWeight=0,weightedSync=0,weightedFizzle=0;
+    const pairs=[];
+    for(let i=0;i<partials.length;i++)for(let j=i+1;j<partials.length;j++){
+      const a=partials[i],b=partials[j];
+      // Include same-voice pairs: stretched/inharmonic timbres can be rough internally.
+      const r=this.analyzePartialPair(a.freq,a.amp,b.freq,b.amp,bpm);
+      weightedRough+=r.roughness;totalWeight+=r.ampWeight;
+      weightedSync+=r.beatSync*r.ampWeight;weightedFizzle+=r.fizzle;
+      if(r.ampWeight>.035&&(r.df<40||r.roughness>.0008||r.beatSync>.08)){
+        pairs.push({...r,v1:a.voiceIdx,v2:b.voiceIdx,p1:a.partialIdx+1,p2:b.partialIdx+1,
+          sameVoice:a.voiceIdx===b.voiceIdx,
+          sourceA:`V${a.voiceIdx+1}·P${a.partialIdx+1}`,
+          sourceB:`V${b.voiceIdx+1}·P${b.partialIdx+1}`});
+      }
+    }
+    const roughness=totalWeight>0?clamp((weightedRough/totalWeight)/ROUGHNESS_PEAK,0,1):0;
+    const beatSync=totalWeight>0?clamp(weightedSync/totalWeight,0,1):0;
+    const fizzle=totalWeight>0?clamp(weightedFizzle/totalWeight,-1,1):0;
+    // A pair's share refers to its contribution before the chord-level average
+    // normalization. This makes the contribution bars additive and auditable.
+    for(const pair of pairs)pair.roughnessShare=weightedRough>0?pair.roughness/weightedRough:0;
+    pairs.sort((a,b)=>(b.roughnessNorm*.8+b.beatSync*b.ampWeight*.45+b.ampWeight*.025)-(a.roughnessNorm*.8+a.beatSync*a.ampWeight*.45+a.ampWeight*.025));
+    const beatCandidates=pairs.filter(p=>p.df>.025&&p.df<40);
+    beatCandidates.sort((a,b)=>(b.ampWeight*(.2+b.beatSync+b.roughnessNorm))-(a.ampWeight*(.2+a.beatSync+a.roughnessNorm)));
+    const primaryPair=beatCandidates[0]||pairs[0]||null;
+    let corticalTensionOffset=0,corticalMomentum=0,corticalNote='No preceding chord context; current partial interactions dominate this estimate.';
+    if(corticalContext){
+      corticalMomentum=clamp(corticalContext.momentum||0,-1,1);
+      const excitation=clamp(corticalContext.excitation||0,0,1),shift=corticalContext.centroidDeltaCents||0;
+      if(excitation>.22){
+        if(Math.abs(shift)<12){corticalTensionOffset=excitation*.28;corticalNote=`Continuity heuristic: repeated spectral content (${Math.round(excitation*100)}% excitation proxy) with little centroid movement.`;}
+        else{const expected=Math.sign(corticalMomentum||fizzle||shift),match=Math.sign(shift)===expected;corticalTensionOffset=match?-excitation*.16:excitation*.18;corticalNote=match?'Continuity heuristic: centroid movement agrees with the previous directional tendency.':'Continuity heuristic: centroid movement opposes the previous directional tendency.';}
+      }
+    }
+    const dynamicTension=clamp(roughness-beatSync*.16+corticalTensionOffset,0,1);
+    partials.sort((a,b)=>a.freq-b.freq);
+    return {roughness,beatSync,fizzle,dynamicTension,primaryPair,pairs:pairs.slice(0,128),partials,
+      corticalMomentum,corticalNote,totalPairWeight:totalWeight,weightedRoughness:weightedRough,
+      roughnessPeak:ROUGHNESS_PEAK};
+  },
+  computeProgressionContext(chords,timbre,bpm){
+    const ordered=[...chords].sort((a,b)=>a.startBeat-b.startBeat);
+    const map=new Map();let excitation=0,momentum=0,previousCentroid=0,previousEnd=0,previousFreqs=[];
+    for(let i=0;i<ordered.length;i++){
+      const chord=ordered[i],voices=chord.voices.filter(v=>Number.isFinite(v.hz)&&v.hz>0);
+      if(!voices.length)continue;
+      const weightSum=voices.reduce((s,v)=>s+Math.max(.01,v.amp??1),0)||1;
+      const centroid=Math.exp(voices.reduce((s,v)=>s+Math.log(v.hz)*Math.max(.01,v.amp??1),0)/weightSum)||220;
+      const delta=previousCentroid?centsBetween(centroid,previousCentroid):0;
+      const used=new Set();let overlap=0;
+      for(const v of voices){let best=-1,bestCents=18;for(let j=0;j<previousFreqs.length;j++){if(used.has(j))continue;const d=Math.abs(centsBetween(v.hz,previousFreqs[j]));if(d<bestCents){bestCents=d;best=j;}}if(best>=0){used.add(best);overlap++;}}
+      const overlapRatio=previousFreqs.length?overlap/Math.max(voices.length,previousFreqs.length):0;
+      const gap=previousCentroid?Math.max(0,chord.startBeat-previousEnd):0,decay=Math.exp(-gap/6);
+      excitation*=decay;momentum*=decay;
+      const ctx={excitation,momentum,centroidDeltaCents:delta,overlapRatio};
+      const result=this.evaluateChord(voices,timbre,bpm,ctx);
+      map.set(chord.id,{...result,...ctx,centroid});
+      excitation=clamp(excitation*.72+overlapRatio*.48+(chord.durationBeats>=3?.08:.03),0,1);
+      momentum=clamp(momentum*.62+result.fizzle*.55+Math.tanh(delta/220)*.2,-1,1);
+      previousCentroid=centroid;previousEnd=Math.max(previousEnd,chord.startBeat+chord.durationBeats);previousFreqs=voices.map(v=>v.hz);
+    }
+    return map;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// 2. Composition state and presets
+// ---------------------------------------------------------------------------
+const PRESETS={
+  gamelanOmbak:{bpm:96,timbre:'gamelan',totalBeats:16,chords:[
+    {id:'g1',name:'Ombak I · quarter lock',startBeat:0,durationBeats:4,voices:[{hz:146.83,amp:.9},{hz:220,amp:1},{hz:221.6,amp:.95},{hz:330,amp:.8}]},
+    {id:'g2',name:'Ombak II · eighth lock',startBeat:4,durationBeats:4,voices:[{hz:165,amp:.9},{hz:247.5,amp:1},{hz:250.7,amp:.95},{hz:371.25,amp:.8}]},
+    {id:'g3',name:'Pelog tension',startBeat:8,durationBeats:4,voices:[{hz:138.59,amp:.9},{hz:207.88,amp:1},{hz:205.48,amp:.95},{hz:311.82,amp:.8}]},
+    {id:'g4',name:'Gong ageng resolve',startBeat:12,durationBeats:4,voices:[{hz:110,amp:1},{hz:220,amp:.95},{hz:220.8,amp:.9},{hz:330,amp:.85}]}
+  ]},
+  corticalParadox:{bpm:100,timbre:'harmonic',totalBeats:16,chords:[
+    {id:'c1',name:'Prime excitation',startBeat:0,durationBeats:4,voices:[{hz:200,amp:.95},{hz:300,amp:.9},{hz:350,amp:.85}]},
+    {id:'c2',name:'Repeated stagnation',startBeat:4,durationBeats:4,voices:[{hz:200,amp:.95},{hz:300,amp:.9},{hz:351.67,amp:.88}]},
+    {id:'c3',name:'Contrary motion',startBeat:8,durationBeats:4,voices:[{hz:187.5,amp:.95},{hz:281.25,amp:.9},{hz:337.5,amp:.85}]},
+    {id:'c4',name:'Predictive fulfillment',startBeat:12,durationBeats:4,voices:[{hz:250,amp:1},{hz:300,amp:.9},{hz:400,amp:.95}]}
+  ]},
+  subharmonicFizzle:{bpm:84,timbre:'bell',totalBeats:16,chords:[
+    {id:'s1',name:'Undertone field',startBeat:0,durationBeats:4,voices:[{hz:160,amp:.95},{hz:192,amp:.9},{hz:240,amp:.9},{hz:241.4,amp:.85}]},
+    {id:'s2',name:'Fizzle drift +2.8Hz',startBeat:4,durationBeats:4,voices:[{hz:175,amp:.95},{hz:210,amp:.9},{hz:262.5,amp:.9},{hz:265.3,amp:.85}]},
+    {id:'s3',name:'Spectral convergence',startBeat:8,durationBeats:4,voices:[{hz:196,amp:.95},{hz:245,amp:.9},{hz:294,amp:.9},{hz:392,amp:.85}]},
+    {id:'s4',name:'Unison beat settling',startBeat:12,durationBeats:4,voices:[{hz:147,amp:1},{hz:294,amp:.9},{hz:294.7,amp:.85},{hz:441,amp:.8}]}
+  ]},
+  blank:{bpm:96,timbre:'gamelan',totalBeats:16,chords:[{id:'b1',name:'Seed dyad',startBeat:0,durationBeats:4,voices:[{hz:220,amp:1},{hz:330,amp:.9}]}]}
+};
+const uid=()=>`ch_${Math.random().toString(36).slice(2,10)}`;
+function countVoices(){return state.chords.reduce((n,ch)=>n+ch.voices.length,0);}
+const state={bpm:96,timbre:'gamelan',isPlaying:false,loop:true,playheadBeat:0,totalBeats:16,selectedChordId:null,selectedVoiceIdx:0,selectedPairIndex:0,inspectedChordId:null,preserveBeatOnTranspose:false,view:{startBeat:0,endBeat:16,minHz:80,maxHz:1000},layers:{heatmap:true,beating:true,fizzle:true,grid12:true},chords:[],contextCache:new Map()};
+function getSelectedChord(){return state.chords.find(c=>c.id===state.selectedChordId)||state.chords[0]||null;}
+function getLoopLength(){return Math.max(16,...state.chords.map(c=>c.startBeat+c.durationBeats));}
+function syncTimelineExtent(){state.totalBeats=getLoopLength();state.view.endBeat=Math.max(state.view.endBeat,state.totalBeats);}
+function recomputePsychoacoustics(){state.contextCache=PsychoacousticEngine.computeProgressionContext(state.chords,state.timbre,state.bpm);}
+function loadPreset(key){AudioEngine.stopPlayback();const p=PRESETS[key]||PRESETS.gamelanOmbak;state.bpm=p.bpm;state.timbre=p.timbre;state.totalBeats=p.totalBeats;state.chords=JSON.parse(JSON.stringify(p.chords));state.selectedChordId=state.chords[0]?.id||null;state.selectedVoiceIdx=0;state.playheadBeat=0;state.view={startBeat:0,endBeat:Math.max(16,p.totalBeats),minHz:80,maxHz:1000};document.getElementById('bpmInput').value=state.bpm;document.getElementById('timbreSelect').value=state.timbre;recomputePsychoacoustics();syncUI();}
+
+// ---------------------------------------------------------------------------
+// 3. Audio engine — look-ahead scheduler; overlapping chords are supported
+// ---------------------------------------------------------------------------
+const AudioEngine={
+  ctx:null,masterGain:null,compressor:null,schedulerId:0,activeNodes:new Map(),transportStartTime:0,transportStartBeat:0,nextEvents:[],loopLength:16,lastTelemetryChord:null,
+  init(){
+    if(!this.ctx){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error('Web Audio is not available in this browser.');this.ctx=new Ctx();this.masterGain=this.ctx.createGain();this.masterGain.gain.value=.24;this.compressor=this.ctx.createDynamicsCompressor();this.compressor.threshold.value=-16;this.compressor.knee.value=12;this.compressor.ratio.value=4;this.compressor.attack.value=.004;this.compressor.release.value=.18;this.masterGain.connect(this.compressor);this.compressor.connect(this.ctx.destination);}
+    if(this.ctx.state==='suspended')this.ctx.resume();
+  },
+  scheduleChord(chord,when,durationSec){
+    const timbre=TIMBRE_PROFILES[state.timbre]||TIMBRE_PROFILES.gamelan;const voices=chord.voices.filter(v=>v.hz>0);if(!voices.length)return;
+    const now=this.ctx.currentTime;when=Math.max(when,now+.002);durationSec=Math.max(.035,durationSec);
+    const stopTime=when+durationSec;const chordGain=this.ctx.createGain();const peak=.68/Math.sqrt(Math.max(1,voices.length));const sustain=Math.max(.0002,peak*timbre.sustain);
+    const attackEnd=when+Math.min(timbre.attack,Math.max(.006,durationSec*.18));
+    const decayEnd=Math.min(stopTime,attackEnd+Math.max(.02,timbre.decay));
+    chordGain.gain.setValueAtTime(.0001,when);chordGain.gain.linearRampToValueAtTime(peak,attackEnd);
+    if(decayEnd>attackEnd+.001)chordGain.gain.exponentialRampToValueAtTime(sustain,decayEnd);
+    if(stopTime>decayEnd+.001)chordGain.gain.setValueAtTime(sustain,stopTime);
+    chordGain.gain.exponentialRampToValueAtTime(.0001,stopTime+timbre.release);
+    chordGain.connect(this.masterGain);
+    const record={chordGain,oscs:[],remaining:0};const key=`${chord.id}_${Math.random().toString(36).slice(2)}`;this.activeNodes.set(key,record);
+    // All voices are centered: the modeled interaction is monaural, not a stereo-separated binaural beat.
+    for(const voice of voices){for(const partial of timbre.partials){const freq=voice.hz*partial.ratio;if(freq<8||freq>18000)continue;const osc=this.ctx.createOscillator(),gain=this.ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,when);gain.gain.setValueAtTime(partial.amp*clamp(voice.amp,0,1)*.38,when);osc.connect(gain);gain.connect(chordGain);osc.start(when);osc.stop(stopTime+timbre.release+.04);record.oscs.push(osc);record.remaining++;osc.onended=()=>{record.remaining--;if(record.remaining<=0)this.activeNodes.delete(key);};}}
+  },
+  triggerChord(chord,durationSec=1.5){try{this.init();this.scheduleChord(chord,this.ctx.currentTime+.015,durationSec);}catch(err){showToast(err.message||'Audio could not start.');}},
+  getCurrentBeat(){if(!state.isPlaying||!this.ctx)return state.playheadBeat;const elapsed=Math.max(0,this.ctx.currentTime-this.transportStartTime);const absolute=this.transportStartBeat+elapsed*state.bpm/60;return state.loop?absolute%this.loopLength:Math.min(this.loopLength,absolute);},
+  startPlayback(){
+    if(state.isPlaying)return;try{this.init();}catch(err){showToast(err.message);return;}
+    if(state.playheadBeat>=getLoopLength())state.playheadBeat=0;
+    this.loopLength=getLoopLength();this.transportStartBeat=state.playheadBeat;this.transportStartTime=this.ctx.currentTime+.06;this.nextEvents=[];
+    const secPerBeat=60/state.bpm;
+    // Sustain notes already crossing the start position (important when resuming mid-chord).
+    for(const chord of state.chords){const end=chord.startBeat+chord.durationBeats;if(chord.startBeat<=state.playheadBeat&&end>state.playheadBeat)this.scheduleChord(chord,this.transportStartTime,(end-state.playheadBeat)*secPerBeat);}
+    // One next occurrence per chord. Each is advanced by the loop length after scheduling.
+    for(const chord of state.chords){let next=chord.startBeat;while(next<=state.playheadBeat+1e-7)next+=this.loopLength;this.nextEvents.push({chord,nextBeat:next});}
+    this.nextEvents.sort((a,b)=>a.nextBeat-b.nextBeat);state.isPlaying=true;this.scheduleAhead();this.schedulerId=window.setInterval(()=>this.scheduleAhead(),25);updateTransportButtons();
+  },
+  scheduleAhead(){
+    if(!state.isPlaying||!this.ctx)return;const now=this.ctx.currentTime,horizon=now+.28,secPerBeat=60/state.bpm;
+    for(const ev of this.nextEvents){while(true){const when=this.transportStartTime+(ev.nextBeat-this.transportStartBeat)*secPerBeat;if(when>horizon)break;if(!state.loop&&ev.nextBeat>=this.loopLength)break;this.scheduleChord(ev.chord,when,ev.chord.durationBeats*secPerBeat);if(!state.loop)ev.nextBeat=Infinity;else ev.nextBeat+=this.loopLength;}}
+  },
+  tick(){
+    if(!state.isPlaying||!this.ctx)return;const absolute=this.transportStartBeat+Math.max(0,this.ctx.currentTime-this.transportStartTime)*state.bpm/60;
+    if(!state.loop&&absolute>=this.loopLength){state.playheadBeat=this.loopLength;state.isPlaying=false;clearInterval(this.schedulerId);this.schedulerId=0;updateTransportButtons();return;}
+    state.playheadBeat=state.loop?absolute%this.loopLength:Math.min(this.loopLength,absolute);
+    const active=state.chords.filter(c=>state.playheadBeat>=c.startBeat&&state.playheadBeat<c.startBeat+c.durationBeats).sort((a,b)=>a.startBeat-b.startBeat);
+    const live=active[active.length-1];if(live&&live.id!==this.lastTelemetryChord){this.lastTelemetryChord=live.id;updateRightTelemetry(live.id,true);}
+  },
+  pausePlayback(){if(state.isPlaying)state.playheadBeat=this.getCurrentBeat();state.isPlaying=false;clearInterval(this.schedulerId);this.schedulerId=0;this.nextEvents=[];this.stopAll(.07);updateTransportButtons();},
+  stopPlayback(){state.isPlaying=false;state.playheadBeat=0;clearInterval(this.schedulerId);this.schedulerId=0;this.nextEvents=[];this.lastTelemetryChord=null;this.stopAll(.05);updateTransportButtons();},
+  stopAll(fade=.06){if(!this.ctx)return;const now=this.ctx.currentTime;for(const rec of this.activeNodes.values()){try{rec.chordGain.gain.cancelScheduledValues(now);rec.chordGain.gain.setValueAtTime(Math.max(.0001,rec.chordGain.gain.value),now);rec.chordGain.gain.exponentialRampToValueAtTime(.0001,now+fade);for(const osc of rec.oscs)try{osc.stop(now+fade+.01);}catch(_){}}catch(_){}}this.activeNodes.clear();}
+};
+
+// ---------------------------------------------------------------------------
+// 4. Standard MIDI File exporter — Format 1, per-note pitch-bend channel safety
+// ---------------------------------------------------------------------------
+const MidiExporter={
+  ppq:960,bendRange:2,channels:[0,1,2,3,4,5,6,7,8,10,11,12,13,14,15],
+  writeVLQ(value){if(!Number.isSafeInteger(value)||value<0||value>0x0fffffff)throw new Error(`MIDI delta-time out of range: ${value}`);let buffer=value&0x7f;const out=[];while((value=Math.floor(value/128))>0){buffer<<=8;buffer|=(value&0x7f)|0x80;}while(true){out.push(buffer&0xff);if(buffer&0x80)buffer>>=8;else break;}return out;},
+  u32(n){return[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];},
+  metaText(type,text){const bytes=Array.from(new TextEncoder().encode(text));return[0xff,type,...this.writeVLQ(bytes.length),...bytes];},
+  hzToMidiAndBend(hz){if(!Number.isFinite(hz)||hz<=0)throw new Error(`Invalid note frequency: ${hz}`);const exact=69+12*Math.log2(hz/440);const note=clamp(Math.round(exact),0,127);const diff=exact-note;if(Math.abs(diff)>this.bendRange)throw new Error(`${hz.toFixed(2)} Hz is outside the configured MIDI note and ±${this.bendRange}-semitone bend range.`);const bend=clamp(Math.round(8192+(diff/this.bendRange)*8192),0,16383);return{note,bend,lsb:bend&127,msb:(bend>>7)&127,cents:diff*100};},
+  collectNotes(){const notes=[];for(const chord of state.chords){if(!Number.isFinite(chord.startBeat)||!Number.isFinite(chord.durationBeats)||chord.startBeat<0||chord.durationBeats<=0)throw new Error(`Invalid timing in chord “${chord.name}”.`);const startTick=Math.round(chord.startBeat*this.ppq),endTick=Math.max(startTick+1,Math.round((chord.startBeat+chord.durationBeats)*this.ppq));for(let i=0;i<chord.voices.length;i++){const voice=chord.voices[i];const pitch=this.hzToMidiAndBend(voice.hz);notes.push({chord,voiceIndex:i,startTick,endTick,...pitch,velocity:clamp(Math.round(clamp(voice.amp,0,1)*112),1,127)});}}return notes.sort((a,b)=>a.startTick-b.startTick||a.endTick-b.endTick);},
+  allocateChannels(notes){const freeAt=new Map(this.channels.map(ch=>[ch,0]));for(const note of notes){let selected=null;for(const ch of this.channels){if(freeAt.get(ch)<=note.startTick){selected=ch;break;}}if(selected===null){const active=this.peakConcurrency(notes);throw new Error(`This passage has ${active} simultaneous notes. The safe per-note pitch-bend exporter reserves one melodic channel per sounding note and has 15 available channels. Reduce the overlap or export shorter layers.`);}note.channel=selected;freeAt.set(selected,note.endTick);}return [...new Set(notes.map(n=>n.channel))].sort((a,b)=>a-b);},
+  peakConcurrency(notes){const events=[];for(const n of notes){events.push([n.startTick,1],[n.endTick,-1]);}events.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let active=0,peak=0;for(const e of events){active+=e[1];peak=Math.max(peak,active);}return peak;},
+  encodeTrack(events,endTick){events.sort((a,b)=>a.tick-b.tick||a.priority-b.priority);const data=[];let last=0;for(const ev of events){if(ev.tick<last)throw new Error('MIDI event order error.');data.push(...this.writeVLQ(ev.tick-last),...ev.bytes);last=ev.tick;}if(endTick<last)endTick=last;data.push(...this.writeVLQ(endTick-last),0xff,0x2f,0x00);return[0x4d,0x54,0x72,0x6b,...this.u32(data.length),...data];},
+  exportSMF(){
+    try{
+      if(!state.chords.length)throw new Error('There are no chords to export.');
+      const notes=this.collectNotes();if(!notes.length)throw new Error('There are no notes to export.');
+      const usedChannels=this.allocateChannels(notes);const lastTick=Math.max(...notes.map(n=>n.endTick));
+      const tempo=Math.round(60000000/state.bpm);if(tempo<1||tempo>0xffffff)throw new Error('Tempo cannot be represented in a Standard MIDI File.');
+      // Conductor track: explicit tempo, 4/4 time signature and project name.
+      const conductor=[
+        {tick:0,priority:-3,bytes:this.metaText(0x03,'AETHERIA Conductor')},
+        {tick:0,priority:-2,bytes:[0xff,0x51,0x03,(tempo>>16)&255,(tempo>>8)&255,tempo&255]},
+        {tick:0,priority:-1,bytes:[0xff,0x58,0x04,4,2,24,8]},
+        {tick:0,priority:0,bytes:this.metaText(0x01,'Microtonal notes encoded with channel pitch bend; bend range ±2 semitones.')}
+      ];
+      const tracks=[this.encodeTrack(conductor,lastTick)];
+      for(const ch of usedChannels){
+        const events=[{tick:0,priority:-10,bytes:this.metaText(0x03,`AETHERIA Voice Channel ${ch+1}`)}];
+        // RPN 0,0: pitch-bend sensitivity = ±2 semitones; then null the RPN selection.
+        for(const [cc,val] of [[101,0],[100,0],[6,this.bendRange],[38,0],[101,127],[100,127]])events.push({tick:0,priority:-5,bytes:[0xb0|ch,cc,val]});
+        for(const n of notes){if(n.channel!==ch)continue;
+          // At a shared boundary: note-off -> bend reset -> new bend -> note-on.
+          events.push({tick:n.endTick,priority:0,bytes:[0x80|ch,n.note,0]});
+          events.push({tick:n.endTick,priority:1,bytes:[0xe0|ch,0,64]});
+          events.push({tick:n.startTick,priority:2,bytes:[0xe0|ch,n.lsb,n.msb]});
+          events.push({tick:n.startTick,priority:3,bytes:[0x90|ch,n.note,n.velocity]});
+        }
+        tracks.push(this.encodeTrack(events,lastTick));
+      }
+      const header=[0x4d,0x54,0x68,0x64,0,0,0,6,0,1,(tracks.length>>8)&255,tracks.length&255,(this.ppq>>8)&255,this.ppq&255];
+      const total=header.length+tracks.reduce((s,t)=>s+t.length,0);const bytes=new Uint8Array(total);let offset=0;for(const part of [header,...tracks]){bytes.set(part,offset);offset+=part.length;}
+      const blob=new Blob([bytes],{type:'audio/midi'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`aetheria_${state.bpm}bpm_microtonal.mid`;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),2000);
+      showToast(`Exported ${notes.length} notes on ${usedChannels.length} pitch-bend channel(s). Overlapping notes receive independent bends; the file uses MIDI Format 1.`);
+    }catch(err){showToast(`MIDI export stopped: ${err.message||err}`);}
+  }
+};
+
+// ---------------------------------------------------------------------------
+// 5. WebGL2 piano roll with a data-backed spectral interaction field
+// ---------------------------------------------------------------------------
+const MAX_CHORDS=32,MAX_VOICES=128,AXIS_LEFT=58,AXIS_TOP=22;
+const MAX_FIELD_PARTIALS=64,MAX_FIELD_PAIRS=48;
+const WebGLRenderer={gl:null,program:null,vbo:null,u:{},fallback:false,canvas:null,interactionTexture:null,
+  init(){
+    this.canvas=document.getElementById('glCanvas');
+    const gl=this.canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
+    if(!gl){this.enableFallback('WebGL2 unavailable');return;}this.gl=gl;
+    const vs=`#version 300 es
+      layout(location=0) in vec2 aPos;
+      void main(){gl_Position=vec4(aPos,0.0,1.0);}`;
+    const fs=`#version 300 es
+      precision highp float; precision highp int;
+      out vec4 outColor;
+      uniform vec2 uResolution;
+      uniform vec4 uView;
+      uniform vec4 uPlotRect;
+      uniform vec4 uLayers;
+      uniform float uTime;
+      uniform float uBpm;
+      uniform float uPlayheadBeat;
+      uniform int uChordCount;
+      uniform int uVoiceCount;
+      uniform int uSelectedChord;
+      uniform int uPartialCount;
+      uniform int uPairCount;
+      uniform vec4 uSelectedBounds;
+      uniform vec4 uChordBounds[${MAX_CHORDS}];
+      uniform vec4 uVoices[${MAX_VOICES}];
+      uniform sampler2D uInteractionTex;
+      float lineAt(float d,float width){return 1.0-smoothstep(0.0,width,abs(d));}
+      float segmentDistance(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float den=max(dot(ba,ba),.0001);float h=clamp(dot(pa,ba)/den,0.0,1.0);return length(pa-ba*h);}
+      vec3 voiceColor(float v){
+        if(v<.5)return vec3(.24,.78,.96);
+        if(v<1.5)return vec3(.99,.74,.29);
+        if(v<2.5)return vec3(.68,.57,.99);
+        if(v<3.5)return vec3(.32,.85,.67);
+        if(v<4.5)return vec3(.98,.48,.59);
+        return vec3(.62,.76,.95);
+      }
+      void main(){
+        vec2 px=gl_FragCoord.xy;
+        float left=uPlotRect.x,plotW=uPlotRect.z,plotH=uPlotRect.w;
+        vec3 col=mix(vec3(.022,.031,.050),vec3(.034,.049,.075),clamp(px.y/uResolution.y,0.0,1.0));
+        bool inPlot=px.x>=left&&px.x<=left+plotW&&px.y<=plotH;
+        if(!inPlot){outColor=vec4(col,1.0);return;}
+        vec2 uv=vec2((px.x-left)/plotW,px.y/plotH);
+        float beat=mix(uView.x,uView.y,uv.x);
+        float logHz=mix(uView.z,uView.w,uv.y);
+        float hz=exp2(logHz);
+        float beatLine=1.0-smoothstep(0.0,.016,abs(fract(beat)-0.0));
+        float halfLine=1.0-smoothstep(0.0,.013,abs(fract(beat*2.0)-0.0));
+        float barLine=1.0-smoothstep(0.0,.010,abs(fract(beat*.25)-0.0));
+        col+=vec3(.020,.034,.054)*beatLine+vec3(.014,.026,.043)*halfLine+vec3(.028,.046,.071)*barLine;
+        if(uLayers.w>.5){
+          float midi=69.0+12.0*log2(hz/440.0);
+          float semi=abs(fract(midi+.5)-.5),oct=abs(fract(midi/12.0+.5)-.5);
+          col+=vec3(.020,.034,.049)*(1.0-smoothstep(.004,.035,semi));
+          col+=vec3(.035,.066,.088)*(1.0-smoothstep(.003,.022,oct));
+        }
+        // Chord boundary geometry only. Roughness is no longer smeared across an arbitrary chord rectangle.
+        for(int i=0;i<${MAX_CHORDS};i++){
+          if(i>=uChordCount)break;
+          vec4 b=uChordBounds[i];
+          float active=step(b.x,beat)*step(beat,b.y);
+          float edgeX=lineAt(beat-b.x,.010)+lineAt(beat-b.y,.010);
+          float edgeY=(lineAt(logHz-b.z,.006)+lineAt(logHz-b.w,.006))*active;
+          float inside=step(b.z-.025,logHz)*step(logHz,b.w+.025);
+          float selected=(i==uSelectedChord)?1.0:0.0;
+          col=mix(col,selected>.5?vec3(.14,.66,.89):vec3(.17,.27,.39),clamp(edgeX*inside+edgeY,0.0,1.0)*(selected>.5?.75:.32));
+        }
+        // Fundamental notes of every block.
+        for(int j=0;j<${MAX_VOICES};j++){
+          if(j>=uVoiceCount)break;
+          vec4 v=uVoices[j];
+          if(beat>=v.x&&beat<=v.y){
+            float d=abs(logHz-v.z),thick=.0025;
+            float core=1.0-smoothstep(thick*.45,thick,d),glow=exp(-d*72.0)*.20;
+            bool selected=v.w>1.5;
+            vec3 c=selected?vec3(1.0,.78,.29):vec3(.20,.70,.89);
+            col+=c*glow;col=mix(col,c,core*(selected?.98:.78));
+          }
+        }
+        // Selected chord's actual spectrum: every timbre partial is a distinct rail.
+        float selectedActive=step(uSelectedBounds.x,beat)*step(beat,uSelectedBounds.y);
+        if(selectedActive>.5){
+          for(int j=0;j<${MAX_FIELD_PARTIALS};j++){
+            if(j>=uPartialCount)break;
+            vec4 p=texelFetch(uInteractionTex,ivec2(j,0),0);
+            float d=abs(logHz-p.x),width=.0018+.00045*clamp(p.y,0.0,1.0);
+            float core=1.0-smoothstep(width*.35,width,d);
+            float glow=exp(-d*105.0)*(.12+.18*p.y);
+            vec3 c=voiceColor(p.z);
+            float partialMix=p.w<.5?.96:.63;
+            col+=c*glow;col=mix(col,c,core*partialMix);
+          }
+        }
+        // Pair connector = where the two source partials meet in the spectral plane.
+        // Rose encodes the Sethares roughness estimate; amber brightness pulses at |Δf|.
+        if(selectedActive>.5){
+          float localSec=(beat-uSelectedBounds.x)*60.0/max(1.0,uBpm);
+          for(int k=0;k<${MAX_FIELD_PAIRS};k++){
+            if(k>=uPairCount)break;
+            // Pair row: log(f1), log(f2), normalized roughness, geometric amp weight.
+            // Meta row: |Δf|, signed Δf, ratio-side cents, inspected flag.
+            // Detail row: normalized pair-envelope minimum, beat-grid sync, roughness share.
+            vec4 pair=texelFetch(uInteractionTex,ivec2(k,1),0);
+            vec4 meta=texelFetch(uInteractionTex,ivec2(k,2),0);
+            vec4 detail=texelFetch(uInteractionTex,ivec2(k,3),0);
+            float lo=min(pair.x,pair.y),hi=max(pair.x,pair.y),mid=.5*(lo+hi);
+            float span=max(.0001,hi-lo);
+            float bridgeWidth=max(.0013,min(.009,span*.13));
+            float bridge=exp(-pow((logHz-mid)/bridgeWidth,2.0));
+            float endA=exp(-pow((logHz-lo)/.0019,2.0));
+            float endB=exp(-pow((logHz-hi)/.0019,2.0));
+            float connector=max(bridge*.72,max(endA,endB)*.42);
+            float inspectedBoost=meta.w>.5?1.8:1.0;
+            if(uLayers.x>.5){
+              // Pairwise critical-band roughness contribution; no chord-wide heat smear.
+              float r=clamp(pair.z,0.0,1.0);
+              float roughLine=max(bridge*.72,max(endA,endB)*.42);
+              col+=vec3(.98,.25,.42)*roughLine*r*.82*inspectedBoost;
+            }
+            if(uLayers.y>.5&&meta.x>.001){
+              // Exact normalized two-partial analytic envelope. At cos=-1 the
+              // envelope bottoms at |A1-A2|/(A1+A2), not necessarily zero.
+              float phase=6.28318530718*meta.x*localSec;
+              float halfWave=.5+.5*cos(phase);
+              float envMin=clamp(detail.x,0.0,1.0);
+              float envelope=sqrt(max(0.0,envMin*envMin+(1.0-envMin*envMin)*halfWave));
+              float strength=clamp(pair.w,0.0,1.0)*(.08+.92*envelope);
+              col+=vec3(1.0,.70,.22)*connector*strength*.78*inspectedBoost;
+            }
+            if(uLayers.z>.5&&abs(meta.z)>.15&&meta.w>.5){
+              // Arrow marks the sign of ratio detuning from the nearest simple-ratio anchor.
+              // It is a compositional sign cue, not a simulated pitch trajectory.
+              float dir=sign(meta.z),centerBeat=.5*(uSelectedBounds.x+uSelectedBounds.y);
+              vec2 q=vec2((beat-centerBeat)*plotW/max(.001,uView.y-uView.x),(logHz-mid)*plotH/max(.001,uView.w-uView.z));
+              vec2 tip=vec2(0.0,5.0*dir),baseL=vec2(-3.2,2.0*dir),baseR=vec2(3.2,2.0*dir);
+              float ad=min(segmentDistance(q,vec2(0.0,-4.0*dir),tip),min(segmentDistance(q,tip,baseL),segmentDistance(q,tip,baseR)));
+              float arrow=1.0-smoothstep(.8,2.0,ad);
+              vec3 fcol=dir>0.0?vec3(.70,.56,1.0):vec3(.28,.88,.68);
+              col+=fcol*arrow*clamp(abs(meta.z)/24.0,0.0,1.0)*.95;
+            }
+          }
+        }
+        float playDist=abs(beat-uPlayheadBeat);
+        col+=vec3(.11,.76,.53)*exp(-playDist*18.0)*.20;
+        col=mix(col,vec3(.40,.98,.74),1.0-smoothstep(0.0,.010,playDist));
+        outColor=vec4(clamp(col,0.0,1.0),1.0);
+      }`;
+    try{
+      const compile=(type,source)=>{const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const msg=gl.getShaderInfoLog(sh)||'unknown shader error';gl.deleteShader(sh);throw new Error(msg);}return sh;};
+      const vsh=compile(gl.VERTEX_SHADER,vs),fsh=compile(gl.FRAGMENT_SHADER,fs),program=gl.createProgram();
+      gl.attachShader(program,vsh);gl.attachShader(program,fsh);gl.linkProgram(program);gl.deleteShader(vsh);gl.deleteShader(fsh);
+      if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||'program link failed');
+      this.program=program;gl.useProgram(program);
+      const verts=new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]);this.vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+      for(const name of ['uResolution','uView','uPlotRect','uLayers','uTime','uBpm','uPlayheadBeat','uChordCount','uVoiceCount','uSelectedChord','uPartialCount','uPairCount','uSelectedBounds','uChordBounds[0]','uVoices[0]','uInteractionTex'])this.u[name]=gl.getUniformLocation(program,name);
+      this.interactionTexture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.interactionTexture);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,MAX_FIELD_PARTIALS,4,0,gl.RGBA,gl.FLOAT,new Float32Array(MAX_FIELD_PARTIALS*4*4));
+      gl.uniform1i(this.u.uInteractionTex,0);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+      const maxVectors=gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS);
+      if(maxVectors<210)throw new Error(`GPU exposes only ${maxVectors} fragment uniform vectors; the current field needs at least 210.`);
+    }catch(err){console.error('AETHERIA WebGL2 initialization failed:',err);this.enableFallback('WebGL2 shader/texture initialization failed');}
+  },
+  enableFallback(reason){this.fallback=true;document.getElementById('glCanvas').classList.add('hidden');document.getElementById('fieldFallback').classList.remove('hidden');showToast(`${reason}; using the 2D field renderer. Partial/pair overlays remain available.`);},
+  resize(){const container=document.getElementById('webglContainer'),dpr=Math.min(2,window.devicePixelRatio||1),r=container.getBoundingClientRect();const w=Math.max(10,Math.floor(r.width*dpr)),h=Math.max(10,Math.floor(r.height*dpr));for(const id of ['glCanvas','fieldFallback','hudCanvas']){const c=document.getElementById(id);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}}renderDynamicCurveCanvas();renderInteractionDiagnostics();},
+  render(timeSec){
+    if(this.fallback||!this.gl||!this.program){this.renderFallback(timeSec);this.renderHudOverlay(timeSec);return;}
+    const gl=this.gl,canvas=gl.canvas,w=canvas.width,h=canvas.height,dpr=w/Math.max(1,canvas.clientWidth),left=AXIS_LEFT*dpr,top=AXIS_TOP*dpr,plotW=w-left,plotH=h-top;
+    gl.viewport(0,0,w,h);gl.useProgram(this.program);gl.uniform2f(this.u.uResolution,w,h);
+    gl.uniform4f(this.u.uView,state.view.startBeat,state.view.endBeat,Math.log2(state.view.minHz),Math.log2(state.view.maxHz));
+    gl.uniform4f(this.u.uPlotRect,left,0,plotW,plotH);gl.uniform4f(this.u.uLayers,state.layers.heatmap?1:0,state.layers.beating?1:0,state.layers.fizzle?1:0,state.layers.grid12?1:0);
+    gl.uniform1f(this.u.uTime,timeSec);gl.uniform1f(this.u.uBpm,state.bpm);gl.uniform1f(this.u.uPlayheadBeat,state.playheadBeat);
+    const chords=[...state.chords].sort((a,b)=>a.startBeat-b.startBeat).slice(0,MAX_CHORDS);
+    const bounds=new Float32Array(MAX_CHORDS*4),voices=new Float32Array(MAX_VOICES*4);let voiceCount=0,selectedIndex=-1;
+    for(let i=0;i<chords.length;i++){
+      const c=chords[i],freqs=c.voices.map(v=>safeHz(v.hz));if(!freqs.length)continue;
+      if(c.id===state.selectedChordId)selectedIndex=i;
+      bounds.set([c.startBeat,c.startBeat+c.durationBeats,Math.log2(Math.min(...freqs)),Math.log2(Math.max(...freqs))],i*4);
+      c.voices.forEach((v,idx)=>{if(voiceCount>=MAX_VOICES)return;voices.set([c.startBeat,c.startBeat+c.durationBeats,Math.log2(safeHz(v.hz)),c.id===state.selectedChordId&&idx===state.selectedVoiceIdx?2:1],voiceCount*4);voiceCount++;});
+    }
+    gl.uniform1i(this.u.uChordCount,chords.length);gl.uniform1i(this.u.uVoiceCount,voiceCount);gl.uniform1i(this.u.uSelectedChord,selectedIndex);
+    gl.uniform4fv(this.u['uChordBounds[0]'],bounds);gl.uniform4fv(this.u['uVoices[0]'],voices);
+    const selected=getSelectedChord(),info=selected?state.contextCache.get(selected.id):null;
+    const data=new Float32Array(MAX_FIELD_PARTIALS*4*4);let partialCount=0,pairCount=0;
+    if(selected&&info){
+      const pp=info.partials||[];
+      for(let i=0;i<Math.min(MAX_FIELD_PARTIALS,pp.length);i++){
+        const p=pp[i];data.set([Math.log2(p.freq),p.amp,p.voiceIdx,p.partialIdx],i*4);partialCount++;
+      }
+      const pairs=info.pairs||[];
+      for(let i=0;i<Math.min(MAX_FIELD_PAIRS,pairs.length);i++){
+        const p=pairs[i],row1=(MAX_FIELD_PARTIALS+i)*4,row2=(MAX_FIELD_PARTIALS*2+i)*4,row3=(MAX_FIELD_PARTIALS*3+i)*4;
+        data.set([Math.log2(p.f1),Math.log2(p.f2),p.roughnessNorm,p.ampWeight],row1);
+        data.set([p.df,p.signedDf,p.ratioDetuneCents,i===state.selectedPairIndex?1:0],row2);
+        data.set([p.envelopeMin,p.beatSync,p.roughnessShare,0],row3);pairCount++;
+      }
+      const frequencies=pp.map(p=>p.freq);
+      gl.uniform4f(this.u.uSelectedBounds,selected.startBeat,selected.startBeat+selected.durationBeats,
+        frequencies.length?Math.log2(Math.min(...frequencies)):Math.log2(state.view.minHz),
+        frequencies.length?Math.log2(Math.max(...frequencies)):Math.log2(state.view.maxHz));
+    }else gl.uniform4f(this.u.uSelectedBounds,0,0,0,0);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.interactionTexture);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,MAX_FIELD_PARTIALS,4,gl.RGBA,gl.FLOAT,data);
+    gl.uniform1i(this.u.uPartialCount,partialCount);gl.uniform1i(this.u.uPairCount,pairCount);gl.drawArrays(gl.TRIANGLES,0,6);
+    this.renderHudOverlay(timeSec);
+  },
+  domain(){return{minLog:Math.log2(state.view.minHz),maxLog:Math.log2(state.view.maxHz),plotW:Math.max(1,document.getElementById('webglContainer').clientWidth-AXIS_LEFT),plotH:Math.max(1,document.getElementById('webglContainer').clientHeight-AXIS_TOP)};},
+  beatToX(beat,w){const dpr=w/Math.max(1,document.getElementById('webglContainer').clientWidth),left=AXIS_LEFT*dpr;return left+(beat-state.view.startBeat)/(state.view.endBeat-state.view.startBeat)*(w-left);},
+  hzToY(hz,h){const d=this.domain(),dpr=h/Math.max(1,document.getElementById('webglContainer').clientHeight),top=AXIS_TOP*dpr;return h-(Math.log2(hz)-d.minLog)/(d.maxLog-d.minLog)*(h-top);},
+  renderFallback(){
+    const canvas=document.getElementById('fieldFallback'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,dpr=w/Math.max(1,canvas.clientWidth),left=AXIS_LEFT*dpr,top=AXIS_TOP*dpr,plotH=h-top,plotW=w-left;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='#080d16';ctx.fillRect(0,0,w,h);
+    const x=b=>left+(b-state.view.startBeat)/(state.view.endBeat-state.view.startBeat)*plotW,min=Math.log2(state.view.minHz),max=Math.log2(state.view.maxHz),y=f=>h-(Math.log2(f)-min)/(max-min)*plotH;
+    for(let b=Math.ceil(state.view.startBeat);b<=state.view.endBeat;b++){ctx.strokeStyle=b%4===0?'#34435d':'#1b2a40';ctx.beginPath();ctx.moveTo(x(b),top);ctx.lineTo(x(b),h);ctx.stroke();}
+    if(state.layers.grid12){for(let n=0;n<128;n++){const f=440*Math.pow(2,(n-69)/12);if(f<state.view.minHz||f>state.view.maxHz)continue;ctx.strokeStyle=n%12===9?'#2d4b5e':'#17283a';ctx.beginPath();ctx.moveTo(left,y(f));ctx.lineTo(w,y(f));ctx.stroke();}}
+    for(const c of [...state.chords].sort((a,b)=>a.startBeat-b.startBeat).slice(0,MAX_CHORDS)){
+      const x1=x(c.startBeat),x2=x(c.startBeat+c.durationBeats),freqs=c.voices.map(v=>v.hz);
+      for(let i=0;i<c.voices.length;i++){const py=y(c.voices[i].hz);ctx.fillStyle=c.id===state.selectedChordId&&i===state.selectedVoiceIdx?'#f4c35e':'#39b7df';ctx.fillRect(x1,py-2.5*dpr,x2-x1,5*dpr);}
+      ctx.strokeStyle=c.id===state.selectedChordId?'#42c7f5':'#40516c';ctx.lineWidth=(c.id===state.selectedChordId?2:1)*dpr;
+      ctx.strokeRect(x1,y(Math.max(...freqs))-7*dpr,x2-x1,Math.max(14*dpr,y(Math.min(...freqs))-y(Math.max(...freqs))+14*dpr));
+    }
+    const px=x(state.playheadBeat);ctx.strokeStyle='#66e9b5';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,h);ctx.stroke();
+  },
+  renderHudOverlay(timeSec=0){
+    const hud=document.getElementById('hudCanvas'),ctx=hud.getContext('2d'),w=hud.width,h=hud.height,dpr=w/Math.max(1,hud.clientWidth),left=AXIS_LEFT*dpr,top=AXIS_TOP*dpr,plotW=w-left,plotH=h-top;
+    const minLog=Math.log2(state.view.minHz),maxLog=Math.log2(state.view.maxHz),beatSpan=state.view.endBeat-state.view.startBeat;
+    const X=b=>left+(b-state.view.startBeat)/beatSpan*plotW,Y=f=>h-(Math.log2(f)-minLog)/(maxLog-minLog)*plotH;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(6,10,17,.94)';ctx.fillRect(0,0,left,h);ctx.fillStyle='rgba(6,10,17,.92)';ctx.fillRect(left,0,plotW,top);
+    ctx.strokeStyle='rgba(76,99,130,.65)';ctx.lineWidth=dpr;ctx.beginPath();ctx.moveTo(left,0);ctx.lineTo(left,h);ctx.moveTo(left,top);ctx.lineTo(w,top);ctx.stroke();
+    ctx.font=`${9*dpr}px ui-monospace,monospace`;ctx.textAlign='right';ctx.textBaseline='middle';
+    const refs=[55,65.41,73.42,82.41,98,110,130.81,146.83,164.81,196,220,261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51];
+    for(const f of refs){if(f<state.view.minHz||f>state.view.maxHz)continue;const py=Y(f);ctx.fillStyle='#9aabc2';ctx.fillText(`${Math.round(f)}Hz`,left-7*dpr,py);ctx.strokeStyle='rgba(145,160,183,.13)';ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(w,py);ctx.stroke();}
+    ctx.textAlign='left';for(let b=Math.ceil(state.view.startBeat);b<=Math.floor(state.view.endBeat);b++){const px=X(b);if(px<left||px>w)continue;ctx.fillStyle=b%4===0?'#e7effa':'#74869e';ctx.fillText(b%4===0?`Bar ${Math.floor(b/4)+1}`:`${b}`,px+4*dpr,top*.5);}
+    // Labels and outlines for all chord blocks.
+    for(const c of [...state.chords].sort((a,b)=>a.startBeat-b.startBeat)){
+      const x1=X(c.startBeat),x2=X(c.startBeat+c.durationBeats);if(x2<left||x1>w)continue;
+      const topHz=Math.max(...c.voices.map(v=>v.hz)),labelX=clamp(x1+5*dpr,left+4*dpr,w-100*dpr);
+      ctx.font=`600 ${10*dpr}px system-ui,sans-serif`;ctx.fillStyle=c.id===state.selectedChordId?'#66d4fa':'#c3d0e1';ctx.fillText(c.name.slice(0,32),labelX,Math.max(top+11*dpr,Y(topHz)-12*dpr));
+    }
+    const chord=getSelectedChord(),info=chord?state.contextCache.get(chord.id):null;
+    if(chord&&info){
+      const x1=X(chord.startBeat),x2=X(chord.startBeat+chord.durationBeats),pal=['#45c7f4','#f4bd55','#b69cff','#55d7aa','#fb7185','#9eb7df'];
+      if(x2>=left&&x1<=w){
+      ctx.save();ctx.beginPath();ctx.rect(left,top,plotW,plotH);ctx.clip();
+      // Spectral rails: each rail is a real timbre partial, not a synthetic chord-wide aura.
+      for(const p of info.partials||[]){if(p.freq<state.view.minHz||p.freq>state.view.maxHz)continue;const yy=Y(p.freq),cc=pal[p.voiceIdx%pal.length];ctx.globalAlpha=p.partialIdx===0?.92:.48;ctx.strokeStyle=cc;ctx.lineWidth=(p.partialIdx===0?1.7:1.05)*dpr;ctx.setLineDash(p.partialIdx===0?[]:[3*dpr,3*dpr]);ctx.beginPath();ctx.moveTo(Math.max(left,x1),yy);ctx.lineTo(Math.min(w,x2),yy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+      // Select a readable subset of spectral labels at the block edge.
+      const labels=(info.partials||[]).filter(p=>p.freq>=state.view.minHz&&p.freq<=state.view.maxHz).sort((a,b)=>Y(a.freq)-Y(b.freq));
+      let lastLabelY=-Infinity;for(const p of labels){const yy=Y(p.freq);if(yy-lastLabelY<11*dpr)continue;lastLabelY=yy;const label=`V${p.voiceIdx+1}·P${p.partialIdx+1} ${p.freq.toFixed(1)}Hz`;ctx.font=`${8*dpr}px ui-monospace,monospace`;ctx.fillStyle=pal[p.voiceIdx%pal.length];ctx.textAlign=x2>w-120*dpr?'left':'right';ctx.fillText(label,x2>w-120*dpr?Math.max(left+4*dpr,x1+3*dpr):Math.min(w-4*dpr,x2-4*dpr),yy-3*dpr);}
+      // Draw pair-connector columns. The brightness follows the actual |Δf| envelope phase.
+      const visiblePairs=(info.pairs||[]).slice(0,4);if(state.selectedPairIndex>=4&&info.pairs[state.selectedPairIndex])visiblePairs.push(info.pairs[state.selectedPairIndex]);const samples=clamp(Math.ceil(Math.min(110,Math.max(28,(Math.min(w,x2)-Math.max(left,x1))/3))),28,110);
+      for(let pi=0;pi<visiblePairs.length;pi++){
+        const p=visiblePairs[pi],ya=Y(p.f1),yb=Y(p.f2);if((ya<top&&yb<top)||(ya>h&&yb>h))continue;
+        const px0=Math.max(left,x1),px1=Math.min(w,x2);if(px1<=px0)continue;
+        // A thin bridge locates the two components; brightness reflects the
+        // actual critical-band kernel, rather than filling the whole interval.
+        const isInspected=p===info.pairs[state.selectedPairIndex];
+        if(state.layers.heatmap&&p.roughnessNorm>.001){
+          const grad=ctx.createLinearGradient(0,ya,0,yb);grad.addColorStop(0,'rgba(255,113,142,.9)');grad.addColorStop(.5,'rgba(255,113,142,.16)');grad.addColorStop(1,'rgba(255,113,142,.9)');
+          ctx.globalAlpha=(.12+.78*p.roughnessNorm)*(isInspected?1:.55);ctx.strokeStyle=grad;ctx.lineWidth=(isInspected?2.3:1.1)*dpr;ctx.beginPath();ctx.moveTo((px0+px1)*.5,ya);ctx.lineTo((px0+px1)*.5,yb);ctx.stroke();ctx.globalAlpha=1;
+        }
+        // Amber scan encodes the two-partial analytic envelope, including its
+        // non-zero trough when A1 and A2 are unequal.
+        if(state.layers.beating&&p.df>.001&&p.df<80){
+          ctx.lineWidth=(isInspected?2:1)*dpr;
+          for(let k=0;k<=samples;k++){
+            const xx=px0+(px1-px0)*k/samples,beat=state.view.startBeat+(xx-left)/plotW*beatSpan;
+            const localSec=(beat-chord.startBeat)*60/state.bpm,half=.5+.5*Math.cos(2*Math.PI*p.signedDf*localSec);
+            const envMin=p.envelopeMin,envelope=Math.sqrt(Math.max(0,envMin*envMin+(1-envMin*envMin)*half));
+            ctx.globalAlpha=(.035+.72*p.ampWeight*envelope)*(isInspected?1.15:.58);
+            ctx.strokeStyle='#f5bd4b';ctx.beginPath();ctx.moveTo(xx,ya);ctx.lineTo(xx,yb);ctx.stroke();
+          }
+          ctx.globalAlpha=1;
+        }
+      }
+      // A ratio-side arrow is attached to the currently inspected pair only.
+      const inspected=info.pairs?.[state.selectedPairIndex];
+      if(state.layers.fizzle&&inspected&&Math.abs(inspected.ratioDetuneCents)>.15){
+        const cx=X(chord.startBeat+chord.durationBeats*.5),cy=Y(Math.sqrt(inspected.lowFreq*inspected.highFreq)),dir=Math.sign(inspected.ratioDetuneCents),len=9*dpr;
+        ctx.strokeStyle=dir>0?'#b69cff':'#47d7a2';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.moveTo(cx,cy+dir*len*.55);ctx.lineTo(cx,cy-dir*len*.55);ctx.moveTo(cx,cy-dir*len*.55);ctx.lineTo(cx-4*dpr,cy-dir*len*.15);ctx.moveTo(cx,cy-dir*len*.55);ctx.lineTo(cx+4*dpr,cy-dir*len*.15);ctx.stroke();
+        ctx.font=`${8*dpr}px ui-monospace,monospace`;ctx.fillStyle=dir>0?'#c5b5ff':'#76e4be';ctx.textAlign='left';ctx.fillText(`${inspected.ratioDetuneCents>=0?'+':''}${inspected.ratioDetuneCents.toFixed(1)}¢ vs ${inspected.ratioAnchor.toFixed(3)}:1`,cx+7*dpr,cy-5*dpr);
+      }
+      ctx.restore();
+      }
+    }
+  }
+};
+
+// Guard the render path. A single WebGL runtime error must not terminate the
+// animation loop or leave the field looking empty; fall back to the CPU canvas.
+const _aetheriaRender=WebGLRenderer.render.bind(WebGLRenderer);
+WebGLRenderer.render=function(timeSec){
+  try{
+    if(this.gl&&this.gl.isContextLost())throw new Error('WebGL context was lost');
+    _aetheriaRender(timeSec);
+    if(this.gl&&!this.fallback){
+      const glError=this.gl.getError();
+      if(glError!==this.gl.NO_ERROR)throw new Error(`WebGL runtime error 0x${glError.toString(16)}`);
+    }
+  }catch(err){
+    console.error('AETHERIA renderer switched to 2D fallback:',err);
+    this.enableFallback(`WebGL render failed (${err.message||err})`);
+    try{this.renderFallback(timeSec);this.renderHudOverlay(timeSec);}catch(fallbackError){
+      console.error('AETHERIA 2D fallback failed:',fallbackError);
+      const canvas=document.getElementById('fieldFallback');
+      const ctx=canvas?.getContext('2d');
+      if(ctx){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#080d16';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#ff9aab';ctx.font='14px system-ui';ctx.fillText('Visualization error — see browser console',20,32);}
+    }
+  }
+};
+
+// ---------------------------------------------------------------------------
+// 6. Log-scaled consonance explorer (one-cent resolution)
+// ---------------------------------------------------------------------------
+let curveRenderKey='';
+let beatEnvelopeCacheKey='';
+let beatEnvelopeCache=null;
+let roughnessCacheKey='';
+
+function spectrumForVoices(voices,timbreKey=state.timbre){
+  const timbre=TIMBRE_PROFILES[timbreKey]||TIMBRE_PROFILES.gamelan;
+  const result=[];
+  for(let vi=0;vi<voices.length;vi++){
+    const voice=voices[vi];
+    for(let pi=0;pi<timbre.partials.length;pi++){
+      const partial=timbre.partials[pi],amp=clamp(voice.amp??1,0,1)*partial.amp;
+      if(amp>1e-5)result.push({freq:safeHz(voice.hz)*partial.ratio,amp,voiceIdx:vi,partialIdx:pi});
+    }
+  }
+  return result;
+}
+
+// Evaluate a candidate note only against the existing chord spectrum. This is
+// deliberately incremental: it excludes the chord's baseline roughness and
+// excludes the probe's own internal partial-pair roughness.
+function evaluateProbeAgainstSpectrum(existing,probeHz){
+  const probe=spectrumForVoices([{hz:probeHz,amp:1}]);
+  let rough=0,weight=0,sync=0,fizzle=0,count=0;
+  for(const a of existing)for(const b of probe){
+    const r=PsychoacousticEngine.analyzePartialPair(a.freq,a.amp,b.freq,b.amp,state.bpm);
+    rough+=r.roughness;weight+=r.ampWeight;sync+=r.beatSync*r.ampWeight;fizzle+=r.fizzle;count++;
+  }
+  return {
+    roughness:weight>0?clamp((rough/weight)/ROUGHNESS_PEAK,0,1):0,
+    beatSync:weight>0?clamp(sync/weight,0,1):0,
+    heuristic:weight>0?clamp((rough/weight)/ROUGHNESS_PEAK-(sync/weight)*.16,0,1):0,
+    weightedRoughness:rough,totalWeight:weight,pairCount:count,
+    fizzle:weight>0?clamp(fizzle/weight,-1,1):0
+  };
+}
+
+function renderDynamicCurveCanvas(){
+  const canvas=document.getElementById('curveCanvas');if(!canvas)return;
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(rect.width<10||rect.height<10)return;
+  const chord=getSelectedChord();
+  const voiceKey=chord?chord.voices.map(v=>`${v.hz.toFixed(5)}:${(v.amp??1).toFixed(4)}`).join(','):'';
+  const key=[chord?.id||'',voiceKey,state.bpm,state.timbre,Math.round(rect.width*dpr),Math.round(rect.height*dpr)].join('|');
+  if(key===curveRenderKey)return;curveRenderKey=key;
+  const width=Math.floor(rect.width*dpr),height=Math.floor(rect.height*dpr);
+  if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#080d16';ctx.fillRect(0,0,w,h);
+  if(!chord||!chord.voices.length){ctx.fillStyle='#9aa9bd';ctx.font='11px system-ui';ctx.fillText('Select a chord to inspect added probe interactions.',12,22);return;}
+  const L=39,R=9,T=10,B=23,pw=w-L-R,ph=h-T-B,root=chord.voices[0].hz;
+  const existingSpectrum=spectrumForVoices(chord.voices),probePartialCount=TIMBRE_PROFILES[state.timbre].partials.length;
+  const steps=clamp(Math.floor(600000/Math.max(1,existingSpectrum.length*probePartialCount)),240,1200);
+  const rough=[],sync=[],net=[];
+  for(let i=0;i<=steps;i++){
+    const cents=1200*i/steps,probe=root*Math.pow(2,cents/1200),res=evaluateProbeAgainstSpectrum(existingSpectrum,probe);
+    rough.push(res.roughness);sync.push(res.beatSync);net.push(res.heuristic);
+  }
+  const logY=v=>Math.log1p(100*clamp(v,0,1))/Math.log1p(100),x=c=>L+pw*c/1200,y=v=>T+ph*(1-logY(v));
+  const ticks=[0,.01,.03,.1,.3,1];ctx.font='8px ui-monospace,monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const val of ticks){const py=y(val);ctx.strokeStyle='rgba(137,157,184,.17)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke();ctx.fillStyle='#8495ad';ctx.fillText(val===0?'0':val.toString(),L-5,py);}
+  for(let cents=0;cents<=1200;cents+=100){const px=x(cents);ctx.strokeStyle=cents%200===0?'rgba(130,152,181,.18)':'rgba(130,152,181,.08)';ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+ph);ctx.stroke();if(cents%200===0){ctx.fillStyle='#8293aa';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(String(cents),px,T+ph+5);}}
+  const landmarks=[{c:203.91,l:'9:8'},{c:315.64,l:'6:5'},{c:386.31,l:'5:4'},{c:498.04,l:'4:3'},{c:600,l:'√2'},{c:701.96,l:'3:2'},{c:884.36,l:'5:3'},{c:968.83,l:'7:4'}];
+  for(const lm of landmarks){const px=x(lm.c);ctx.setLineDash([2,3]);ctx.strokeStyle='rgba(172,187,209,.23)';ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+ph);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#91a2ba';ctx.font='8px ui-monospace,monospace';ctx.textAlign='center';ctx.fillText(lm.l,px,T+10);}
+  const centsAt=i=>1200*i/steps;
+  const draw=(arr,color,width)=>{ctx.beginPath();for(let i=0;i<arr.length;i++){const px=x(centsAt(i)),py=y(arr[i]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke();};
+  ctx.beginPath();ctx.moveTo(x(0),T+ph);for(let i=0;i<rough.length;i++)ctx.lineTo(x(centsAt(i)),y(rough[i]));ctx.lineTo(x(1200),T+ph);ctx.closePath();ctx.fillStyle='rgba(255,113,142,.075)';ctx.fill();
+  draw(rough,'#ff718e',1.55);draw(sync,'#f5bd4b',1.25);draw(net,'#b69cff',1.55);
+  for(let i=1;i<chord.voices.length;i++){
+    const cents=1200*Math.log2(chord.voices[i].hz/root);if(cents<0||cents>1200)continue;const px=x(cents);
+    ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(66,199,245,.75)';ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+ph);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.fillStyle='#b8c8db';ctx.font='9px ui-monospace,monospace';ctx.textAlign='left';ctx.textBaseline='top';
+  ctx.fillText(`probe vs ${chord.voices.length} voices · ${(1200/steps).toFixed(2)}¢ spacing · full partial cross-set`,L+5,T+2);
+}
+
+function renderBeatEnvelopeCanvas(){
+  const canvas=document.getElementById('beatEnvelopeCanvas');if(!canvas)return;
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(rect.width<10||rect.height<10)return;
+  const chord=getSelectedChord(),info=chord?state.contextCache.get(chord.id):null;
+  const width=Math.floor(rect.width*dpr),height=Math.floor(rect.height*dpr);
+  if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#080d16';ctx.fillRect(0,0,w,h);
+  if(!chord||!info||!info.partials?.length){ctx.fillStyle='#9aa9bd';ctx.font='10px system-ui';ctx.fillText('Select a chord with audible partials.',12,22);return;}
+  const pair=info.pairs?.[state.selectedPairIndex]||info.primaryPair||null;
+  const cycles=Number(document.getElementById('beatEnvelopeCycles')?.value)||4;
+  const df=pair?Math.abs(pair.signedDf):0;
+  let span=df>.001?cycles/df:2;
+  span=clamp(span,.18,12);
+  const voiceKey=chord.voices.map(v=>`${v.hz.toFixed(5)}:${(v.amp??1).toFixed(4)}`).join(',');
+  const cacheKey=[chord.id,voiceKey,state.timbre,pair?`${pair.sourceA}:${pair.sourceB}:${pair.signedDf}:${pair.ampA}:${pair.ampB}`:'none',cycles,span.toFixed(5),width,height].join('|');
+  if(cacheKey!==beatEnvelopeCacheKey){
+    const count=480,partials=info.partials,totalAmp=partials.reduce((a,p)=>a+p.amp,0)||1;
+    const times=new Float64Array(count+1),pairEnv=new Float32Array(count+1),chordEnv=new Float32Array(count+1),chordEnvSmooth=new Float32Array(count+1);
+    for(let i=0;i<=count;i++){
+      const t=span*i/count;times[i]=t;
+      if(pair){
+        const A=pair.ampA,B=pair.ampB,phase=2*Math.PI*pair.signedDf*t;
+        pairEnv[i]=Math.sqrt(Math.max(0,A*A+B*B+2*A*B*Math.cos(phase)))/Math.max(1e-12,A+B);
+      }else pairEnv[i]=0;
+      let re=0,im=0;
+      for(const p of partials){const phase=2*Math.PI*p.freq*t;re+=p.amp*Math.cos(phase);im+=p.amp*Math.sin(phase);}
+      chordEnv[i]=Math.sqrt(re*re+im*im)/totalAmp;
+    }
+    // Centered moving average on the analytic amplitude. This is a display
+    // low-pass only; the raw complex-sum envelope remains available as well.
+    const dt=span/count,radius=Math.max(1,Math.round(.08/Math.max(1e-6,dt)));
+    for(let i=0;i<=count;i++){let sum=0,n=0;for(let j=Math.max(0,i-radius);j<=Math.min(count,i+radius);j++){sum+=chordEnv[j];n++;}chordEnvSmooth[i]=sum/Math.max(1,n);}
+    beatEnvelopeCache={times,pairEnv,chordEnv,chordEnvSmooth,span,count,pair,totalAmp,partialsCount:partials.length};beatEnvelopeCacheKey=cacheKey;
+  }
+  const data=beatEnvelopeCache,L=35,R=9,T=10,B=25,pw=w-L-R,ph=h-T-B;
+  const X=t=>L+pw*t/data.span,Y=v=>T+ph*(1-clamp(v,0,1.04)/1.04);
+  ctx.font='8px ui-monospace,monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=0;v<=1.0001;v+=.25){const py=Y(v);ctx.strokeStyle='rgba(137,157,184,.16)';ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke();ctx.fillStyle='#8394ac';ctx.fillText(v.toFixed(2),L-5,py);}
+  const unit=data.span<=1.25?'ms':'s',fmt=t=>unit==='ms'?(t*1000).toFixed(0):t.toFixed(2);
+  for(let k=0;k<=4;k++){const t=data.span*k/4,px=X(t);ctx.strokeStyle='rgba(130,152,181,.12)';ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+ph);ctx.stroke();ctx.fillStyle='#8293aa';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(fmt(t),px,T+ph+5);}
+  // Fill and stroke selected pair envelope.
+  if(data.pair){
+    ctx.beginPath();for(let i=0;i<data.count;i++){const px=X(data.times[i]),py=Y(data.pairEnv[i]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.lineTo(X(data.span),Y(data.pairEnv[data.count]));ctx.lineTo(X(data.span),Y(0));ctx.lineTo(X(0),Y(0));ctx.closePath();ctx.fillStyle='rgba(245,189,75,.10)';ctx.fill();
+    ctx.beginPath();for(let i=0;i<=data.count;i++){const px=X(data.times[i]),py=Y(data.pairEnv[i]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.strokeStyle='#f5bd4b';ctx.lineWidth=1.9;ctx.stroke();
+    const lo=data.pair.envelopeMin;ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(245,189,75,.5)';ctx.beginPath();ctx.moveTo(L,Y(lo));ctx.lineTo(w-R,Y(lo));ctx.stroke();ctx.setLineDash([]);
+  }
+  // Coherent whole-chord analytic envelope and its 160 ms display smoothing.
+  // The raw trace contains fast beating from every partial pair; the smoothed
+  // trace reveals slower group modulation. Smoothing is only a display aid.
+  ctx.beginPath();for(let i=0;i<=data.count;i++){const px=X(data.times[i]),py=Y(data.chordEnvSmooth[i]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.lineTo(X(data.span),Y(0));ctx.lineTo(X(0),Y(0));ctx.closePath();ctx.fillStyle='rgba(84,201,244,.13)';ctx.fill();
+  ctx.beginPath();for(let i=0;i<=data.count;i++){const px=X(data.times[i]),py=Y(data.chordEnv[i]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.strokeStyle='rgba(125,145,170,.62)';ctx.lineWidth=.85;ctx.setLineDash([2,2]);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();for(let i=0;i<=data.count;i++){const px=X(data.times[i]),py=Y(data.chordEnvSmooth[i]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.strokeStyle='#54c9f4';ctx.lineWidth=2.45;ctx.stroke();
+  // Current transport position relative to the selected block.
+  if(state.playheadBeat>=chord.startBeat&&state.playheadBeat<=chord.startBeat+chord.durationBeats){
+    const t=(state.playheadBeat-chord.startBeat)*60/state.bpm;if(t>=0&&t<=data.span){const px=X(t);ctx.strokeStyle='#71e6b5';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+ph);ctx.stroke();}
+  }
+  ctx.fillStyle='#b8c8db';ctx.font='8px ui-monospace,monospace';ctx.textAlign='left';ctx.textBaseline='top';
+  ctx.fillText(data.pair?`pair: ${data.pair.sourceA} ↔ ${data.pair.sourceB}`:'No selected beat pair',L+5,T+2);
+  const stats=document.getElementById('beatEnvelopeStats');
+  if(data.pair){
+    const p=data.pair,ampMin=p.envelopeMin,depth=p.envelopeSwing,period=p.period;
+    const rawRange=[Math.min(...data.chordEnv),Math.max(...data.chordEnv)],smoothRange=[Math.min(...data.chordEnvSmooth),Math.max(...data.chordEnvSmooth)];
+    stats.textContent=`${p.sourceA} ${p.f1.toFixed(3)} Hz ↔ ${p.sourceB} ${p.f2.toFixed(3)} Hz · signed Δf ${p.signedDf>=0?'+':''}${p.signedDf.toFixed(4)} Hz · T ${Number.isFinite(period)?(period*1000).toFixed(2)+' ms':'∞'} · A₁:A₂ ${(p.ampA/Math.max(1e-9,p.ampB)).toFixed(3)} · normalized envelope min ${ampMin.toFixed(3)}, max 1.000 · swing ${(depth*100).toFixed(1)}% · AM index ${p.modulationIndex.toFixed(3)} · shown ${(Math.abs(p.signedDf)*data.span).toFixed(2)} cycles. Whole chord: ${data.partialsCount} partials; gray raw range ${rawRange[0].toFixed(2)}–${rawRange[1].toFixed(2)}, solid cyan 160 ms mean ${smoothRange[0].toFixed(2)}–${smoothRange[1].toFixed(2)}.`;
+  }else stats.textContent=`No finite beat pair is selected. Cyan shows the whole-chord analytic envelope for ${data.partialsCount} partials. Choose a pair in the microscope below to display its exact two-component envelope.`;
+}
+
+function renderRoughnessKernelCanvas(){
+  const canvas=document.getElementById('roughnessKernelCanvas');if(!canvas)return;
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(rect.width<10||rect.height<10)return;
+  const chord=getSelectedChord(),info=chord?state.contextCache.get(chord.id):null;
+  const width=Math.floor(rect.width*dpr),height=Math.floor(rect.height*dpr);
+  if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#080d16';ctx.fillRect(0,0,w,h);
+  if(!chord||!info){ctx.fillStyle='#9aa9bd';ctx.font='10px system-ui';ctx.fillText('Select a chord to inspect its pair kernel.',12,22);return;}
+  const L=34,R=8,T=10,graphH=Math.max(84,h*.53),barTop=graphH+32,barBottom=h-8,pw=w-L-R;
+  const X=x=>L+pw*x/1.2,Y=v=>T+graphH*(1-clamp(v,0,1));
+  ctx.font='8px ui-monospace,monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let v=0;v<=1.0001;v+=.25){const py=Y(v);ctx.strokeStyle='rgba(137,157,184,.16)';ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(w-R,py);ctx.stroke();ctx.fillStyle='#8394ac';ctx.fillText(v.toFixed(2),L-5,py);}
+  for(let x=0;x<=1.2001;x+=.2){const px=X(x);ctx.strokeStyle='rgba(130,152,181,.11)';ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+graphH);ctx.stroke();ctx.fillStyle='#8293aa';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(x.toFixed(1),px,T+graphH+4);}
+  const kernel=x=>Math.max(0,Math.exp(-3.5*x)-Math.exp(-5.75*x));
+  ctx.beginPath();for(let i=0;i<=300;i++){const x=1.2*i/300,yy=Y(kernel(x)/ROUGHNESS_PEAK);if(i===0)ctx.moveTo(X(x),yy);else ctx.lineTo(X(x),yy);}ctx.lineTo(X(1.2),Y(0));ctx.lineTo(X(0),Y(0));ctx.closePath();ctx.fillStyle='rgba(255,113,142,.10)';ctx.fill();
+  ctx.beginPath();for(let i=0;i<=300;i++){const x=1.2*i/300,yy=Y(kernel(x)/ROUGHNESS_PEAK);if(i===0)ctx.moveTo(X(x),yy);else ctx.lineTo(X(x),yy);}ctx.strokeStyle='#ff718e';ctx.lineWidth=1.75;ctx.stroke();
+  const peakX=ROUGHNESS_PEAK_X,peakPx=X(peakX);ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(255,205,216,.55)';ctx.beginPath();ctx.moveTo(peakPx,T);ctx.lineTo(peakPx,T+graphH);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffc1cf';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(`kernel maximum x=${peakX.toFixed(3)}`,Math.min(w-112,peakPx+4),T+3);
+  const pairs=[...(info.pairs||[])];
+  pairs.forEach((p,index)=>{
+    const px=X(clamp(p.criticalBandX,0,1.2)),py=Y(p.kernel/ROUGHNESS_PEAK),selected=index===state.selectedPairIndex;
+    const radius=1.5+3*Math.sqrt(clamp(p.ampWeight,0,1));
+    ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.fillStyle=selected?'#fff1a8':'rgba(255,133,156,.78)';ctx.fill();
+    if(selected){ctx.strokeStyle='#f5bd4b';ctx.lineWidth=1.4;ctx.stroke();}
+  });
+  // The lower strip ranks the pair's exact weighted roughness share. Since the
+  // model's aggregate uses all pairs, the percentages need not sum to 100 if
+  // very weak pairs were omitted from the inspector list.
+  const ranked=pairs.filter(p=>p.roughness>0).sort((a,b)=>b.roughness-a.roughness).slice(0,5);
+  const barHeight=9,gap=3,available=Math.max(0,barBottom-barTop),shown=Math.min(ranked.length,Math.floor(available/(barHeight+gap)));
+  ctx.font='7px ui-monospace,monospace';
+  for(let i=0;i<shown;i++){
+    const p=ranked[i],yy=barTop+i*(barHeight+gap),share=clamp(p.roughnessShare,0,1),label=`${p.sourceA.replace('·','')}↔${p.sourceB.replace('·','')}`;
+    ctx.fillStyle='#9eafc5';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(label.slice(0,14),L,yy+barHeight/2);
+    const bx=L+91,bw=Math.max(8,w-R-bx);ctx.fillStyle='#1b293d';ctx.fillRect(bx,yy,bw,barHeight);
+    ctx.fillStyle=p===pairs[state.selectedPairIndex]?'#f5bd4b':'#e66c89';ctx.fillRect(bx,yy,bw*share,barHeight);
+    ctx.fillStyle='#d5dfec';ctx.textAlign='right';ctx.fillText(`${(share*100).toFixed(1)}%`,w-R,yy+barHeight/2);
+  }
+  const selected=pairs[state.selectedPairIndex],stats=document.getElementById('roughnessStats');
+  if(selected){
+    stats.textContent=`${selected.sourceA} ↔ ${selected.sourceB}: f_low ${selected.lowFreq.toFixed(3)} Hz, Δf ${selected.df.toFixed(4)} Hz, x=${selected.criticalBandX.toFixed(5)} critical-band units, K(x)=${selected.kernel.toFixed(5)} (${(selected.kernel/ROUGHNESS_PEAK*100).toFixed(1)}% of kernel peak), geometric amplitude weight ${selected.ampWeight.toFixed(4)}, weighted pair roughness ${selected.roughness.toFixed(6)}, share of all weighted pair roughness ${(selected.roughnessShare*100).toFixed(2)}%.`;
+  }else stats.textContent=`No pairwise roughness above the display threshold. Chord average: ${info.roughness.toFixed(4)}. The kernel peak is normalized to 1; each dot is one pair from the selected spectrum.`;
+}
+
+function renderInteractionDiagnostics(){
+  renderBeatEnvelopeCanvas();
+  renderRoughnessKernelCanvas();
+}
+// ---------------------------------------------------------------------------
+// 7. Chord editing helpers
+// ---------------------------------------------------------------------------
+function transposeSelectedChord(deltaCents){const chord=getSelectedChord();if(!chord?.voices.length)return;const factor=Math.pow(2,deltaCents/1200),oldRoot=chord.voices[0].hz,newRoot=safeHz(oldRoot*factor),log=document.getElementById('transposeShiftLog');if(state.preserveBeatOnTranspose&&chord.voices.length>1){const original=chord.voices[1].hz-oldRoot;chord.voices[0].hz=Number(newRoot.toFixed(4));for(let i=1;i<chord.voices.length;i++){const old=chord.voices[i].hz,offset=old-oldRoot;let next;if(Math.abs(offset)<35)next=newRoot+offset;else{const harmonic=Math.max(1,Math.round(old/oldRoot)),residual=old-harmonic*oldRoot;next=Math.abs(residual)<18?harmonic*newRoot+residual:old*factor;}chord.voices[i].hz=Number(safeHz(next).toFixed(4));}const actual=chord.voices[1].hz-newRoot;log.textContent=`Beat offset ${original>=0?'+':''}${original.toFixed(3)} → ${actual>=0?'+':''}${actual.toFixed(3)} Hz (approx.); wide intervals retain ratio unless near a partial anchor.`;}else{chord.voices.forEach(v=>v.hz=Number(safeHz(v.hz*factor).toFixed(4)));log.textContent='';}recomputePsychoacoustics();syncUI();AudioEngine.triggerChord(chord,1.15);}
+function applyRhythmBeatLock(){const chord=getSelectedChord();if(!chord)return;if(chord.voices.length<2){if(countVoices()>=MAX_VOICES){showToast(`The piano-roll field supports at most ${MAX_VOICES} displayed notes.`);return;}chord.voices.push({hz:chord.voices[0].hz+state.bpm/60,amp:.9});}const idx=clamp(parseInt(document.getElementById('beatLockVoiceIdx').value,10)||1,1,chord.voices.length-1),factor=parseFloat(document.getElementById('beatLockSubdiv').value)||1,sign=parseFloat(document.getElementById('beatLockSign').value)||1,target=state.bpm/60*factor,root=chord.voices[0].hz,current=chord.voices[idx].hz,anchors=[1,1.2,1.25,4/3,1.5,5/3,1.75,2,2.5,3];let anchor=root,best=Infinity;for(const r of anchors){const f=root*r,d=Math.abs(current-f);if(d<best){best=d;anchor=f;}}const tuned=anchor+sign*target;if(tuned<8||tuned>16000){showToast('Beat-locked frequency would be outside the supported range.');return;}chord.voices[idx].hz=Number(tuned.toFixed(4));state.selectedVoiceIdx=idx;recomputePsychoacoustics();syncUI();AudioEngine.triggerChord(chord,1.5);showToast(`Voice ${idx+1}: ${sign>0?'+':''}${(sign*target).toFixed(3)} Hz relative to ${anchor.toFixed(3)} Hz anchor.`);}
+function applyChordTemplate(type){const chord=getSelectedChord();if(!chord)return;const required=4;if(countVoices()-chord.voices.length+required>MAX_VOICES){showToast(`This template would exceed the ${MAX_VOICES}-note visual capacity.`);return;}const root=chord.voices[0]?.hz||220,beat=state.bpm/60;if(type==='gamelanPair')chord.voices=[{hz:root*.6667,amp:.9},{hz:root,amp:1},{hz:root+beat,amp:.95},{hz:root*1.5,amp:.85}];else if(type==='harmonic7')chord.voices=[{hz:root,amp:1},{hz:root*1.25,amp:.9},{hz:root*1.5,amp:.9},{hz:root*1.75,amp:.85}];else if(type==='subharmonic')chord.voices=[{hz:root,amp:1},{hz:root*1.2,amp:.9},{hz:root*1.5,amp:.9},{hz:root*2,amp:.85}];else if(type==='tritoneBeat')chord.voices=[{hz:root,amp:1},{hz:root*Math.SQRT2,amp:.9},{hz:root*Math.SQRT2+beat*2,amp:.9},{hz:root*1.8877,amp:.85}];chord.voices.forEach(v=>v.hz=Number(safeHz(v.hz).toFixed(4)));state.selectedVoiceIdx=0;recomputePsychoacoustics();syncUI();AudioEngine.triggerChord(chord,1.4);}
+function makeChord(startBeat,root,name){return{id:uid(),name,startBeat,durationBeats:4,voices:[{hz:safeHz(root),amp:1},{hz:safeHz(root*1.5),amp:.9},{hz:safeHz(root*1.5+state.bpm/60),amp:.85}]};}
+function appendChord(){if(state.chords.length>=MAX_CHORDS){showToast(`The piano-roll field supports at most ${MAX_CHORDS} chord blocks.`);return;}if(countVoices()+3>MAX_VOICES){showToast(`The piano-roll field supports at most ${MAX_VOICES} displayed notes.`);return;}const end=Math.max(0,...state.chords.map(c=>c.startBeat+c.durationBeats)),base=getSelectedChord(),root=base?base.voices[0].hz*1.125:220,c=makeChord(end,root,`Chain chord ${state.chords.length+1}`);state.chords.push(c);state.selectedChordId=c.id;state.selectedVoiceIdx=0;syncTimelineExtent();recomputePsychoacoustics();syncUI();AudioEngine.triggerChord(c,1.2);}
+function showToast(message){const el=document.getElementById('toastBanner');el.textContent=message;el.classList.add('show');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('show'),4600);}
+
+// ---------------------------------------------------------------------------
+// 8. UI rendering
+// ---------------------------------------------------------------------------
+function updateTempoReadouts(){const beat=60/state.bpm;document.getElementById('quarterReadout').textContent=`${beat.toFixed(3)}s · ${(1/beat).toFixed(2)}Hz`;}
+function updateTransportButtons(){const b=document.getElementById('btnPlay');b.textContent=state.isPlaying?'Ⅱ Pause':'▶ Play';b.classList.toggle('primary',!state.isPlaying);}
+function setPreserveMode(value){state.preserveBeatOnTranspose=!!value;document.getElementById('chkPreserveBeat').checked=state.preserveBeatOnTranspose;document.getElementById('btnModeRatio').classList.toggle('active',!value);document.getElementById('btnModeBeatLock').classList.toggle('active',!!value);}
+function renderVoices(chord){const box=document.getElementById('voicesContainer');box.replaceChildren();if(!chord)return;const root=chord.voices[0]?.hz||220;chord.voices.forEach((v,i)=>{const row=document.createElement('div');row.className='voice'+(i===state.selectedVoiceIdx?' selected':'');row.dataset.voiceIndex=i;const top=document.createElement('div');top.className='voice-top';const tag=document.createElement('span');tag.className='voice-tag';tag.textContent=i===0?'ROOT':`V${i+1}`;const input=document.createElement('input');input.type='number';input.min='8';input.max='16000';input.step='.01';input.value=v.hz.toFixed(3);input.dataset.voiceHz=i;input.setAttribute('aria-label',`Voice ${i+1} frequency in hertz`);const unit=document.createElement('span');unit.className='micro muted';unit.textContent='Hz';const del=document.createElement('button');del.className='voice-del';del.type='button';del.textContent='×';del.title='Remove voice';del.dataset.deleteVoice=i;del.disabled=chord.voices.length<=1;top.append(tag,input,unit,del);const meta=document.createElement('div');meta.className='voice-meta';const cents=i===0?0:centsBetween(v.hz,root);meta.textContent=`${i===0?'Anchor':`${cents>=0?'+':''}${cents.toFixed(1)}¢`} · Δf ${(v.hz-root)>=0?'+':''}${(v.hz-root).toFixed(3)} Hz`;row.append(top,meta);row.addEventListener('click',()=>{state.selectedVoiceIdx=i;renderVoices(chord);});input.addEventListener('click',e=>e.stopPropagation());input.addEventListener('change',()=>{const value=Number(input.value);if(Number.isFinite(value)&&value>=8&&value<=16000){v.hz=value;recomputePsychoacoustics();syncUI();}else{input.value=v.hz.toFixed(3);showToast('Frequency must be between 8 and 16,000 Hz.');}});del.addEventListener('click',e=>{e.stopPropagation();if(chord.voices.length<=1)return;chord.voices.splice(i,1);state.selectedVoiceIdx=clamp(state.selectedVoiceIdx-(i<=state.selectedVoiceIdx?1:0),0,chord.voices.length-1);recomputePsychoacoustics();syncUI();});box.append(row);});}
+function renderChain(){const list=document.getElementById('progressionChainList');list.replaceChildren();[...state.chords].sort((a,b)=>a.startBeat-b.startBeat).forEach((c,i)=>{const info=state.contextCache.get(c.id),card=document.createElement('div');card.className='chain-card'+(c.id===state.selectedChordId?' selected':'');const head=document.createElement('div');head.className='row between';const name=document.createElement('strong');name.textContent=`${i+1}. ${c.name}`;const time=document.createElement('span');time.className='status';time.textContent=`${c.startBeat}–${c.startBeat+c.durationBeats}`;head.append(name,time);const meta=document.createElement('div');meta.className='meta';meta.textContent=`Root ${c.voices[0].hz.toFixed(2)} Hz · ${c.voices.length} voices · tension ${Math.round((info?.dynamicTension||0)*100)}%`;const actions=document.createElement('div');actions.className='chain-actions';const dup=document.createElement('button');dup.className='btn small';dup.textContent='Duplicate';dup.disabled=state.chords.length>=MAX_CHORDS;dup.addEventListener('click',e=>{e.stopPropagation();if(state.chords.length>=MAX_CHORDS){showToast(`The piano-roll field supports at most ${MAX_CHORDS} chord blocks.`);return;}const end=Math.max(...state.chords.map(x=>x.startBeat+x.durationBeats));if(countVoices()+c.voices.length>MAX_VOICES){showToast(`The piano-roll field supports at most ${MAX_VOICES} displayed notes.`);return;}const cp=JSON.parse(JSON.stringify(c));cp.id=uid();cp.name=`${c.name} copy`;cp.startBeat=end;state.chords.push(cp);state.selectedChordId=cp.id;syncTimelineExtent();recomputePsychoacoustics();syncUI();});actions.append(dup);if(state.chords.length>1){const del=document.createElement('button');del.className='btn small';del.style.color='var(--rose)';del.textContent='Delete';del.addEventListener('click',e=>{e.stopPropagation();state.chords=state.chords.filter(x=>x.id!==c.id);if(state.selectedChordId===c.id)state.selectedChordId=state.chords[0]?.id||null;state.selectedVoiceIdx=0;syncTimelineExtent();recomputePsychoacoustics();syncUI();});actions.append(del);}card.append(head,meta,actions);card.addEventListener('click',()=>{state.selectedChordId=c.id;state.selectedVoiceIdx=0;syncUI();});list.append(card);});}
+function updateRightTelemetry(chordId,live=false){
+  const info=state.contextCache.get(chordId);if(!info)return;
+  if(state.inspectedChordId!==chordId){state.inspectedChordId=chordId;state.selectedPairIndex=0;}
+  document.getElementById('telemetrySourceBadge').textContent=live?'Playhead':'Selected';
+  document.getElementById('metricRoughness').textContent=info.roughness.toFixed(3);
+  document.getElementById('metricDynamicTension').textContent=info.dynamicTension.toFixed(3);
+  if(info.primaryPair){const p=info.primaryPair;document.getElementById('metricPrimaryBeat').textContent=`${p.signedDf>=0?'+':''}${p.signedDf.toFixed(3)}Hz`;document.getElementById('metricBeatSync').textContent=`${p.period.toFixed(3)}s · ${p.matchedSubdiv||'free rate'}`;}
+  else{document.getElementById('metricPrimaryBeat').textContent='0.000Hz';document.getElementById('metricBeatSync').textContent='No beat pair';}
+  const arrow=info.fizzle>.06?'↑':info.fizzle<-.06?'↓':'·';
+  document.getElementById('metricFizzleDir').textContent=`${info.fizzle>=0?'+':''}${info.fizzle.toFixed(3)} ${arrow}`;
+  document.getElementById('metricFizzleLabel').textContent='weighted ratio-side proxy';
+  const mom=info.corticalMomentum||0,pct=Math.abs(mom)*50,bar=document.getElementById('corticalBar');
+  document.getElementById('corticalMomentumText').textContent=`${mom>.1?'Upward':mom<-.1?'Downward':'Neutral'} (${mom.toFixed(2)})`;
+  bar.style.marginLeft=`${mom>=0?50:50-pct}%`;bar.style.width=`${Math.max(1,pct)}%`;document.getElementById('corticalExplanation').textContent=info.corticalNote;
+  const list=document.getElementById('partialPairsList');list.replaceChildren();
+  const detail=document.getElementById('selectedPairDetail');
+  if(!info.pairs.length){detail.textContent='No salient partial pairs in this chord/timbre. The spectral rails above still show the component frequencies.';const empty=document.createElement('div');empty.className='tiny muted';empty.textContent='No pairwise interactions passed the display threshold.';list.append(empty);renderInteractionDiagnostics();return;}
+  state.selectedPairIndex=clamp(state.selectedPairIndex,0,info.pairs.length-1);
+  info.pairs.slice(0,24).forEach((p,index)=>{
+    const row=document.createElement('button');row.type='button';row.className='pair'+(index===state.selectedPairIndex?' selected':'');
+    const names=document.createElement('span');names.textContent=`${p.sourceA} ${p.f1.toFixed(1)} ↔ ${p.sourceB} ${p.f2.toFixed(1)}Hz`;
+    const df=document.createElement('span');df.className='df';df.textContent=`${p.signedDf>=0?'+':''}${p.signedDf.toFixed(2)}Hz`;
+    const contribution=document.createElement('span');contribution.style.color=p.roughnessNorm>.08?'#ff8ba2':p.beatSync>.4?'#f5bd4b':'#9aabc2';contribution.textContent=`R${p.roughnessNorm.toFixed(2)} · ${(p.roughnessShare*100).toFixed(1)}% · B${p.beatSync.toFixed(2)}`;
+    row.append(names,df,contribution);row.addEventListener('click',()=>{state.selectedPairIndex=index;updateRightTelemetry(chordId,live);});list.append(row);
+  });
+  const selected=info.pairs[state.selectedPairIndex];
+  const anchorText=`${selected.ratioAnchor.toFixed(4)}:1`;
+  detail.replaceChildren();
+  const title=document.createElement('div');title.innerHTML=`<strong>${selected.sourceA}</strong> ↔ <strong>${selected.sourceB}</strong>${selected.sameVoice?' · same-voice partial interaction':' · cross-voice interaction'}`;
+  const line1=document.createElement('div');line1.textContent=`f₁ ${selected.f1.toFixed(4)} Hz · f₂ ${selected.f2.toFixed(4)} Hz · ratio ${selected.ratio.toFixed(6)}:1`;
+  const line2=document.createElement('div');line2.textContent=`Δf ${selected.signedDf>=0?'+':''}${selected.signedDf.toFixed(4)} Hz (source ordered) · envelope period ${selected.period.toFixed(4)} s`;
+  const line3=document.createElement('div');line3.textContent=`critical-band x ${selected.criticalBandX.toFixed(4)} (kernel peak x≈${ROUGHNESS_PEAK_X.toFixed(3)}) · kernel ${selected.kernel.toFixed(4)} · weighted roughness ${selected.roughnessNorm.toFixed(4)}`;
+  const line4=document.createElement('div');line4.textContent=`beat-grid match ${selected.matchedSubdiv||'none'} · sync ${selected.beatSync.toFixed(3)} · amplitude weight ${selected.ampWeight.toFixed(3)}`;
+  const line5=document.createElement('div');line5.textContent=`ratio-side cue ${selected.ratioDetuneCents>=0?'+':''}${selected.ratioDetuneCents.toFixed(2)}¢ from ${anchorText}; sign describes ratio detuning, not pitch motion.`;
+  detail.append(title,line1,line2,line3,line4,line5);
+  renderInteractionDiagnostics();
+}
+
+// ---------------------------------------------------------------------------
+// 8b. State-to-UI synchronization
+// ---------------------------------------------------------------------------
+// The previous delivered build accidentally omitted this function even though
+// loadPreset() and every editor action call it. That raised ReferenceError on
+// the window load event, before requestAnimationFrame() ever started.
+function syncUI(){
+  const chord=getSelectedChord();
+  const nameEl=document.getElementById('chordName');
+  const rootEl=document.getElementById('chordRootHz');
+  const durationEl=document.getElementById('chordDuration');
+  const startEl=document.getElementById('chordStartBeat');
+  const timeEl=document.getElementById('selectedBlockTime');
+  const lockSel=document.getElementById('beatLockVoiceIdx');
+  if(!chord){
+    if(nameEl)nameEl.value='';
+    if(rootEl)rootEl.value='';
+    if(durationEl)durationEl.value='';
+    if(startEl)startEl.value='';
+    if(timeEl)timeEl.textContent='No chord selected';
+    if(lockSel)lockSel.replaceChildren();
+    renderVoices(null);
+    renderChain();
+    curveRenderKey='';
+    renderDynamicCurveCanvas();
+    renderInteractionDiagnostics();
+    return;
+  }
+  state.selectedVoiceIdx=clamp(state.selectedVoiceIdx,0,Math.max(0,chord.voices.length-1));
+  if(nameEl)nameEl.value=chord.name||'';
+  if(rootEl)rootEl.value=(chord.voices[0]?.hz??220).toFixed(3);
+  if(durationEl)durationEl.value=String(chord.durationBeats);
+  if(startEl)startEl.value=String(chord.startBeat);
+  if(timeEl)timeEl.textContent=`Beat ${chord.startBeat.toFixed(2)} – ${(chord.startBeat+chord.durationBeats).toFixed(2)}`;
+  if(lockSel){
+    const previous=Number(lockSel.value)||1;
+    lockSel.replaceChildren();
+    for(let i=1;i<chord.voices.length;i++){
+      const option=document.createElement('option');
+      option.value=String(i);
+      option.textContent=`V${i+1} · ${chord.voices[i].hz.toFixed(2)} Hz`;
+      lockSel.append(option);
+    }
+    if(!lockSel.options.length){
+      const option=document.createElement('option');option.value='1';option.textContent='Add a second voice first';lockSel.append(option);
+    }else lockSel.value=String(clamp(previous,1,chord.voices.length-1));
+  }
+  renderVoices(chord);
+  renderChain();
+  updateRightTelemetry(chord.id,false);
+  curveRenderKey='';
+  renderDynamicCurveCanvas();
+  renderInteractionDiagnostics();
+}
+
+// ---------------------------------------------------------------------------
+// 9. Timeline pointer interaction and viewport transforms
+// ---------------------------------------------------------------------------
+function setupCanvasInteractions(){const container=document.getElementById('webglContainer');let drag=null;const toDomain=(clientX,clientY)=>{const r=container.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top,plotW=Math.max(1,r.width-AXIS_LEFT),plotH=Math.max(1,r.height-AXIS_TOP),nx=clamp((x-AXIS_LEFT)/plotW,0,1),ny=clamp(1-(y-AXIS_TOP)/plotH,0,1),beat=state.view.startBeat+nx*(state.view.endBeat-state.view.startBeat),logMin=Math.log2(state.view.minHz),logMax=Math.log2(state.view.maxHz),hz=Math.pow(2,logMin+ny*(logMax-logMin));return{beat,hz,x,y,nx,ny,plotW,plotH};};
+  container.addEventListener('pointerdown',e=>{if(e.button!==0&&e.button!==1&&e.button!==2)return;const p=toDomain(e.clientX,e.clientY);if(e.button===2||e.button===1){drag={mode:'pan',pointerId:e.pointerId,x:e.clientX,y:e.clientY,view:{...state.view}};container.setPointerCapture?.(e.pointerId);e.preventDefault();return;}const logSpan=Math.log2(state.view.maxHz/state.view.minHz),threshold=10/Math.max(100,p.plotH)*logSpan;let best=null,bestDist=Infinity;for(const c of state.chords){if(p.beat<c.startBeat||p.beat>c.startBeat+c.durationBeats)continue;for(let i=0;i<c.voices.length;i++){const d=Math.abs(Math.log2(p.hz/c.voices[i].hz));if(d<threshold&&d<bestDist){best={chord:c,voice:i};bestDist=d;}}if(!best){const lo=Math.min(...c.voices.map(v=>v.hz))*.94,hi=Math.max(...c.voices.map(v=>v.hz))*1.06;if(p.hz>=lo&&p.hz<=hi)best={chord:c,voice:-1};}}
+    if(best){const c=best.chord;state.selectedChordId=c.id;if(best.voice>=0)state.selectedVoiceIdx=best.voice;syncUI();const edgeBeats=8/Math.max(1,p.plotW)*(state.view.endBeat-state.view.startBeat),nearRight=Math.abs(p.beat-(c.startBeat+c.durationBeats))<edgeBeats;drag={mode:nearRight?'resize':(e.shiftKey&&best.voice>=0?'voicePitch':'moveChord'),pointerId:e.pointerId,chord:c,voiceIdx:best.voice>=0?best.voice:state.selectedVoiceIdx,startBeat:p.beat,startHz:p.hz,origStart:c.startBeat,origDuration:c.durationBeats,origVoices:c.voices.map(v=>({...v}))};container.setPointerCapture?.(e.pointerId);AudioEngine.triggerChord(c,.65);}else{if(state.isPlaying)AudioEngine.pausePlayback();state.playheadBeat=Math.max(0,p.beat);}}
+  );
+  container.addEventListener('pointermove',e=>{const p=toDomain(e.clientX,e.clientY);document.getElementById('cursorTelemetry').textContent=`${p.hz.toFixed(2)} Hz · Beat ${p.beat.toFixed(2)}`;if(!drag)return;if(drag.mode==='pan'){const r=container.getBoundingClientRect(),dx=(e.clientX-drag.x)/Math.max(1,r.width-AXIS_LEFT),dy=(e.clientY-drag.y)/Math.max(1,r.height-AXIS_TOP),span=drag.view.endBeat-drag.view.startBeat,logSpan=Math.log2(drag.view.maxHz/drag.view.minHz),minLog=clamp(Math.log2(drag.view.minHz)+dy*logSpan,Math.log2(8),Math.log2(8000));state.view.startBeat=Math.max(0,drag.view.startBeat-dx*span);state.view.endBeat=state.view.startBeat+span;state.view.minHz=Math.pow(2,minLog);state.view.maxHz=Math.min(16000,Math.pow(2,minLog+logSpan));return;}
+    const c=drag.chord;if(drag.mode==='resize'){c.durationBeats=clamp(Math.round((drag.origDuration+p.beat-drag.startBeat)*4)/4,.25,64);}else if(drag.mode==='voicePitch'){const ratio=p.hz/drag.startHz;c.voices[drag.voiceIdx].hz=safeHz(drag.origVoices[drag.voiceIdx].hz*ratio);}else if(drag.mode==='moveChord'){const deltaBeat=Math.round((p.beat-drag.startBeat)*4)/4;c.startBeat=Math.max(0,drag.origStart+deltaBeat);const factor=p.hz/drag.startHz;if(state.preserveBeatOnTranspose){const oldRoot=drag.origVoices[0].hz,newRoot=safeHz(oldRoot*factor);c.voices[0].hz=newRoot;for(let i=1;i<c.voices.length;i++){const off=drag.origVoices[i].hz-oldRoot;c.voices[i].hz=safeHz(Math.abs(off)<35?newRoot+off:drag.origVoices[i].hz*factor);}}else{c.voices.forEach((v,i)=>v.hz=safeHz(drag.origVoices[i].hz*factor));}}
+    syncTimelineExtent();recomputePsychoacoustics();syncUI();});
+  const finish=()=>{drag=null;};container.addEventListener('pointerup',finish);container.addEventListener('pointercancel',finish);container.addEventListener('lostpointercapture',finish);container.addEventListener('contextmenu',e=>e.preventDefault());
+  container.addEventListener('dblclick',e=>{if(state.chords.length>=MAX_CHORDS){showToast(`The piano-roll field supports at most ${MAX_CHORDS} chord blocks.`);return;}if(countVoices()+3>MAX_VOICES){showToast(`The piano-roll field supports at most ${MAX_VOICES} displayed notes.`);return;}const p=toDomain(e.clientX,e.clientY),start=Math.max(0,Math.floor(p.beat*4)/4),c=makeChord(start,p.hz,`Harmonic ${state.chords.length+1}`);state.chords.push(c);state.selectedChordId=c.id;state.selectedVoiceIdx=0;syncTimelineExtent();recomputePsychoacoustics();syncUI();AudioEngine.triggerChord(c,1.2);});
+  container.addEventListener('wheel',e=>{e.preventDefault();const p=toDomain(e.clientX,e.clientY),factor=e.deltaY>0?1.12:.89;if(e.shiftKey){const oldSpan=state.view.endBeat-state.view.startBeat,newSpan=clamp(oldSpan*factor,2,128),anchor=p.beat,ratio=(anchor-state.view.startBeat)/oldSpan;state.view.startBeat=Math.max(0,anchor-ratio*newSpan);state.view.endBeat=state.view.startBeat+newSpan;}else{const min=Math.log2(state.view.minHz),max=Math.log2(state.view.maxHz),span=clamp((max-min)*factor,.35,7),anchor=Math.log2(p.hz),ratio=clamp((anchor-min)/(max-min),0,1);let newMin=anchor-ratio*span,newMax=newMin+span;if(newMin<Math.log2(8)){newMin=Math.log2(8);newMax=newMin+span;}if(newMax>Math.log2(16000)){newMax=Math.log2(16000);newMin=newMax-span;}state.view.minHz=Math.pow(2,newMin);state.view.maxHz=Math.pow(2,newMax);}}, {passive:false});}
+
+// ---------------------------------------------------------------------------
+// 10. UI events, resize and animation loop
+// ---------------------------------------------------------------------------
+function bindUIEvents(){
+  document.getElementById('presetSelect').addEventListener('change',e=>loadPreset(e.target.value));
+  document.getElementById('btnPlay').addEventListener('click',()=>state.isPlaying?AudioEngine.pausePlayback():AudioEngine.startPlayback());
+  document.getElementById('btnStop').addEventListener('click',()=>AudioEngine.stopPlayback());
+  document.getElementById('btnLoop').addEventListener('click',()=>{const wasPlaying=state.isPlaying;if(wasPlaying)AudioEngine.pausePlayback();state.loop=!state.loop;if(wasPlaying)AudioEngine.startPlayback();const b=document.getElementById('btnLoop');b.classList.toggle('active',state.loop);b.title=state.loop?'Loop enabled':'Loop disabled';});
+  document.getElementById('bpmInput').addEventListener('change',e=>{const next=clamp(Math.round(Number(e.target.value)||96),30,240),wasPlaying=state.isPlaying;if(wasPlaying)AudioEngine.pausePlayback();state.bpm=next;e.target.value=next;updateTempoReadouts();recomputePsychoacoustics();syncUI();if(wasPlaying)AudioEngine.startPlayback();});
+  document.getElementById('timbreSelect').addEventListener('change',e=>{state.timbre=e.target.value;recomputePsychoacoustics();syncUI();});
+  document.getElementById('chkPreserveBeat').addEventListener('change',e=>setPreserveMode(e.target.checked));document.getElementById('btnModeRatio').addEventListener('click',()=>setPreserveMode(false));document.getElementById('btnModeBeatLock').addEventListener('click',()=>setPreserveMode(true));
+  document.querySelectorAll('[data-transpose]').forEach(b=>b.addEventListener('click',()=>transposeSelectedChord(Number(b.dataset.transpose))));
+  document.getElementById('chordName').addEventListener('change',e=>{const c=getSelectedChord();if(c){c.name=e.target.value.trim().slice(0,40)||'Untitled chord';syncUI();}});
+  document.getElementById('chordRootHz').addEventListener('change',e=>{const c=getSelectedChord(),value=Number(e.target.value);if(!c||!Number.isFinite(value)||value<8||value>16000){syncUI();return;}transposeSelectedChord(centsBetween(value,c.voices[0].hz));});
+  document.getElementById('chordDuration').addEventListener('change',e=>{const c=getSelectedChord(),v=Number(e.target.value);if(c&&Number.isFinite(v)&&v>=.25&&v<=64){c.durationBeats=v;syncTimelineExtent();recomputePsychoacoustics();syncUI();}else syncUI();});
+  document.getElementById('chordStartBeat').addEventListener('change',e=>{const c=getSelectedChord(),v=Number(e.target.value);if(c&&Number.isFinite(v)&&v>=0&&v<=256){c.startBeat=v;syncTimelineExtent();recomputePsychoacoustics();syncUI();}else syncUI();});
+  document.getElementById('btnApplyBeatLock').addEventListener('click',applyRhythmBeatLock);
+  document.getElementById('btnAddVoice').addEventListener('click',()=>{const c=getSelectedChord();if(!c)return;if(countVoices()+1>MAX_VOICES){showToast(`The visual field supports at most ${MAX_VOICES} displayed notes across the composition.`);return;}const top=Math.max(...c.voices.map(v=>v.hz));c.voices.push({hz:safeHz(top*1.25),amp:.85});state.selectedVoiceIdx=c.voices.length-1;recomputePsychoacoustics();syncUI();});
+  document.getElementById('btnAuditionChord').addEventListener('click',()=>{const c=getSelectedChord();if(c)AudioEngine.triggerChord(c,1.8);});
+  document.querySelectorAll('[data-template]').forEach(b=>b.addEventListener('click',()=>applyChordTemplate(b.dataset.template)));
+  document.getElementById('btnAddChord').addEventListener('click',appendChord);document.getElementById('btnAppendChord').addEventListener('click',appendChord);
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{const which=b.dataset.tab;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));document.getElementById('tab-builder').classList.toggle('hidden',which!=='builder');document.getElementById('tab-chain').classList.toggle('hidden',which!=='chain');}));
+  for(const [id,key] of [['layerHeatmap','heatmap'],['layerBeating','beating'],['layerFizzle','fizzle'],['layerGrid12','grid12']])document.getElementById(id).addEventListener('change',e=>state.layers[key]=e.target.checked);
+  document.getElementById('btnZoomReset').addEventListener('click',()=>{state.view={startBeat:0,endBeat:Math.max(16,getLoopLength()),minHz:80,maxHz:1000};});
+  document.getElementById('btnExportMidi').addEventListener('click',()=>MidiExporter.exportSMF());
+  document.getElementById('beatEnvelopeCycles').addEventListener('change',()=>{beatEnvelopeCacheKey='';renderBeatEnvelopeCanvas();});
+  window.addEventListener('keydown',e=>{const tag=document.activeElement?.tagName;if(e.code==='Space'&&!['INPUT','SELECT','TEXTAREA'].includes(tag)){e.preventDefault();state.isPlaying?AudioEngine.pausePlayback():AudioEngine.startPlayback();}if(e.code==='Escape'&&state.isPlaying)AudioEngine.pausePlayback();});
+  window.addEventListener('resize',()=>WebGLRenderer.resize());
+  if('ResizeObserver'in window){const ro=new ResizeObserver(()=>WebGLRenderer.resize());ro.observe(document.getElementById('webglContainer'));ro.observe(document.querySelector('.curve-wrap'));}
+}
+let lastCurveChord=null,lastCurveBpm=0,lastCurveTimbre='';
+let lastBeatEnvelopeDraw=0;
+function mainLoop(now){
+  try{AudioEngine.tick();WebGLRenderer.render(now/1000);if(now-lastBeatEnvelopeDraw>75){renderBeatEnvelopeCanvas();lastBeatEnvelopeDraw=now;}}
+  catch(err){console.error('AETHERIA frame error:',err);showToast(`Frame error: ${err.message||err}`);}
+  finally{requestAnimationFrame(mainLoop);}
+}
+window.addEventListener('error',e=>{console.error('AETHERIA uncaught error:',e.error||e.message);});
+window.addEventListener('load',()=>{
+  try{
+    WebGLRenderer.init();
+    bindUIEvents();
+    setupCanvasInteractions();
+    loadPreset('gamelanOmbak');
+    updateTempoReadouts();
+    updateTransportButtons();
+    WebGLRenderer.resize();
+    requestAnimationFrame(mainLoop);
+  }catch(err){
+    console.error('AETHERIA startup failed:',err);
+    showToast(`Startup error: ${err.message||err}`);
+    // Last-resort visible field, independent of WebGL initialization.
+    WebGLRenderer.enableFallback('Startup recovery');
+    try{WebGLRenderer.resize();WebGLRenderer.renderFallback(0);WebGLRenderer.renderHudOverlay(0);requestAnimationFrame(mainLoop);}catch(_){ }
+  }
+});
+</script>
+</body>
+</html>
