@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER-BEAT — Psychoacoustic & Temporal-Beating Composer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              950: '#07090e',
+              900: '#0d111a',
+              850: '#131926',
+              800: '#1a2234',
+              700: '#26324b',
+              accent: '#38bdf8',
+              cyan: '#22d3ee',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
+              emerald: '#10b981',
+              violet: '#a78bfa'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #07090e;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    /* Custom sleek scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0d111a; }
+    ::-webkit-scrollbar-thumb { background: #26324b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    /* Range input styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1a2234;
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #07090e;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .glow-border {
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15), 0 8px 30px rgba(0, 0, 0, 0.5);
+    }
+    .glass-panel {
+      background: rgba(13, 17, 26, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(38, 50, 75, 0.7);
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-studio-950 text-slate-200">
+
+  <!-- TOP NAVIGATION & TRANSPORT BAR -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-studio-700/80 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <!-- Brand -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+        <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0 4 4 6 0" stroke-linecap="round"/>
+          <path d="M2 17c3-6 5-6 8 0s5 6 8 0 4-4 4-2" stroke-linecap="round" opacity="0.65"/>
+          <circle cx="12" cy="7" r="2" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold tracking-tight text-sm sm:text-base text-white">AETHER-BEAT</h1>
+          <span class="hidden md:inline-block text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+            Beyond Plomp-Levelt
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Psychoacoustic Fizzle, Temporal Beating & Predictive Cortex Composer</p>
+      </div>
+    </div>
+
+    <!-- Transport & Global Tuning Controls -->
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <!-- Play / Stop -->
+      <div class="flex items-center bg-studio-900 rounded-xl p-1 border border-studio-700">
+        <button id="btn-play" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition shadow-md shadow-emerald-500/20">
+          <svg id="icon-play" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span id="label-play">Play</span>
+        </button>
+        <button id="btn-stop" class="ml-1 px-2.5 py-1.5 rounded-lg hover:bg-studio-800 text-slate-300 text-xs font-medium transition" title="Stop & Reset">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button id="btn-loop" class="ml-1 px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-xs font-mono transition" title="Toggle Loop">
+          LOOP
+        </button>
+      </div>
+
+      <!-- BPM Control -->
+      <div class="flex items-center gap-2 bg-studio-900 rounded-xl px-3 py-1.5 border border-studio-700">
+        <span class="text-[10px] font-mono uppercase text-slate-400">BPM</span>
+        <input id="input-bpm" type="number" min="30" max="240" value="84" class="w-12 bg-transparent font-mono text-xs font-semibold text-amber-400 focus:outline-none text-right">
+        <span id="beat-hz-badge" class="text-[10px] font-mono text-slate-400 border-l border-studio-700 pl-2" title="Quarter-note beat frequency">1.40 Hz</span>
+      </div>
+
+      <!-- Base Reference Frequency (f0) -->
+      <div class="hidden lg:flex items-center gap-2 bg-studio-900 rounded-xl px-3 py-1.5 border border-studio-700">
+        <span class="text-[10px] font-mono uppercase text-slate-400">Ref f₀</span>
+        <input id="input-f0" type="number" min="55" max="880" step="0.5" value="220" class="w-14 bg-transparent font-mono text-xs font-semibold text-cyan-400 focus:outline-none text-right">
+        <span class="text-[10px] font-mono text-slate-400">Hz</span>
+      </div>
+
+      <!-- Preset Selector -->
+      <select id="select-preset" class="bg-studio-900 hover:bg-studio-800 text-xs text-slate-200 rounded-xl px-3 py-2 border border-studio-700 focus:outline-none focus:border-sky-500 cursor-pointer">
+        <option value="ombak">Preset: Balinese Ombak Shimmer (3.5Hz Lock)</option>
+        <option value="cortex_illusion">Preset: Cortex Trajectory Illusion</option>
+        <option value="subharmonic_lock">Preset: Sub-Harmonic Pulse Lock (BPM Entrained)</option>
+        <option value="metallic_cascade">Preset: Stretched Metallic Fizzle Cascade</option>
+        <option value="spectral_gravity">Preset: Upward vs Downward Fizzle Polarity</option>
+      </select>
+
+      <!-- MIDI Export Button -->
+      <button id="btn-export-midi" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-semibold text-xs shadow-lg shadow-sky-500/20 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Export .MID</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION TOAST (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-3 p-3 max-w-[1920px] w-full mx-auto">
+
+    <!-- LEFT COLUMN: ELABORATE NON-12-EDO CHORD & PARTIAL BUILDER (4 Cols on XL) -->
+    <section class="xl:col-span-4 flex flex-col gap-3">
+      <div class="glass-panel rounded-2xl p-4 glow-border flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-studio-700/70 pb-2.5">
+          <div>
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              Non-12-EDO Chord & Overtone Sculptor
+            </h2>
+            <p class="text-[11px] text-slate-400">Editing Event <span id="editing-chord-idx" class="font-mono text-cyan-400 font-semibold">#1</span> — Continuous Hz, Cents, Ratios & Ombak Pairs</p>
+          </div>
+          <button id="btn-audition-chord" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-medium transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            Audition
+          </button>
+        </div>
+
+        <!-- Chord Metadata & Timbre Profile -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Chord / Event Label</label>
+            <input id="chord-name-input" type="text" value="Ombak Tonic" class="w-full bg-studio-900 border border-studio-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Timbre / Partial Spectrum</label>
+            <select id="chord-timbre-select" class="w-full bg-studio-900 border border-studio-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+              <option value="harmonic">Harmonic Series (1, 2, 3, 4, 5, 6)</option>
+              <option value="gamelan_bonang">Gamelan Bonang (1, 2.02, 2.98, 4.12)</option>
+              <option value="gamelan_gong">Gamelan Ageng Gong (1, 1.41, 2.0, 2.76)</option>
+              <option value="stretched">Stretched Sethares (2.06^log2(n))</option>
+              <option value="compressed">Compressed Sub-Harmonic (1.93^log2(n))</option>
+              <option value="pure_sine">Pure Sine (Fundamental Only)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Timing & Overlap Sculpting (Crucial for Fizzle & Cortex Expectation) -->
+        <div class="grid grid-cols-3 gap-2 bg-studio-900/80 p-2.5 rounded-xl border border-studio-700/60">
+          <div>
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
+              <span>START (BEATS)</span>
+              <span id="val-start-beat" class="text-sky-400">0.0</span>
+            </div>
+            <input id="slider-start-beat" type="range" min="0" max="14" step="0.25" value="0" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
+              <span>DURATION</span>
+              <span id="val-dur-beat" class="text-emerald-400">4.5</span>
+            </div>
+            <input id="slider-dur-beat" type="range" min="0.5" max="8" step="0.25" value="4.5" class="w-full">
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
+              <span>GLIDE / MORPH</span>
+              <span id="val-glide" class="text-violet-400">0.15s</span>
+            </div>
+            <input id="slider-glide" type="range" min="0" max="1.5" step="0.05" value="0.15" class="w-full">
+          </div>
+        </div>
+
+        <!-- Quick Interval / Ratio / Ombak Generator Bar -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-mono text-slate-400 mr-1">ADD VOICE:</span>
+          <button data-add-ratio="1/1" class="quick-voice-btn px-2 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 text-[11px] font-mono text-slate-200 border border-studio-700">+1/1</button>
+          <button data-add-ratio="7/6" class="quick-voice-btn px-2 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 text-[11px] font-mono text-cyan-300 border border-studio-700">+7/6</button>
+          <button data-add-ratio="11/8" class="quick-voice-btn px-2 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 text-[11px] font-mono text-cyan-300 border border-studio-700">+11/8</button>
+          <button data-add-ratio="3/2" class="quick-voice-btn px-2 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 text-[11px] font-mono text-emerald-300 border border-studio-700">+3/2</button>
+          <button data-add-ratio="13/8" class="quick-voice-btn px-2 py-1 rounded-lg bg-studio-800 hover:bg-studio-700 text-[11px] font-mono text-amber-300 border border-studio-700">+13/8</button>
+          <button id="btn-add-ombak-pair" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-[11px] font-mono text-amber-300 border border-amber-500/30" title="Duplicates selected/last voice with +BPM-locked beat offset">
+            +Ombak Pair
+          </button>
+        </div>
+
+        <!-- Voice List Container -->
+        <div id="voice-list" class="flex flex-col gap-2 max-h-[340px] overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Chord Actions -->
+        <div class="flex items-center justify-between pt-2 border-t border-studio-700/70">
+          <button id="btn-add-custom-voice" class="px-3 py-1.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-xs font-medium text-sky-300 border border-studio-600 transition">
+            + Custom Tone
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btn-invert-fizzle" class="px-2.5 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/30 text-xs font-medium transition" title="Flip asymmetric partial density to reverse Fizzle Direction">
+              Invert Fizzle ⇅
+            </button>
+            <button id="btn-sync-beats-bpm" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-medium transition" title="Snap close beating pairs to harmonic subdivisions of current BPM">
+              Lock Beats to BPM
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE PSYCHOACOUSTIC TELEMETRY CARD -->
+      <div class="glass-panel rounded-2xl p-4 glow-border flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">Live Psychoacoustic State Telemetry</h3>
+          <span id="telemetry-regime-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            RHYTHMIC OMBAK LOCK
+          </span>
+        </div>
+
+        <!-- 4 Core Metrics Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Metric 1: Static Plomp-Levelt Roughness -->
+          <div class="bg-studio-900/90 rounded-xl p-2.5 border border-studio-700/70">
+            <div class="flex justify-between items-center text-[10px] text-slate-400 font-mono">
+              <span>P-L STATIC ROUGHNESS</span>
+              <span id="metric-pl-val" class="text-rose-400 font-semibold">0.18</span>
+            </div>
+            <div class="w-full h-1.5 bg-studio-800 rounded-full mt-1.5 overflow-hidden">
+              <div id="bar-pl-val" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-150" style="width: 18%"></div>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">Classical ERB critical-band friction</p>
+          </div>
+
+          <!-- Metric 2: Signed Fizzle Direction Vector -->
+          <div class="bg-studio-900/90 rounded-xl p-2.5 border border-studio-700/70">
+            <div class="flex justify-between items-center text-[10px] text-slate-400 font-mono">
+              <span>FIZZLE VECTOR (Φ)</span>
+              <span id="metric-fizzle-val" class="text-cyan-400 font-semibold">+0.42 ↑</span>
+            </div>
+            <div class="relative w-full h-1.5 bg-studio-800 rounded-full mt-1.5 overflow-hidden">
+              <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-500"></div>
+              <div id="bar-fizzle-val" class="absolute top-0 bottom-0 bg-cyan-400 transition-all duration-150" style="left: 50%; width: 21%"></div>
+            </div>
+            <p id="desc-fizzle" class="text-[10px] text-slate-500 mt-1">Upward spectral shimmer cascade</p>
+          </div>
+
+          <!-- Metric 3: Dominant Beat Period & BPM Entrainment -->
+          <div class="bg-studio-900/90 rounded-xl p-2.5 border border-studio-700/70">
+            <div class="flex justify-between items-center text-[10px] text-slate-400 font-mono">
+              <span>DOMINANT BEAT Δf</span>
+              <span id="metric-beat-hz" class="text-amber-400 font-semibold">3.50 Hz (286ms)</span>
+            </div>
+            <div class="flex items-center justify-between mt-1.5 text-[10px] font-mono">
+              <span class="text-slate-400">BPM Coupling:</span>
+              <span id="metric-bpm-lock" class="text-emerald-400 font-semibold">96% (5:2 Sub-Pulse)</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">Temporal envelope modulation period</p>
+          </div>
+
+          <!-- Metric 4: Auditory Cortex Expectation & Adaptation -->
+          <div class="bg-studio-900/90 rounded-xl p-2.5 border border-studio-700/70">
+            <div class="flex justify-between items-center text-[10px] text-slate-400 font-mono">
+              <span>CORTEX EXPECTATION Ψ</span>
+              <span id="metric-cortex-val" class="text-violet-400 font-semibold">Resolve (0.82)</span>
+            </div>
+            <div class="w-full h-1.5 bg-studio-800 rounded-full mt-1.5 overflow-hidden">
+              <div id="bar-cortex-val" class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all duration-150" style="width: 82%"></div>
+            </div>
+            <p id="desc-cortex" class="text-[10px] text-slate-500 mt-1">SSA adaptation & trajectory fulfillment</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: WEBGL HARMONIC MOTION ROLL, EXPLORER & PROGRESSION SEQUENCER (8 Cols on XL) -->
+    <section class="xl:col-span-8 flex flex-col gap-3">
+
+      <!-- VIEW TABS & VISUALIZATION CONTROLS -->
+      <div class="glass-panel rounded-2xl p-3 glow-border flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Mode Tabs -->
+          <div class="flex items-center bg-studio-900 p-1 rounded-xl border border-studio-700">
+            <button id="tab-motion-roll" class="view-tab px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs transition">
+              WebGL Motion & Fizzle Roll
+            </button>
+            <button id="tab-harmonic-pad" class="view-tab px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium text-xs transition">
+              2D Psychoacoustic Field Explorer
+            </button>
+            <button id="tab-theory-lab" class="view-tab px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium text-xs transition">
+              Theory & Mathematical Engine
+            </button>
+          </div>
+
+          <!-- Ghost Grid Reference Overlay Selector (Non-restrictive!) -->
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-[10px] font-mono uppercase text-slate-400">Ghost Lattice:</span>
+            <select id="select-lattice" class="bg-studio-900 border border-studio-700 rounded-lg px-2 py-1 text-[11px] font-mono text-slate-300 focus:outline-none">
+              <option value="ji">Just Intonation Ratios (1/1..2/1)</option>
+              <option value="pelog">Javanese/Balinese Pelog & Slendro</option>
+              <option value="12edo">12-EDO Reference (Ghost Only)</option>
+              <option value="none">Pure Continuum (No Grid)</option>
+            </select>
+            <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer ml-1">
+              <input id="toggle-fizzle-particles" type="checkbox" checked class="accent-cyan-400 rounded">
+              <span>Fizzle Flow</span>
+            </label>
+            <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
+              <input id="toggle-cortex-ribbon" type="checkbox" checked class="accent-violet-400 rounded">
+              <span>Cortex Ribbon</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- MAIN WEBGL + HUD CONTAINER -->
+        <div id="canvas-wrapper" class="relative w-full h-[390px] sm:h-[430px] rounded-xl overflow-hidden border border-studio-700/80 bg-studio-950">
+          <!-- WebGL Shader Canvas -->
+          <canvas id="webgl-canvas" class="absolute inset-0 w-full h-full"></canvas>
+          <!-- Crisp 2D Vector & Telemetry Overlay Canvas -->
+          <canvas id="hud-canvas" class="absolute inset-0 w-full h-full pointer-events-auto"></canvas>
+
+          <!-- Floating Explorer Tooltip / Readout -->
+          <div id="hover-readout" class="pointer-events-none absolute top-3 right-3 glass-panel px-3 py-2 rounded-xl text-[11px] font-mono text-slate-200 hidden">
+            <div id="hover-freq" class="text-cyan-400 font-semibold">440.0 Hz (1200.0 ¢)</div>
+            <div id="hover-metrics" class="text-slate-400 text-[10px] mt-0.5">Beat: 0.0 Hz | Fizzle: +0.00</div>
+          </div>
+
+          <!-- Theory Lab Overlay Panel (Hidden unless Theory tab active) -->
+          <div id="theory-panel" class="hidden absolute inset-0 bg-studio-950/95 backdrop-blur-md p-5 overflow-y-auto text-xs leading-relaxed">
+            <div class="max-w-3xl mx-auto space-y-4">
+              <div class="border-b border-studio-700 pb-3">
+                <h3 class="text-base font-bold text-white">Transcending the Static Plomp-Levelt Consonance/Dissonance Curve</h3>
+                <p class="text-slate-400 mt-1">Why classical roughness curves fail to explain Gamelan <em>ombak</em>, directional harmonic motion, and contextual resolution.</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-studio-900 p-3.5 rounded-xl border border-studio-700">
+                  <div class="text-amber-400 font-mono font-semibold mb-1">1. Signed Beating & BPM Coupling</div>
+                  <p class="text-slate-300 text-[11px]">
+                    Plomp-Levelt treats $\Delta f = |f_j - f_i|$ purely as static sensory roughness peaking at $\approx 0.25 \times \text{ERB}$. In reality, interference carries a <strong>sign</strong> ($\Delta f_{ij} = f_j - f_i$) and a <strong>period</strong> ($T_{ij} = 1/|\Delta f_{ij}|$). When $0.25\text{ Hz} \le |\Delta f| \le 6\text{ Hz}$ locks to integer or polyrhythmic ratios of the tempo ($f_{\text{BPM}}$), the beating acts as rhythmic propulsion (Balinese <em>pengumbang/pengisep</em> shimmer) rather than dissonance.
+                  </p>
+                </div>
+
+                <div class="bg-studio-900 p-3.5 rounded-xl border border-studio-700">
+                  <div class="text-cyan-400 font-mono font-semibold mb-1">2. Directional Fizzle Vector ($\vec{\Phi}$)</div>
+                  <p class="text-slate-300 text-[11px]">
+                    When partials overlap asymmetrically across critical bands, interference ripples cascade upward or downward in frequency space:
+                    <br><code class="text-[10px] text-cyan-300 block mt-1 bg-studio-950 p-1.5 rounded">Φ = Σ w_ij · sgn(f_j - f_i) · ERB_ov · (Δf / (1 + (Δf/ERB)²))</code>
+                    Positive $\Phi$ generates upward spectral lift ("fizzle upward"); negative $\Phi$ creates downward gravitational settling.
+                  </p>
+                </div>
+
+                <div class="bg-studio-900 p-3.5 rounded-xl border border-studio-700">
+                  <div class="text-violet-400 font-mono font-semibold mb-1">3. Auditory Cortex Adaptation ($\Psi_{\text{cortex}}$)</div>
+                  <p class="text-slate-300 text-[11px]">
+                    Neurons in primary auditory cortex exhibit <strong>Stimulus-Specific Adaptation (SSA)</strong> and predictive trajectory tracking ($M_t = \alpha M_{t-1} + (1-\alpha)\Delta\bar{f}_t$). Repeating a static consonance decays neural response and builds directional expectation—causing a "consonant" jump that violates momentum to feel tense, while a rough interval landing on the predicted trajectory feels resolved.
+                  </p>
+                </div>
+              </div>
+
+              <div class="bg-studio-900/70 p-3.5 rounded-xl border border-studio-700 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="font-semibold text-white">MIDI Pitch-Bend Encoding Architecture</div>
+                  <p class="text-slate-400 text-[11px]">
+                    Standard MIDI locks notes to 12-EDO integers. AETHER-BEAT exports Format 1 SMF files assigning each simultaneous voice to a dedicated MIDI channel (Ch 1–16, skipping Ch 10), configuring RPN <code>0x00 0x00</code> Pitch Bend Sensitivity ($\pm 2$ semitones), and emitting 14-bit Pitch Bend messages (<code>0..16383</code>, center <code>8192</code>) for sub-cent DAW accuracy.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAINED PROGRESSION TIMELINE & CHORD SEQUENCER -->
+      <div class="glass-panel rounded-2xl p-4 glow-border flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Chained Progression Sequencer</h3>
+            <p class="text-[11px] text-slate-400">Click a chord block to sculpt its microtonal partials & overlap fizzle, or chain new harmonic events</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-add-chord" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold transition">
+              + Chain Next Chord
+            </button>
+            <button id="btn-duplicate-chord" class="px-3 py-1.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-slate-200 border border-studio-600 text-xs font-medium transition">
+              Duplicate
+            </button>
+            <button id="btn-delete-chord" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-medium transition" title="Remove Selected Chord">
+              Remove
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal Progression Chain Cards -->
+        <div id="progression-chain" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- APPLICATION LOGIC: PSYCHOACOUSTIC ENGINE, WEBGL SHADERS, SYNTHESIZER & MIDI EXPORTER -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. PSYCHOACOUSTIC & DYNAMIC BEATING THEORY ENGINE
+     * ============================================================================
+     * Transcends classical Plomp-Levelt static roughness by computing:
+     *  - ERB (Equivalent Rectangular Bandwidth) critical band scaling (Glasberg & Moore)
+     *  - Signed beating vectors (Delta f_ij = f_j - f_i) and temporal period T_ij = 1/|Delta f_ij|
+     *  - Rhythmic entrainment / BPM phase coupling ratio
+     *  - Directional Fizzle Gradient (Phi): upward (+) vs downward (-) asymmetric spectral cascade
+     *  - Auditory Cortex Stimulus-Specific Adaptation (SSA) & Predictive Trajectory Momentum (Psi)
+     */
+    const PsychoacousticEngine = (() => {
+      // Timbre / Partial profiles (relative frequency ratios and relative amplitudes)
+      const TIMBRE_PROFILES = {
+        harmonic: {
+          name: 'Harmonic Series',
+          partials: [
+            { ratio: 1.0, amp: 1.0 },
+            { ratio: 2.0, amp: 0.58 },
+            { ratio: 3.0, amp: 0.36 },
+            { ratio: 4.0, amp: 0.24 },
+            { ratio: 5.0, amp: 0.16 },
+            { ratio: 6.0, amp: 0.11 }
+          ]
+        },
+        gamelan_bonang: {
+          name: 'Gamelan Bonang',
+          partials: [
+            { ratio: 1.0, amp: 1.0 },
+            { ratio: 2.025, amp: 0.68 },
+            { ratio: 2.975, amp: 0.44 },
+            { ratio: 4.12, amp: 0.28 },
+            { ratio: 5.38, amp: 0.14 }
+          ]
+        },
+        gamelan_gong: {
+          name: 'Gamelan Ageng Gong',
+          partials: [
+            { ratio: 1.0, amp: 1.0 },
+            { ratio: 1.414, amp: 0.52 },
+            { ratio: 2.0, amp: 0.65 },
+            { ratio: 2.76, amp: 0.35 },
+            { ratio: 3.89, amp: 0.18 }
+          ]
+        },
+        stretched: {
+          name: 'Stretched Sethares (2.06)',
+          partials: [1, 2, 3, 4, 5, 6].map(n => ({
+            ratio: Math.pow(2.06, Math.log2(n)),
+            amp: Math.pow(n, -0.82)
+          }))
+        },
+        compressed: {
+          name: 'Compressed Sub-Harmonic (1.93)',
+          partials: [1, 2, 3, 4, 5, 6].map(n => ({
+            ratio: Math.pow(1.93, Math.log2(n)),
+            amp: Math.pow(n, -0.82)
+          }))
+        },
+        pure_sine: {
+          name: 'Pure Sine',
+          partials: [{ ratio: 1.0, amp: 1.0 }]
+        }
+      };
+
+      // Glasberg & Moore (1990) ERB in Hz at center frequency f
+      function calcERB(f) {
+        return 24.7 * (4.37 * (f / 1000.0) + 1.0);
+      }
+
+      // Expand a list of fundamental voices into their weighted spectral partials
+      function expandPartials(voices, timbreKey) {
+        const profile = TIMBRE_PROFILES[timbreKey] || TIMBRE_PROFILES.harmonic;
+        const partials = [];
+        voices.forEach((v, voiceIdx) => {
+          const vAmp = v.gain !== undefined ? v.gain : 0.8;
+          profile.partials.forEach((p, pIdx) => {
+            partials.push({
+              freq: v.freq * p.ratio,
+              amp: vAmp * p.amp,
+              voiceIdx,
+              partialIdx: pIdx
+            });
+          });
+        });
+        partials.sort((a, b) => a.freq - b.freq);
+        return partials;
+      }
+
+      /**
+       * Analyze a single chord (plus optional overlapping previous chord)
+       * Returns:
+       *  - plRoughness: [0..1] normalized classical static roughness
+       *  - fizzleVector: [-1..+1] signed spectral cascade direction (+ upward shimmer, - downward pull)
+       *  - dominantBeatHz: frequency of strongest perceptual beating pair
+       *  - dominantBeatPeriod: 1 / dominantBeatHz
+       *  - bpmLockScore: [0..1] how well beating periods align with BPM subdivisions (1/4, 1/2, 1, 2, 3, 4x)
+       *  - activePairs: array of interacting partial pairs for WebGL shader visualization
+       */
+      function analyzeChord(voices, timbreKey, bpm, overlapVoices = [], overlapTimbre = null) {
+        const currentPartials = expandPartials(voices, timbreKey);
+        const prevPartials = overlapVoices.length > 0
+          ? expandPartials(overlapVoices, overlapTimbre || timbreKey).map(p => ({ ...p, amp: p.amp * 0.65, isOverlap: true }))
+          : [];
+
+        const allPartials = [...currentPartials, ...prevPartials].sort((a, b) => a.freq - b.freq);
+        const beatFreqBase = bpm / 60.0; // Quarter-note pulse in Hz
+
+        let rawRoughness = 0.0;
+        let rawFizzle = 0.0;
+        let totalWeight = 0.0;
+
+        let strongestBeatWeight = 0.0;
+        let dominantBeatHz = 0.0;
+        const activePairs = [];
+
+        for (let i = 0; i < allPartials.length; i++) {
+          for (let j = i + 1; j < allPartials.length; j++) {
+            const p1 = allPartials[i];
+            const p2 = allPartials[j];
+            if (p1.voiceIdx === p2.voiceIdx && !p1.isOverlap && !p2.isOverlap) continue;
+
+            const df = p2.freq - p1.freq; // Signed delta f (positive since sorted)
+            if (df < 0.05) continue;
+
+            const fMean = 0.5 * (p1.freq + p2.freq);
+            const erb = calcERB(fMean);
+            const normDiff = df / erb;
+
+            // Ignore interactions beyond 1.6 ERBs
+            if (normDiff > 1.6) break;
+
+            const pairEnergy = Math.sqrt(p1.amp * p2.amp);
+
+            // 1. Classical Plomp-Levelt roughness kernel (peaks around normDiff ~ 0.25)
+            const s = normDiff / 0.25;
+            const plKernel = Math.exp(1.0 - s) * Math.pow(s, 1.0); // smooth asymmetric curve peaking at 1.0
+            const roughnessContrib = pairEnergy * (df > 7.5 ? plKernel : plKernel * (df / 7.5) * 0.35);
+            rawRoughness += roughnessContrib;
+
+            // 2. Signed Fizzle Direction Gradient (Phi)
+            // Measures asymmetric spectral pull: partials closer to lower register vs upper register
+            // and cascade momentum across overlapping transitions
+            const erbOverlap = Math.exp(-0.5 * Math.pow(normDiff / 0.45, 2));
+            const spectralCenterBias = Math.tanh((fMean - 330.0) / 350.0);
+            // If an overlapping old partial is below a new partial, interference sweeps upward (+), and vice versa
+            const transitionPolarity = (p1.isOverlap && !p2.isOverlap) ? 1.45 :
+                                       (!p1.isOverlap && p2.isOverlap) ? -1.45 :
+                                       (spectralCenterBias >= 0 ? 1.0 : -1.0);
+
+            const fizzleContrib = pairEnergy * transitionPolarity * erbOverlap * (normDiff / (1.0 + normDiff * normDiff));
+            rawFizzle += fizzleContrib;
+            totalWeight += pairEnergy;
+
+            // 3. Track dominant rhythmic/sensory beating pair (0.25 Hz to 48 Hz)
+            if (df >= 0.25 && df <= 48.0) {
+              const beatSalience = pairEnergy * erbOverlap;
+              if (beatSalience > strongestBeatWeight) {
+                strongestBeatWeight = beatSalience;
+                dominantBeatHz = df;
+              }
+              if (activePairs.length < 24) {
+                activePairs.push({
+                  f1: p1.freq,
+                  f2: p2.freq,
+                  df,
+                  period: 1.0 / df,
+                  salience: beatSalience,
+                  polarity: transitionPolarity
+                });
+              }
+            }
+          }
+        }
+
+        const normFactor = Math.max(1.0, totalWeight * 0.65);
+        const plRoughness = Math.min(1.0, rawRoughness / normFactor);
+        const fizzleVector = Math.max(-1.0, Math.min(1.0, (rawFizzle / normFactor) * 2.2));
+
+        // 4. BPM Entrainment / Coupling Analysis
+        let bpmLockScore = 0.0;
+        let lockSubdivisionLabel = 'Free Shimmer';
+        if (dominantBeatHz > 0.1 && beatFreqBase > 0) {
+          const ratio = dominantBeatHz / beatFreqBase;
+          const candidates = [
+            { r: 0.25, label: '1:4 Whole-Bar Pulse' },
+            { r: 0.5, label: '1:2 Half-Beat Ombak' },
+            { r: 1.0, label: '1:1 Quarter-Beat Lock' },
+            { r: 1.5, label: '3:2 Polyrhythmic Lock' },
+            { r: 2.0, label: '2:1 Eighth-Note Lock' },
+            { r: 2.5, label: '5:2 Quintuplet Shimmer' },
+            { r: 3.0, label: '3:1 Triplet Shimmer' },
+            { r: 4.0, label: '4:1 Sixteenth Ripple' }
+          ];
+          let bestDist = Infinity;
+          candidates.forEach(c => {
+            const dist = Math.abs(ratio - c.r) / c.r;
+            if (dist < bestDist) {
+              bestDist = dist;
+              lockSubdivisionLabel = c.label;
+            }
+          });
+          bpmLockScore = Math.max(0, Math.min(1, 1.0 - bestDist * 4.5));
+        }
+
+        // Spectral centroid of current chord
+        let weightedFreqSum = 0;
+        let ampSum = 0;
+        currentPartials.forEach(p => {
+          weightedFreqSum += Math.log2(p.freq) * p.amp;
+          ampSum += p.amp;
+        });
+        const logCentroid = ampSum > 0 ? weightedFreqSum / ampSum : Math.log2(220);
+
+        return {
+          plRoughness,
+          fizzleVector,
+          dominantBeatHz,
+          dominantBeatPeriod: dominantBeatHz > 0 ? 1.0 / dominantBeatHz : 0,
+          bpmLockScore,
+          lockSubdivisionLabel,
+          logCentroid,
+          activePairs,
+          partials: currentPartials
+        };
+      }
+
+      /**
+       * Analyze an entire progression sequence for Auditory Cortex Adaptation & Predictive Expectation
+       * Models:
+       *  - Stimulus-Specific Adaptation (SSA): repeated pitch classes / centroids decay novelty
+       *  - Momentum Vector M_t: cortical predictive coding extrapolates pitch motion
+       *  - Contextual Tension vs Resolution: fulfilling predicted trajectory feels resolved even if rough;
+       *    breaking strong momentum onto a static/opposing interval creates contextual tension!
+       */
+      function analyzeProgression(chords, bpm) {
+        const results = [];
+        let momentum = 0.0; // Log-frequency velocity (octaves per step)
+        let repetitionFatigue = 0.0;
+        let prevLogCentroid = null;
+
+        for (let i = 0; i < chords.length; i++) {
+          const chord = chords[i];
+          // Check if previous chord overlaps in time with current chord
+          let overlapVoices = [];
+          let overlapTimbre = null;
+          if (i > 0) {
+            const prev = chords[i - 1];
+            const prevEnd = prev.startBeat + prev.durationBeats;
+            if (prevEnd > chord.startBeat) {
+              overlapVoices = prev.voices;
+              overlapTimbre = prev.timbre;
+            }
+          }
+
+          const base = analyzeChord(chord.voices, chord.timbre, bpm, overlapVoices, overlapTimbre);
+
+          let cortexResolution = 0.75; // [0..1] where 1 = high perceptual resolution, 0 = high contextual tension
+          let cortexStateLabel = 'Initial Anchor';
+          let predictedLogCentroid = base.logCentroid;
+
+          if (prevLogCentroid !== null) {
+            const actualDelta = base.logCentroid - prevLogCentroid;
+
+            // Update repetition fatigue (SSA)
+            if (Math.abs(actualDelta) < 0.035) {
+              repetitionFatigue = Math.min(1.0, repetitionFatigue + 0.38);
+            } else {
+              repetitionFatigue = Math.max(0.0, repetitionFatigue - 0.25);
+            }
+
+            predictedLogCentroid = prevLogCentroid + momentum * 0.85;
+            const predictionError = Math.abs(base.logCentroid - predictedLogCentroid);
+
+            if (repetitionFatigue > 0.55) {
+              // Cortex is over-adapted; static repetition now induces expectant tension!
+              cortexResolution = Math.max(0.15, 0.85 - repetitionFatigue * 0.65);
+              cortexStateLabel = 'SSA Fatigue → Expects Shift';
+            } else if (Math.abs(momentum) > 0.08 && predictionError < 0.09) {
+              // Chord lands right on the cortex's predicted trajectory!
+              // Even if Plomp-Levelt roughness is elevated, perceptual resolution is high.
+              cortexResolution = Math.min(0.98, 0.82 + (0.09 - predictionError) * 1.5);
+              cortexStateLabel = 'Trajectory Fulfilled (Resolved)';
+            } else if (Math.abs(momentum) > 0.12 && Math.sign(actualDelta) !== Math.sign(momentum)) {
+              // Abrupt reversal of established cortical momentum creates high contextual tension
+              cortexResolution = Math.max(0.12, 0.55 - Math.abs(momentum) * 1.4);
+              cortexStateLabel = 'Momentum Reversal (Tense)';
+            } else {
+              cortexResolution = Math.max(0.25, 0.78 - predictionError * 1.2);
+              cortexStateLabel = predictionError < 0.15 ? 'Smooth Continuation' : 'Spectral Pivot';
+            }
+
+            // Update leaky cortical momentum
+            momentum = 0.55 * momentum + 0.45 * actualDelta;
+          }
+
+          prevLogCentroid = base.logCentroid;
+
+          results.push({
+            ...base,
+            cortexResolution,
+            cortexStateLabel,
+            predictedLogCentroid,
+            momentum,
+            repetitionFatigue
+          });
+        }
+
+        return results;
+      }
+
+      return {
+        TIMBRE_PROFILES,
+        calcERB,
+        expandPartials,
+        analyzeChord,
+        analyzeProgression
+      };
+    })();
+
+
+    /**
+     * ============================================================================
+     * 2. STANDARD MIDI FILE (.MID) EXPORTER WITH 14-BIT PITCH BEND ENCODING
+     * ============================================================================
+     * Generates a binary Format 1 Standard MIDI File:
+     *  - Track 0: Tempo Map (Set Tempo meta event) & Time Signature
+     *  - Track 1..N: Dedicated MIDI Channels (Ch 0..15, skipping Ch 9 / MIDI Ch 10 percussion)
+     *    so simultaneous microtonal voices never collide on pitch bend!
+     *  - Emits RPN 0x00 0x00 to set Pitch Bend Sensitivity to +/- 2 semitones, followed by
+     *    exact 14-bit Pitch Bend (0xE0 | ch, LSB, MSB) before every Note On.
+     */
+    const MicrotonalMidiExporter = (() => {
+      const PITCH_BEND_RANGE_SEMITONES = 2.0; // +/- 2 semitones = +/- 200 cents
+      const PPQ = 480; // Ticks per quarter note
+
+      function writeVarLen(value) {
+        let v = Math.max(0, Math.round(value));
+        const bytes = [v & 0x7F];
+        while ((v >>= 7) > 0) {
+          bytes.unshift((v & 0x7F) | 0x80);
+        }
+        return bytes;
+      }
+
+      function writeUint32(val) {
+        return [(val >>> 24) & 0xFF, (val >>> 16) & 0xFF, (val >>> 8) & 0xFF, val & 0xFF];
+      }
+
+      function writeUint16(val) {
+        return [(val >>> 8) & 0xFF, val & 0xFF];
+      }
+
+      // Convert frequency in Hz to { midiNote, pitchBend14Bit, centsOffset }
+      function freqToMidiAndBend(freq) {
+        const exactMidi = 69.0 + 12.0 * Math.log2(Math.max(8.1758, freq) / 440.0);
+        const midiNote = Math.max(0, Math.min(127, Math.round(exactMidi)));
+        const semitoneDiff = exactMidi - midiNote; // [-0.5 .. +0.5]
+        const bendNormalized = Math.max(-1.0, Math.min(1.0, semitoneDiff / PITCH_BEND_RANGE_SEMITONES));
+        const bend14 = Math.max(0, Math.min(16383, Math.round(8192 + bendNormalized * 8191)));
+        return {
+          midiNote,
+          bend14,
+          lsb: bend14 & 0x7F,
+          msb: (bend14 >> 7) & 0x7F,
+          centsOffset: semitoneDiff * 100.0
+        };
+      }
+
+      function buildTrackChunk(events) {
+        // Sort events by absolute tick, ensuring control/pitch-bend comes before NoteOn at same tick
+        events.sort((a, b) => (a.tick - b.tick) || (a.order - b.order));
+        const bytes = [];
+        let lastTick = 0;
+        events.forEach(ev => {
+          const delta = Math.max(0, ev.tick - lastTick);
+          lastTick = ev.tick;
+          bytes.push(...writeVarLen(delta), ...ev.data);
+        });
+        // End of Track Meta Event
+        bytes.push(0x00, 0xFF, 0x2F, 0x00);
+        return [
+          0x4D, 0x54, 0x72, 0x6B, // "MTrk"
+          ...writeUint32(bytes.length),
+          ...bytes
+        ];
+      }
+
+      function exportProgressionToMidi(chords, bpm) {
+        const microsecondsPerQuarter = Math.round(60000000 / bpm);
+
+        // Track 0: Conductor / Tempo Track
+        const tempoEvents = [
+          { tick: 0, order: 0, data: [0xFF, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08] }, // 4/4 time
+          {
+            tick: 0,
+            order: 1,
+            data: [
+              0xFF, 0x51, 0x03,
+              (microsecondsPerQuarter >> 16) & 0xFF,
+              (microsecondsPerQuarter >> 8) & 0xFF,
+              microsecondsPerQuarter & 0xFF
+            ]
+          }
+        ];
+
+        // Available melodic channels (0..15 excluding channel 9 = GM percussion)
+        const melodicChannels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];
+        const channelEvents = melodicChannels.map(ch => {
+          // Initialize RPN 0x00 0x00 (Pitch Bend Sensitivity = +/- 2 semitones, 0 cents)
+          return [
+            { tick: 0, order: 0, data: [0xB0 | ch, 101, 0] },
+            { tick: 0, order: 1, data: [0xB0 | ch, 100, 0] },
+            { tick: 0, order: 2, data: [0xB0 | ch, 6, Math.round(PITCH_BEND_RANGE_SEMITONES)] },
+            { tick: 0, order: 3, data: [0xB0 | ch, 38, 0] },
+            { tick: 0, order: 4, data: [0xC0 | ch, 89] } // Warm Pad / Sine-like GM patch
+          ];
+        });
+
+        let channelCursor = 0;
+
+        chords.forEach(chord => {
+          const startTick = Math.round(chord.startBeat * PPQ);
+          const endTick = Math.round((chord.startBeat + chord.durationBeats) * PPQ);
+
+          chord.voices.forEach(voice => {
+            const slotIdx = channelCursor % melodicChannels.length;
+            channelCursor++;
+            const ch = melodicChannels[slotIdx];
+            const { midiNote, lsb, msb } = freqToMidiAndBend(voice.freq);
+            const velocity = Math.max(20, Math.min(127, Math.round((voice.gain || 0.8) * 115)));
+
+            // Pitch bend right before Note On
+            channelEvents[slotIdx].push({
+              tick: startTick,
+              order: 10,
+              data: [0xE0 | ch, lsb, msb]
+            });
+            // Note On
+            channelEvents[slotIdx].push({
+              tick: startTick,
+              order: 11,
+              data: [0x90 | ch, midiNote, velocity]
+            });
+            // Note Off
+            channelEvents[slotIdx].push({
+              tick: endTick,
+              order: 5,
+              data: [0x80 | ch, midiNote, 0]
+            });
+          });
+        });
+
+        const activeTracks = [
+          buildTrackChunk(tempoEvents),
+          ...channelEvents
+            .filter(evs => evs.length > 5)
+            .map(evs => buildTrackChunk(evs))
+        ];
+
+        // MThd Header (Format 1, numTracks, PPQ)
+        const header = [
+          0x4D, 0x54, 0x68, 0x64, // "MThd"
+          ...writeUint32(6),
+          ...writeUint16(1),
+          ...writeUint16(activeTracks.length),
+          ...writeUint16(PPQ)
+        ];
+
+        const fileBytes = new Uint8Array([...header, ...activeTracks.flat()]);
+        return new Blob([fileBytes], { type: 'audio/midi' });
+      }
+
+      return {
+        freqToMidiAndBend,
+        exportProgressionToMidi
+      };
+    })();
+
+
+    /**
+     * ============================================================================
+     * 3. WEB AUDIO MICROTONAL ADDITIVE & BEATING SYNTHESIZER
+     * ============================================================================
+     * Renders exact continuous frequencies with timbral overtone spectra, stereo
+     * spatialization of beating pairs, and smooth envelope morphing.
+     */
+    const MicrotonalSynth = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let compressor = null;
+      let activeNodes = [];
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ctx = new AudioCtx();
+          compressor = ctx.createDynamicsCompressor();
+          compressor.threshold.value = -16;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.01;
+          compressor.release.value = 0.2;
+
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.42;
+
+          compressor.connect(masterGain);
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        return ctx;
+      }
+
+      function stopAll() {
+        const now = ctx ? ctx.currentTime : 0;
+        activeNodes.forEach(item => {
+          try {
+            item.gain.gain.cancelScheduledValues(now);
+            item.gain.gain.setTargetAtTime(0.0001, now, 0.03);
+            item.osc.stop(now + 0.15);
+          } catch (e) {}
+        });
+        activeNodes = [];
+      }
+
+      function playChord(chord, durationSec = 2.0, startOffsetSec = 0.0) {
+        const audioCtx = ensureContext();
+        const now = audioCtx.currentTime + startOffsetSec;
+        const profile = PsychoacousticEngine.TIMBRE_PROFILES[chord.timbre] || PsychoacousticEngine.TIMBRE_PROFILES.harmonic;
+        const voiceCount = Math.max(1, chord.voices.length);
+        const normScale = 0.35 / Math.sqrt(voiceCount);
+
+        chord.voices.forEach((voice, vIdx) => {
+          const pan = voiceCount > 1 ? ((vIdx / (voiceCount - 1)) * 1.2 - 0.6) : 0;
+          const panner = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+          if (panner) {
+            panner.pan.setValueAtTime(pan, now);
+            panner.connect(compressor);
+          }
+          const dest = panner || compressor;
+
+          profile.partials.forEach((partial, pIdx) => {
+            const freq = voice.freq * partial.ratio;
+            if (freq > 14000 || freq < 20) return;
+
+            const osc = audioCtx.createOscillator();
+            osc.type = pIdx === 0 ? 'sine' : 'triangle';
+
+            const glide = chord.glide || 0.08;
+            osc.frequency.setValueAtTime(freq * (1.0 - Math.min(0.03, glide * 0.02)), now);
+            osc.frequency.exponentialRampToValueAtTime(freq, now + Math.max(0.02, glide));
+
+            const env = audioCtx.createGain();
+            const peakAmp = normScale * (voice.gain || 0.8) * partial.amp;
+            const attack = 0.045 + pIdx * 0.012;
+            const release = Math.min(0.45, durationSec * 0.35);
+
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(peakAmp, now + attack);
+            env.gain.setValueAtTime(peakAmp * 0.88, Math.max(now + attack + 0.01, now + durationSec - release));
+            env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec + 0.08);
+
+            osc.connect(env);
+            env.connect(dest);
+
+            osc.start(now);
+            osc.stop(now + durationSec + 0.12);
+
+            activeNodes.push({ osc, gain: env });
+          });
+        });
+      }
+
+      return {
+        ensureContext,
+        playChord,
+        stopAll
+      };
+    })();
+
+
+    /**
+     * ============================================================================
+     * 4. APPLICATION STATE & INSPIRING PSYCHOACOUSTIC PRESETS
+     * ============================================================================
+     */
+    const State = {
+      bpm: 84,
+      refF0: 220.0,
+      isPlaying: false,
+      isLooping: true,
+      playheadBeat: 0.0,
+      lastFrameTime: 0,
+      selectedChordIdx: 0,
+      activeView: 'motion_roll', // 'motion_roll' | 'harmonic_pad' | 'theory_lab'
+      latticeType: 'ji',
+      showFizzleParticles: true,
+      showCortexRibbon: true,
+      explorerCursor: { freq: 330.0, ratio: 1.5, active: false },
+      chords: []
+    };
+
+    const PRESETS = {
+      ombak: {
+        bpm: 84,
+        refF0: 220,
+        chords: [
+          {
+            name: 'Pengumbang/Pengisep Tonic',
+            startBeat: 0.0,
+            durationBeats: 4.5,
+            glide: 0.12,
+            timbre: 'gamelan_bonang',
+            voices: [
+              { freq: 220.0, gain: 0.9, label: '1/1 Pengumbang' },
+              { freq: 223.5, gain: 0.85, label: '1/1 + 3.5Hz Ombak' },
+              { freq: 330.0, gain: 0.75, label: '3/2 Fifth' },
+              { freq: 333.5, gain: 0.7, label: '3/2 + 3.5Hz Ombak' }
+            ]
+          },
+          {
+            name: 'Pelog 7/6 Shimmer',
+            startBeat: 4.0,
+            durationBeats: 4.5,
+            glide: 0.18,
+            timbre: 'gamelan_bonang',
+            voices: [
+              { freq: 220.0, gain: 0.85, label: '1/1 Anchor' },
+              { freq: 256.67, gain: 0.85, label: '7/6 Septimal' },
+              { freq: 260.17, gain: 0.8, label: '7/6 + 3.5Hz Ombak' },
+              { freq: 396.0, gain: 0.7, label: '9/5 Minor 7th' }
+            ]
+          },
+          {
+            name: '11/8 Neutral Surge',
+            startBeat: 8.0,
+            durationBeats: 4.5,
+            glide: 0.22,
+            timbre: 'gamelan_bonang',
+            voices: [
+              { freq: 220.0, gain: 0.8, label: '1/1 Base' },
+              { freq: 302.5, gain: 0.88, label: '11/8 Undecimal' },
+              { freq: 306.7, gain: 0.82, label: '11/8 + 4.2Hz Fast Ombak' },
+              { freq: 440.0, gain: 0.72, label: '2/1 Octave' }
+            ]
+          },
+          {
+            name: 'Ageng Gong Resolution',
+            startBeat: 12.0,
+            durationBeats: 4.0,
+            glide: 0.25,
+            timbre: 'gamelan_gong',
+            voices: [
+              { freq: 110.0, gain: 0.95, label: '1/2 Sub Gong' },
+              { freq: 220.0, gain: 0.85, label: '1/1 Tonic' },
+              { freq: 222.8, gain: 0.8, label: '1/1 + 2.8Hz Slow Wave' },
+              { freq: 330.0, gain: 0.75, label: '3/2 Crown' }
+            ]
+          }
+        ]
+      },
+      cortex_illusion: {
+        bpm: 90,
+        refF0: 220,
+        chords: [
+          {
+            name: 'Momentum Seed I',
+            startBeat: 0.0,
+            durationBeats: 3.5,
+            glide: 0.1,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 220.0, gain: 0.85, label: '1/1' },
+              { freq: 275.0, gain: 0.8, label: '5/4' },
+              { freq: 330.0, gain: 0.8, label: '3/2' }
+            ]
+          },
+          {
+            name: 'Ascending Trajectory II',
+            startBeat: 3.25,
+            durationBeats: 3.5,
+            glide: 0.15,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 247.5, gain: 0.85, label: '9/8' },
+              { freq: 309.38, gain: 0.8, label: '45/32' },
+              { freq: 371.25, gain: 0.8, label: '27/16' }
+            ]
+          },
+          {
+            name: 'Predicted Rough Target III',
+            startBeat: 6.5,
+            durationBeats: 4.0,
+            glide: 0.2,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 278.4, gain: 0.85, label: 'Trajectory Root' },
+              { freq: 338.0, gain: 0.82, label: '11/9 Neutral' },
+              { freq: 417.6, gain: 0.82, label: 'Trajectory 3/2' },
+              { freq: 431.0, gain: 0.72, label: '+13.4Hz Roughness Resolved by Momentum' }
+            ]
+          },
+          {
+            name: 'Abrupt Reversal Tension IV',
+            startBeat: 10.5,
+            durationBeats: 5.5,
+            glide: 0.08,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 220.0, gain: 0.9, label: '1/1 Sudden Drop' },
+              { freq: 330.0, gain: 0.85, label: '3/2 Pure (Perceived Tense!)' }
+            ]
+          }
+        ]
+      },
+      subharmonic_lock: {
+        bpm: 120,
+        refF0: 200,
+        chords: [
+          {
+            name: '2.0Hz Quarter-Note Lock',
+            startBeat: 0.0,
+            durationBeats: 4.0,
+            glide: 0.05,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 200.0, gain: 0.9, label: 'Base 200Hz' },
+              { freq: 202.0, gain: 0.88, label: '+2.0Hz = 120 BPM' },
+              { freq: 300.0, gain: 0.75, label: '3/2 Harmonic' }
+            ]
+          },
+          {
+            name: '4.0Hz Eighth-Note Lock',
+            startBeat: 4.0,
+            durationBeats: 4.0,
+            glide: 0.1,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 200.0, gain: 0.85, label: 'Base 200Hz' },
+              { freq: 250.0, gain: 0.85, label: '5/4 Major Third' },
+              { freq: 254.0, gain: 0.85, label: '+4.0Hz = 8th Pulse' }
+            ]
+          },
+          {
+            name: '6.0Hz Triplet Polyrhythm',
+            startBeat: 8.0,
+            durationBeats: 4.0,
+            glide: 0.12,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 200.0, gain: 0.85, label: 'Base 200Hz' },
+              { freq: 266.67, gain: 0.85, label: '4/3 Fourth' },
+              { freq: 272.67, gain: 0.82, label: '+6.0Hz = 3:1 Triplet' }
+            ]
+          },
+          {
+            name: '1.0Hz Half-Bar Settle',
+            startBeat: 12.0,
+            durationBeats: 4.0,
+            glide: 0.2,
+            timbre: 'compressed',
+            voices: [
+              { freq: 200.0, gain: 0.9, label: 'Base 200Hz' },
+              { freq: 201.0, gain: 0.88, label: '+1.0Hz Half-Bar' },
+              { freq: 400.0, gain: 0.75, label: '2/1 Octave' }
+            ]
+          }
+        ]
+      },
+      metallic_cascade: {
+        bpm: 76,
+        refF0: 196,
+        chords: [
+          {
+            name: 'Stretched Sethares Dyad',
+            startBeat: 0.0,
+            durationBeats: 4.5,
+            glide: 0.25,
+            timbre: 'stretched',
+            voices: [
+              { freq: 196.0, gain: 0.9, label: '1.000' },
+              { freq: 403.76, gain: 0.85, label: '2.06 Pseudo-Octave' }
+            ]
+          },
+          {
+            name: 'Upward Fizzle Cluster',
+            startBeat: 4.0,
+            durationBeats: 4.5,
+            glide: 0.3,
+            timbre: 'stretched',
+            voices: [
+              { freq: 196.0, gain: 0.85, label: '1.000' },
+              { freq: 299.5, gain: 0.82, label: '1.528 Stretched 5th' },
+              { freq: 314.0, gain: 0.78, label: '+14.5Hz Upper Fizzle' },
+              { freq: 403.76, gain: 0.8, label: '2.060' }
+            ]
+          },
+          {
+            name: 'Inharmonic Suspension',
+            startBeat: 8.0,
+            durationBeats: 4.5,
+            glide: 0.3,
+            timbre: 'gamelan_gong',
+            voices: [
+              { freq: 196.0, gain: 0.85, label: '1.000' },
+              { freq: 277.18, gain: 0.85, label: '1.414 Gong Partial' },
+              { freq: 392.0, gain: 0.82, label: '2.000' }
+            ]
+          },
+          {
+            name: 'Compressed Gravity Settle',
+            startBeat: 12.0,
+            durationBeats: 4.0,
+            glide: 0.35,
+            timbre: 'compressed',
+            voices: [
+              { freq: 196.0, gain: 0.9, label: '1.000' },
+              { freq: 378.28, gain: 0.85, label: '1.93 Compressed Octave' }
+            ]
+          }
+        ]
+      },
+      spectral_gravity: {
+        bpm: 88,
+        refF0: 220,
+        chords: [
+          {
+            name: 'Upward Fizzle Propulsion (+Φ)',
+            startBeat: 0.0,
+            durationBeats: 4.5,
+            glide: 0.15,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 220.0, gain: 0.85, label: '1/1' },
+              { freq: 440.0, gain: 0.8, label: '2/1' },
+              { freq: 452.0, gain: 0.78, label: '+12Hz High Sparkle' },
+              { freq: 550.0, gain: 0.75, label: '5/2' }
+            ]
+          },
+          {
+            name: 'Apex Suspension (13/8)',
+            startBeat: 4.0,
+            durationBeats: 4.5,
+            glide: 0.2,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 275.0, gain: 0.85, label: '5/4' },
+              { freq: 357.5, gain: 0.85, label: '13/8' },
+              { freq: 440.0, gain: 0.8, label: '2/1' }
+            ]
+          },
+          {
+            name: 'Downward Fizzle Pull (-Φ)',
+            startBeat: 8.0,
+            durationBeats: 4.5,
+            glide: 0.25,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 165.0, gain: 0.9, label: '3/4 Sub' },
+              { freq: 173.0, gain: 0.85, label: '+8Hz Low Gravity Beat' },
+              { freq: 220.0, gain: 0.8, label: '1/1' }
+            ]
+          },
+          {
+            name: 'Zero-Fizzle Pure Ground',
+            startBeat: 12.0,
+            durationBeats: 4.0,
+            glide: 0.2,
+            timbre: 'harmonic',
+            voices: [
+              { freq: 110.0, gain: 0.92, label: '1/2' },
+              { freq: 220.0, gain: 0.85, label: '1/1' },
+              { freq: 330.0, gain: 0.78, label: '3/2' }
+            ]
+          }
+        ]
+      }
+    };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-studio-850 border-sky-500/50 text-sky-200',
+        success: 'bg-studio-850 border-emerald-500/50 text-emerald-200',
+        amber: 'bg-studio-850 border-amber-500/50 text-amber-200'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+
+    /**
+     * ============================================================================
+     * 5. WEBGL INTERFERENCE FIELD SHADER & 2D PSYCHOACOUSTIC MOTION HUD
+     * ============================================================================
+     */
+    const Visualizer = (() => {
+      const glCanvas = document.getElementById('webgl-canvas');
+      const hudCanvas = document.getElementById('hud-canvas');
+      const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false });
+      const ctx = hudCanvas.getContext('2d');
+
+      let program = null;
+      let uniforms = {};
+      let particles = [];
+
+      const VERTEX_SHADER = `
+        attribute vec2 a_pos;
+        varying vec2 v_uv;
+        void main() {
+          v_uv = a_pos * 0.5 + 0.5;
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      // Real-time Psychoacoustic Interference & Fizzle Field Fragment Shader
+      const FRAGMENT_SHADER = `
+        precision highp float;
+        varying vec2 v_uv;
+        uniform float u_time;
+        uniform float u_bpm;
+        uniform float u_fizzle;      // [-1..1] directional fizzle polarity
+        uniform float u_roughness;   // [0..1] Plomp-Levelt roughness
+        uniform float u_cortexRes;   // [0..1] cortex resolution vs tension
+        uniform float u_mode;        // 0.0 = motion roll, 1.0 = 2D harmonic explorer
+        uniform vec2 u_cursor;       // normalized explorer cursor
+        uniform float u_freqs[12];   // normalized log2 frequencies [0..1]
+        uniform float u_amps[12];    // amplitudes
+        uniform int u_numVoices;
+
+        void main() {
+          vec2 uv = v_uv;
+          float beatPhase = u_time * (u_bpm / 60.0) * 6.2831853;
+
+          // Deep studio cosmic background gradient
+          vec3 col = mix(vec3(0.025, 0.035, 0.062), vec3(0.048, 0.068, 0.115), uv.y);
+
+          // Standing-wave interference field generated by active frequencies
+          float waveSum = 0.0;
+          float interference = 0.0;
+          float fizzleFlow = uv.y - u_time * u_fizzle * 0.18;
+
+          for (int i = 0; i < 12; i++) {
+            if (i >= u_numVoices) break;
+            float fy = u_freqs[i];
+            float amp = u_amps[i];
+            float dist = abs(uv.y - fy);
+
+            // Carrier standing wave band around each voice
+            float band = exp(-dist * 26.0) * amp;
+            float spatialFreq = 18.0 + fy * 48.0;
+            float ripple = sin(uv.x * spatialFreq - u_time * (2.5 + fy * 6.0) + fizzleFlow * 10.0);
+            waveSum += band * (0.65 + 0.35 * ripple);
+
+            // Cross-voice beating envelope ripples
+            for (int j = 0; j < 12; j++) {
+              if (j <= i || j >= u_numVoices) continue;
+              float fy2 = u_freqs[j];
+              float dfNorm = abs(fy2 - fy);
+              if (dfNorm < 0.28) {
+                float midY = 0.5 * (fy + fy2);
+                float envDist = abs(uv.y - midY);
+                float beatWave = cos(uv.x * (dfNorm * 140.0) - beatPhase * (0.5 + dfNorm * 8.0));
+                interference += exp(-envDist * 18.0) * beatWave * amp * u_amps[j] * 1.4;
+              }
+            }
+          }
+
+          // Color mapping:
+          // Cyan/Emerald for rhythmic BPM-locked shimmer, Amber/Rose for rough friction, Violet for cortex expectation
+          vec3 shimmerCol = mix(vec3(0.06, 0.72, 0.85), vec3(0.10, 0.85, 0.58), 0.5 + 0.5 * sin(beatPhase));
+          vec3 roughCol = vec3(0.95, 0.28, 0.42);
+          vec3 cortexCol = vec3(0.62, 0.42, 0.96);
+
+          vec3 fieldTint = mix(shimmerCol, roughCol, u_roughness * 0.75);
+          fieldTint = mix(cortexCol, fieldTint, u_cortexRes);
+
+          col += fieldTint * clamp(waveSum, 0.0, 1.2) * 0.48;
+          col += mix(vec3(0.15, 0.85, 0.95), vec3(0.98, 0.65, 0.15), 0.5 + 0.5 * u_fizzle)
+                 * clamp(interference, -0.5, 0.8) * 0.32;
+
+          // Mode 1: 2D Psychoacoustic Field Explorer Topography
+          if (u_mode > 0.5) {
+            // Render continuous Plomp-Levelt + Fizzle + Beat-Lock interference contours across 2D plane
+            float ratioX = pow(2.0, uv.x); // 1.0 to 2.0 octave span
+            float modY = uv.y;
+            float contour = sin((ratioX * 12.0 + modY * 6.0) * 3.14159 + u_time * u_fizzle * 2.0);
+            float gridGlow = smoothstep(0.92, 1.0, abs(contour)) * 0.14;
+            col += mix(shimmerCol, cortexCol, uv.y) * gridGlow;
+
+            // Cursor harmonic beacon
+            float cDist = length(uv - u_cursor);
+            col += vec3(0.25, 0.88, 1.0) * exp(-cDist * 14.0) * 0.45;
+          }
+
+          // Subtle vignette
+          float vig = 1.0 - 0.35 * length(uv - 0.5);
+          gl_FragColor = vec4(col * vig, 1.0);
+        }
+      `;
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(shader));
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+
+      function initWebGL() {
+        if (!gl) return;
+        const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER);
+        const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+        if (!vs || !fs) return;
+
+        program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+        gl.useProgram(program);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+          -1, -1,  1, -1, -1,  1,
+          -1,  1,  1, -1,  1,  1
+        ]), gl.STATIC_DRAW);
+
+        const posLoc = gl.getAttribLocation(program, 'a_pos');
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        uniforms = {
+          u_time: gl.getUniformLocation(program, 'u_time'),
+          u_bpm: gl.getUniformLocation(program, 'u_bpm'),
+          u_fizzle: gl.getUniformLocation(program, 'u_fizzle'),
+          u_roughness: gl.getUniformLocation(program, 'u_roughness'),
+          u_cortexRes: gl.getUniformLocation(program, 'u_cortexRes'),
+          u_mode: gl.getUniformLocation(program, 'u_mode'),
+          u_cursor: gl.getUniformLocation(program, 'u_cursor'),
+          u_freqs: gl.getUniformLocation(program, 'u_freqs'),
+          u_amps: gl.getUniformLocation(program, 'u_amps'),
+          u_numVoices: gl.getUniformLocation(program, 'u_numVoices')
+        };
+
+        // Initialize directional fizzle particles
+        for (let i = 0; i < 65; i++) {
+          particles.push({
+            x: Math.random(),
+            y: Math.random(),
+            speed: 0.4 + Math.random() * 0.8,
+            size: 1.2 + Math.random() * 2.2,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function resize() {
+        const wrapper = document.getElementById('canvas-wrapper');
+        if (!wrapper) return;
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        glCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        glCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        hudCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        hudCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+        if (gl) gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // Frequency range displayed on Y axis: 95 Hz to 950 Hz (logarithmic continuum)
+      const MIN_FREQ = 95.0;
+      const MAX_FREQ = 950.0;
+
+      function freqToNormY(freq) {
+        const minL = Math.log2(MIN_FREQ);
+        const maxL = Math.log2(MAX_FREQ);
+        return Math.max(0, Math.min(1, (Math.log2(Math.max(MIN_FREQ, freq)) - minL) / (maxL - minL)));
+      }
+
+      function normYToFreq(normY) {
+        const minL = Math.log2(MIN_FREQ);
+        const maxL = Math.log2(MAX_FREQ);
+        return Math.pow(2, minL + Math.max(0, Math.min(1, normY)) * (maxL - minL));
+      }
+
+      function render(timeSec, progressionAnalyses) {
+        const w = hudCanvas.clientWidth;
+        const h = hudCanvas.clientHeight;
+        if (w === 0 || h === 0) return;
+
+        // Determine currently active chord (either under playhead or selected)
+        let activeIdx = State.selectedChordIdx;
+        if (State.isPlaying) {
+          const foundIdx = State.chords.findIndex(c =>
+            State.playheadBeat >= c.startBeat && State.playheadBeat <= c.startBeat + c.durationBeats
+          );
+          if (foundIdx !== -1) activeIdx = foundIdx;
+        }
+        const activeChord = State.chords[activeIdx] || State.chords[0];
+        const activeAnalysis = progressionAnalyses[activeIdx] || {
+          plRoughness: 0.1,
+          fizzleVector: 0.0,
+          cortexResolution: 0.8,
+          dominantBeatHz: 0,
+          activePairs: []
+        };
+
+        // 1. Render WebGL Shader Field
+        if (gl && program) {
+          gl.useProgram(program);
+          gl.uniform1f(uniforms.u_time, timeSec);
+          gl.uniform1f(uniforms.u_bpm, State.bpm);
+          gl.uniform1f(uniforms.u_fizzle, activeAnalysis.fizzleVector);
+          gl.uniform1f(uniforms.u_roughness, activeAnalysis.plRoughness);
+          gl.uniform1f(uniforms.u_cortexRes, activeAnalysis.cortexResolution);
+          gl.uniform1f(uniforms.u_mode, State.activeView === 'harmonic_pad' ? 1.0 : 0.0);
+
+          const cursorNormX = Math.max(0, Math.min(1, Math.log2(Math.max(1, State.explorerCursor.ratio))));
+          const cursorNormY = freqToNormY(State.explorerCursor.freq);
+          gl.uniform2f(uniforms.u_cursor, cursorNormX, cursorNormY);
+
+          const freqArr = new Float32Array(12);
+          const ampArr = new Float32Array(12);
+          const voices = activeChord ? activeChord.voices : [];
+          const count = Math.min(12, voices.length);
+          for (let i = 0; i < count; i++) {
+            freqArr[i] = freqToNormY(voices[i].freq);
+            ampArr[i] = voices[i].gain || 0.8;
+          }
+          gl.uniform1fv(uniforms.u_freqs, freqArr);
+          gl.uniform1fv(uniforms.u_amps, ampArr);
+          gl.uniform1i(uniforms.u_numVoices, count);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+
+        // 2. Render Crisp 2D HUD Overlay
+        ctx.clearRect(0, 0, w, h);
+
+        if (State.activeView === 'harmonic_pad') {
+          renderHarmonicExplorerHUD(w, h, timeSec, activeChord, activeAnalysis);
+        } else {
+          renderMotionRollHUD(w, h, timeSec, progressionAnalyses, activeIdx, activeAnalysis);
+        }
+      }
+
+      // Render Continuous Frequency-Time Motion Roll + Fizzle Streamlines + Cortex Trajectory
+      function renderMotionRollHUD(w, h, timeSec, analyses, activeIdx, activeAnalysis) {
+        const padLeft = 58;
+        const padRight = 18;
+        const padTop = 22;
+        const padBottom = 26;
+        const plotW = w - padLeft - padRight;
+        const plotH = h - padTop - padBottom;
+
+        // Calculate total timeline beats
+        const maxBeat = Math.max(16, ...State.chords.map(c => c.startBeat + c.durationBeats));
+
+        // Draw Non-Restrictive Ghost Reference Lattice Lines
+        drawGhostLattice(padLeft, padTop, plotW, plotH);
+
+        // Draw Beat Grid Columns
+        ctx.font = '10px "JetBrains Mono", monospace';
+        for (let b = 0; b <= maxBeat; b += 1) {
+          const x = padLeft + (b / maxBeat) * plotW;
+          const isBar = b % 4 === 0;
+          ctx.strokeStyle = isBar ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.07)';
+          ctx.lineWidth = isBar ? 1 : 0.7;
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, padTop + plotH);
+          ctx.stroke();
+
+          if (isBar) {
+            ctx.fillStyle = '#64748b';
+            ctx.fillText(`Bar ${b / 4 + 1}`, x + 4, padTop + plotH + 16);
+          }
+        }
+
+        // Draw Directional Fizzle Streamline Particles
+        if (State.showFizzleParticles && Math.abs(activeAnalysis.fizzleVector) > 0.03) {
+          const fVec = activeAnalysis.fizzleVector;
+          particles.forEach(p => {
+            p.y -= fVec * p.speed * 0.008;
+            if (p.y < 0) p.y += 1;
+            if (p.y > 1) p.y -= 1;
+
+            const px = padLeft + p.x * plotW;
+            const py = padTop + p.y * plotH;
+            ctx.fillStyle = fVec > 0
+              ? `rgba(34, 211, 238, ${0.22 * Math.abs(fVec)})`
+              : `rgba(245, 158, 11, ${0.24 * Math.abs(fVec)})`;
+            ctx.beginPath();
+            ctx.arc(px, py, p.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Little velocity tail showing fizzle direction
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px, py + (fVec > 0 ? 10 : -10));
+            ctx.stroke();
+          });
+        }
+
+        // Draw Chord Voice Ribbons & Beating Interference Bridges
+        State.chords.forEach((chord, cIdx) => {
+          const analysis = analyses[cIdx];
+          const x1 = padLeft + (chord.startBeat / maxBeat) * plotW;
+          const x2 = padLeft + ((chord.startBeat + chord.durationBeats) / maxBeat) * plotW;
+          const chordW = Math.max(12, x2 - x1);
+          const isSelected = cIdx === State.selectedChordIdx;
+
+          // Subtle chord region column
+          ctx.fillStyle = isSelected ? 'rgba(56, 189, 248, 0.07)' : 'rgba(15, 23, 42, 0.18)';
+          ctx.fillRect(x1, padTop, chordW, plotH);
+
+          // Draw beating interference arcs between close voices inside this chord
+          if (analysis && analysis.activePairs) {
+            analysis.activePairs.forEach(pair => {
+              if (pair.f1 > MAX_FREQ || pair.f2 < MIN_FREQ) return;
+              const y1 = padTop + (1 - freqToNormY(pair.f1)) * plotH;
+              const y2 = padTop + (1 - freqToNormY(pair.f2)) * plotH;
+              const midY = 0.5 * (y1 + y2);
+
+              // Pulsing envelope synced to pair's exact beat Hz
+              const beatEnv = 0.5 + 0.5 * Math.sin(timeSec * pair.df * Math.PI * 2);
+              ctx.strokeStyle = pair.polarity >= 0
+                ? `rgba(34, 211, 238, ${0.25 + 0.45 * beatEnv})`
+                : `rgba(251, 191, 36, ${0.25 + 0.45 * beatEnv})`;
+              ctx.lineWidth = 1.5 + beatEnv * 1.5;
+
+              ctx.beginPath();
+              ctx.moveTo(x1 + 6, y1);
+              ctx.quadraticCurveTo(x1 + chordW * 0.5, midY + (pair.polarity >= 0 ? -14 : 14), x2 - 6, y2);
+              ctx.stroke();
+            });
+          }
+
+          // Draw each continuous microtonal voice bar
+          chord.voices.forEach(voice => {
+            const normY = freqToNormY(voice.freq);
+            const y = padTop + (1 - normY) * plotH;
+
+            // Glide tail at start
+            const glideW = Math.min(chordW * 0.35, (chord.glide || 0.1) * 45);
+            const grad = ctx.createLinearGradient(x1, y, x2, y);
+            if (isSelected) {
+              grad.addColorStop(0, 'rgba(34, 211, 238, 0.35)');
+              grad.addColorStop(0.2, 'rgba(56, 189, 248, 0.95)');
+              grad.addColorStop(1, 'rgba(129, 140, 248, 0.85)');
+            } else {
+              grad.addColorStop(0, 'rgba(148, 163, 184, 0.25)');
+              grad.addColorStop(1, 'rgba(148, 163, 184, 0.65)');
+            }
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(x1, y - 4, chordW, 8, 4);
+            ctx.fill();
+
+            // Voice Hz / Label tag
+            ctx.fillStyle = isSelected ? '#f8fafc' : '#94a3b8';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillText(`${voice.freq.toFixed(1)}Hz`, x1 + 6, y - 7);
+          });
+
+          // Chord Header Badge at top of column
+          ctx.fillStyle = isSelected ? '#38bdf8' : '#64748b';
+          ctx.font = '600 10px "Inter", sans-serif';
+          ctx.fillText(`#${cIdx + 1} ${chord.name}`, x1 + 4, padTop - 7);
+        });
+
+        // Draw Auditory Cortex Predictive Trajectory Ribbon across progression
+        if (State.showCortexRibbon && analyses.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          analyses.forEach((an, idx) => {
+            const c = State.chords[idx];
+            const cx = padLeft + ((c.startBeat + c.durationBeats * 0.5) / maxBeat) * plotW;
+            const centroidFreq = Math.pow(2, an.logCentroid);
+            const cy = padTop + (1 - freqToNormY(centroidFreq)) * plotH;
+            if (idx === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          });
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.78)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Draw Cortex Expectation Nodes (Green/Violet = Trajectory Fulfilled, Rose = Tension/Reversal)
+          analyses.forEach((an, idx) => {
+            const c = State.chords[idx];
+            const cx = padLeft + ((c.startBeat + c.durationBeats * 0.5) / maxBeat) * plotW;
+            const centroidFreq = Math.pow(2, an.logCentroid);
+            const cy = padTop + (1 - freqToNormY(centroidFreq)) * plotH;
+
+            ctx.fillStyle = an.cortexResolution > 0.65 ? '#a78bfa' : '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#07090e';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Draw Playhead Cursor
+        if (State.isPlaying || State.playheadBeat > 0) {
+          const px = padLeft + (State.playheadBeat / maxBeat) * plotW;
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, padTop - 4);
+          ctx.lineTo(px, padTop + plotH + 4);
+          ctx.stroke();
+        }
+      }
+
+      function drawGhostLattice(padLeft, padTop, plotW, plotH) {
+        const f0 = State.refF0;
+        let ratios = [];
+
+        if (State.latticeType === 'ji') {
+          ratios = [
+            { r: 0.5, label: '1/2' }, { r: 0.75, label: '3/4' }, { r: 1.0, label: '1/1' },
+            { r: 7/6, label: '7/6' }, { r: 5/4, label: '5/4' }, { r: 4/3, label: '4/3' },
+            { r: 11/8, label: '11/8' }, { r: 3/2, label: '3/2' }, { r: 13/8, label: '13/8' },
+            { r: 7/4, label: '7/4' }, { r: 2.0, label: '2/1' }, { r: 3.0, label: '3/1' }
+          ];
+        } else if (State.latticeType === 'pelog') {
+          // Balinese / Javanese Pelog & Slendro approximate intervals (in cents from f0)
+          const centsList = [-1200, -720, -480, 0, 145, 275, 545, 685, 795, 965, 1200, 1475, 1745];
+          ratios = centsList.map(c => ({
+            r: Math.pow(2, c / 1200),
+            label: `${c > 0 ? '+' : ''}${c}¢`
+          }));
+        } else if (State.latticeType === '12edo') {
+          for (let s = -12; s <= 24; s += 2) {
+            ratios.push({ r: Math.pow(2, s / 12), label: `${s}st` });
+          }
+        } else {
+          // Pure continuum: draw clean logarithmic Hz ticks only
+          [100, 150, 220, 330, 440, 660, 880].forEach(hz => {
+            const y = padTop + (1 - freqToNormY(hz)) * plotH;
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+            ctx.beginPath();
+            ctx.moveTo(padLeft, y);
+            ctx.lineTo(padLeft + plotW, y);
+            ctx.stroke();
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillText(`${hz}Hz`, 8, y + 3);
+          });
+          return;
+        }
+
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ratios.forEach(item => {
+          const freq = f0 * item.r;
+          if (freq < MIN_FREQ || freq > MAX_FREQ) return;
+          const y = padTop + (1 - freqToNormY(freq)) * plotH;
+          const isTonic = Math.abs(item.r - 1.0) < 0.001 || Math.abs(item.r - 2.0) < 0.001;
+
+          ctx.strokeStyle = isTonic ? 'rgba(56, 189, 248, 0.25)' : 'rgba(148, 163, 184, 0.1)';
+          ctx.lineWidth = isTonic ? 1.1 : 0.7;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = isTonic ? '#38bdf8' : '#64748b';
+          ctx.fillText(item.label, 8, y + 3);
+        });
+      }
+
+      // Render 2D Interactive Psychoacoustic Field Explorer
+      function renderHarmonicExplorerHUD(w, h, timeSec, activeChord, activeAnalysis) {
+        const pad = 48;
+        const plotW = w - pad * 2;
+        const plotH = h - pad * 1.6;
+
+        // Draw Axes
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pad, pad * 0.6, plotW, plotH);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillText('X: Continuous Interval Ratio (1/1 → 2/1 Octave) — Click/Drag to Probe & Audition', pad, pad * 0.4);
+        ctx.fillText('Y: Carrier Register & Spectral Fizzle Gradient (Φ)', pad, h - 12);
+
+        // Plot notable psychoacoustic landmarks along X axis
+        const landmarks = [
+          { r: 1.0, name: '1/1 Unison' },
+          { r: 1.016, name: '+Ombak Beat' },
+          { r: 7/6, name: '7/6 Septimal' },
+          { r: 5/4, name: '5/4 Pure 3rd' },
+          { r: 4/3, name: '4/3 Fourth' },
+          { r: 11/8, name: '11/8 Neutral' },
+          { r: 3/2, name: '3/2 Fifth' },
+          { r: 13/8, name: '13/8' },
+          { r: 7/4, name: '7/4 Harmonic 7th' },
+          { r: 2.0, name: '2/1 Octave' }
+        ];
+
+        landmarks.forEach(lm => {
+          const nx = Math.log2(lm.r);
+          const x = pad + nx * plotW;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+          ctx.beginPath();
+          ctx.moveTo(x, pad * 0.6);
+          ctx.lineTo(x, pad * 0.6 + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillText(lm.name, x - 18, pad * 0.6 + plotH + 14);
+        });
+
+        // Draw Vector Field Arrows showing Fizzle Direction & Beating Flow
+        const cols = 14;
+        const rows = 8;
+        for (let ix = 0; ix <= cols; ix++) {
+          for (let iy = 0; iy <= rows; iy++) {
+            const u = ix / cols;
+            const v = iy / rows;
+            const vx = pad + u * plotW;
+            const vy = pad * 0.6 + (1 - v) * plotH;
+
+            const probeFreq = normYToFreq(v) * Math.pow(2, u);
+            const testAnalysis = PsychoacousticEngine.analyzeChord(
+              [{ freq: State.refF0, gain: 0.8 }, { freq: probeFreq, gain: 0.8 }],
+              activeChord ? activeChord.timbre : 'harmonic',
+              State.bpm
+            );
+
+            const angle = -testAnalysis.fizzleVector * (Math.PI * 0.42);
+            const len = 10 + testAnalysis.plRoughness * 10;
+
+            ctx.strokeStyle = testAnalysis.fizzleVector >= 0
+              ? 'rgba(34, 211, 238, 0.45)'
+              : 'rgba(245, 158, 11, 0.45)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(vx, vy);
+            ctx.lineTo(vx + Math.cos(angle) * len, vy + Math.sin(angle) * len);
+            ctx.stroke();
+          }
+        }
+
+        // Draw Interactive Probe Reticle
+        const cx = pad + Math.max(0, Math.min(1, Math.log2(Math.max(1, State.explorerCursor.ratio)))) * plotW;
+        const cy = pad * 0.6 + (1 - freqToNormY(State.explorerCursor.freq)) * plotH;
+
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 10 + Math.sin(timeSec * 6) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      return {
+        initWebGL,
+        resize,
+        render,
+        freqToNormY,
+        normYToFreq
+      };
+    })();
+
+
+    /**
+     * ============================================================================
+     * 6. UI RENDERING & INTERACTIVE EVENT WIRING
+     * ============================================================================
+     */
+    function loadPreset(presetKey) {
+      const preset = PRESETS[presetKey] || PRESETS.ombak;
+      State.bpm = preset.bpm;
+      State.refF0 = preset.refF0;
+      State.chords = JSON.parse(JSON.stringify(preset.chords));
+      State.selectedChordIdx = 0;
+      State.playheadBeat = 0;
+
+      document.getElementById('input-bpm').value = State.bpm;
+      document.getElementById('input-f0').value = State.refF0;
+      updateBpmBadge();
+      refreshAllUI();
+    }
+
+    function updateBpmBadge() {
+      const hz = (State.bpm / 60).toFixed(2);
+      document.getElementById('beat-hz-badge').textContent = `${hz} Hz`;
+    }
+
+    function refreshAllUI() {
+      const analyses = PsychoacousticEngine.analyzeProgression(State.chords, State.bpm);
+      renderVoiceEditor();
+      renderProgressionChain(analyses);
+      updateTelemetryHUD(analyses[State.selectedChordIdx]);
+    }
+
+    function updateTelemetryHUD(analysis) {
+      if (!analysis) return;
+
+      // 1. Plomp-Levelt Roughness
+      const plPct = Math.round(analysis.plRoughness * 100);
+      document.getElementById('metric-pl-val').textContent = analysis.plRoughness.toFixed(2);
+      document.getElementById('bar-pl-val').style.width = `${plPct}%`;
+
+      // 2. Signed Fizzle Vector
+      const fz = analysis.fizzleVector;
+      const arrow = fz > 0.05 ? '↑' : (fz < -0.05 ? '↓' : '↔');
+      document.getElementById('metric-fizzle-val').textContent = `${fz >= 0 ? '+' : ''}${fz.toFixed(2)} ${arrow}`;
+      const barFizzle = document.getElementById('bar-fizzle-val');
+      if (fz >= 0) {
+        barFizzle.style.left = '50%';
+        barFizzle.style.width = `${Math.min(50, fz * 50)}%`;
+        barFizzle.className = 'absolute top-0 bottom-0 bg-cyan-400 transition-all duration-150';
+      } else {
+        const wPct = Math.min(50, Math.abs(fz) * 50);
+        barFizzle.style.left = `${50 - wPct}%`;
+        barFizzle.style.width = `${wPct}%`;
+        barFizzle.className = 'absolute top-0 bottom-0 bg-amber-400 transition-all duration-150';
+      }
+      document.getElementById('desc-fizzle').textContent =
+        fz > 0.12 ? 'Upward spectral shimmer & lift' :
+        fz < -0.12 ? 'Downward gravitational pull' : 'Balanced interference equilibrium';
+
+      // 3. Dominant Beat Period & BPM Lock
+      const bHz = analysis.dominantBeatHz;
+      const bMs = bHz > 0 ? Math.round(1000 / bHz) : 0;
+      document.getElementById('metric-beat-hz').textContent = bHz > 0 ? `${bHz.toFixed(2)} Hz (${bMs}ms)` : '0.00 Hz (Static)';
+      const lockPct = Math.round(analysis.bpmLockScore * 100);
+      document.getElementById('metric-bpm-lock').textContent = bHz > 0 ? `${lockPct}% (${analysis.lockSubdivisionLabel})` : 'Unmodulated';
+
+      // 4. Cortex Expectation
+      const cRes = analysis.cortexResolution;
+      document.getElementById('metric-cortex-val').textContent = `${cRes >= 0.6 ? 'Resolve' : 'Tense'} (${cRes.toFixed(2)})`;
+      document.getElementById('bar-cortex-val').style.width = `${Math.round(cRes * 100)}%`;
+      document.getElementById('desc-cortex').textContent = analysis.cortexStateLabel;
+
+      // Top Regime Badge
+      const badge = document.getElementById('telemetry-regime-badge');
+      if (bHz >= 0.5 && bHz <= 6.5 && analysis.bpmLockScore > 0.65) {
+        badge.textContent = 'RHYTHMIC OMBAK LOCK';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else if (Math.abs(fz) > 0.35) {
+        badge.textContent = fz > 0 ? 'UPWARD FIZZLE CASCADE' : 'DOWNWARD GRAVITY PULL';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+      } else if (cRes < 0.45) {
+        badge.textContent = 'CORTEX EXPECTATION TENSION';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      } else {
+        badge.textContent = 'HARMONIC CONTINUUM';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30';
+      }
+    }
+
+    function renderVoiceEditor() {
+      const chord = State.chords[State.selectedChordIdx];
+      if (!chord) return;
+
+      document.getElementById('editing-chord-idx').textContent = `#${State.selectedChordIdx + 1}`;
+      document.getElementById('chord-name-input').value = chord.name;
+      document.getElementById('chord-timbre-select').value = chord.timbre;
+
+      document.getElementById('slider-start-beat').value = chord.startBeat;
+      document.getElementById('val-start-beat').textContent = chord.startBeat.toFixed(2);
+      document.getElementById('slider-dur-beat').value = chord.durationBeats;
+      document.getElementById('val-dur-beat').textContent = chord.durationBeats.toFixed(2);
+      document.getElementById('slider-glide').value = chord.glide || 0.15;
+      document.getElementById('val-glide').textContent = `${(chord.glide || 0.15).toFixed(2)}s`;
+
+      const listEl = document.getElementById('voice-list');
+      listEl.innerHTML = '';
+
+      chord.voices.forEach((v, idx) => {
+        const centsFromF0 = 1200 * Math.log2(v.freq / State.refF0);
+        const ratioVal = (v.freq / State.refF0).toFixed(4);
+        const midiInfo = MicrotonalMidiExporter.freqToMidiAndBend(v.freq);
+
+        const row = document.createElement('div');
+        row.className = 'bg-studio-900/95 border border-studio-700/80 rounded-xl p-2.5 flex flex-col gap-2';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-lg bg-sky-500/20 text-sky-300 font-mono text-[10px] flex items-center justify-center font-bold">V${idx + 1}</span>
+              <input data-v-label="${idx}" type="text" value="${v.label || ''}" placeholder="Voice label" class="bg-transparent text-xs font-medium text-white focus:outline-none border-b border-transparent focus:border-sky-500 w-28 sm:w-32">
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] font-mono">
+              <span class="px-1.5 py-0.5 rounded bg-studio-800 text-cyan-300" title="Cents relative to Ref f0">${centsFromF0 >= 0 ? '+' : ''}${centsFromF0.toFixed(1)}¢</span>
+              <span class="px-1.5 py-0.5 rounded bg-studio-800 text-slate-400" title="MIDI Note + Pitch Bend">M${midiInfo.midiNote}${midiInfo.centsOffset >= 0 ? '+' : ''}${Math.round(midiInfo.centsOffset)}¢</span>
+              <button data-v-del="${idx}" class="ml-1 text-slate-500 hover:text-rose-400 transition px-1" title="Remove Voice">✕</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <div class="col-span-4">
+              <label class="block text-[9px] font-mono text-slate-500">FREQ (HZ)</label>
+              <input data-v-freq="${idx}" type="number" step="0.1" min="20" max="4000" value="${v.freq.toFixed(2)}" class="w-full bg-studio-950 border border-studio-700 rounded-lg px-2 py-1 font-mono text-xs text-cyan-300 focus:outline-none focus:border-sky-500">
+            </div>
+            <div class="col-span-5">
+              <label class="block text-[9px] font-mono text-slate-500">MICRO-DETUNE (±50¢ / ±15HZ)</label>
+              <input data-v-slider="${idx}" type="range" min="${Math.max(40, v.freq - 25)}" max="${v.freq + 25}" step="0.05" value="${v.freq}" class="w-full mt-1.5">
+            </div>
+            <div class="col-span-3">
+              <label class="block text-[9px] font-mono text-slate-500">RATIO</label>
+              <div class="font-mono text-[11px] text-amber-300 py-1 px-1.5 bg-studio-950 rounded-lg border border-studio-800 text-center">${ratioVal}</div>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      // Attach listeners for voice inputs
+      listEl.querySelectorAll('[data-v-label]').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const i = Number(e.target.dataset.vLabel);
+          chord.voices[i].label = e.target.value;
+          refreshAllUI();
+        });
+      });
+
+      listEl.querySelectorAll('[data-v-freq]').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const i = Number(e.target.dataset.vFreq);
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val) && val >= 20 && val <= 8000) {
+            chord.voices[i].freq = val;
+            refreshAllUI();
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-v-slider]').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const i = Number(e.target.dataset.vSlider);
+          chord.voices[i].freq = parseFloat(e.target.value);
+          // Live update frequency input and telemetry without rebuilding slider mid-drag
+          const numInput = listEl.querySelector(`[data-v-freq="${i}"]`);
+          if (numInput) numInput.value = chord.voices[i].freq.toFixed(2);
+          const analyses = PsychoacousticEngine.analyzeProgression(State.chords, State.bpm);
+          updateTelemetryHUD(analyses[State.selectedChordIdx]);
+        });
+        inp.addEventListener('change', () => refreshAllUI());
+      });
+
+      listEl.querySelectorAll('[data-v-del]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const i = Number(e.target.dataset.vDel);
+          if (chord.voices.length > 1) {
+            chord.voices.splice(i, 1);
+            refreshAllUI();
+          } else {
+            showToast('Each chord must retain at least 1 voice.', 'amber');
+          }
+        });
+      });
+    }
+
+    function renderProgressionChain(analyses) {
+      const container = document.getElementById('progression-chain');
+      container.innerHTML = '';
+
+      State.chords.forEach((chord, idx) => {
+        const an = analyses[idx];
+        const isSelected = idx === State.selectedChordIdx;
+        const fz = an ? an.fizzleVector : 0;
+        const fzBadge = fz > 0.1 ? `Φ +${fz.toFixed(2)} ↑` : (fz < -0.1 ? `Φ ${fz.toFixed(2)} ↓` : `Φ 0.00 ↔`);
+
+        const card = document.createElement('div');
+        card.className = `cursor-pointer rounded-xl p-3 border transition-all flex flex-col justify-between gap-2 ${
+          isSelected
+            ? 'bg-sky-500/15 border-sky-400 shadow-lg shadow-sky-500/10'
+            : 'bg-studio-900/80 border-studio-700/70 hover:border-studio-500'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-studio-800 text-sky-300 font-bold">#${idx + 1}</span>
+                <span class="text-xs font-semibold text-white truncate max-w-[130px]">${chord.name}</span>
+              </div>
+              <div class="text-[10px] font-mono text-slate-400 mt-1">
+                Beat ${chord.startBeat.toFixed(1)} → ${(chord.startBeat + chord.durationBeats).toFixed(1)} (${chord.voices.length}v)
+              </div>
+            </div>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${fz >= 0 ? 'bg-cyan-500/15 text-cyan-300' : 'bg-amber-500/15 text-amber-300'}">
+              ${fzBadge}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between text-[10px] font-mono border-t border-studio-700/60 pt-1.5">
+            <span class="text-slate-400">Beat: <strong class="text-amber-300">${an ? an.dominantBeatHz.toFixed(1) : '0.0'}Hz</strong></span>
+            <span class="${an && an.cortexResolution >= 0.6 ? 'text-violet-300' : 'text-rose-400'}">
+              ${an && an.cortexResolution >= 0.6 ? 'Ψ Resolved' : 'Ψ Tension'}
+            </span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          State.selectedChordIdx = idx;
+          refreshAllUI();
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    // Playback Scheduler Loop
+    let scheduledChordIds = new Set();
+
+    function startPlayback() {
+      MicrotonalSynth.ensureContext();
+      State.isPlaying = true;
+      State.lastFrameTime = performance.now();
+      scheduledChordIds.clear();
+      document.getElementById('label-play').textContent = 'Playing';
+      document.getElementById('btn-play').classList.add('ring-2', 'ring-emerald-300');
+    }
+
+    function stopPlayback() {
+      State.isPlaying = false;
+      State.playheadBeat = 0;
+      scheduledChordIds.clear();
+      MicrotonalSynth.stopAll();
+      document.getElementById('label-play').textContent = 'Play';
+      document.getElementById('btn-play').classList.remove('ring-2', 'ring-emerald-300');
+    }
+
+    function mainAnimationLoop(nowMs) {
+      const dtSec = Math.min(0.1, (nowMs - State.lastFrameTime) / 1000.0);
+      State.lastFrameTime = nowMs;
+      const timeSec = nowMs / 1000.0;
+
+      const totalBeats = Math.max(4, ...State.chords.map(c => c.startBeat + c.durationBeats));
+
+      if (State.isPlaying) {
+        const beatsPerSec = State.bpm / 60.0;
+        const prevBeat = State.playheadBeat;
+        State.playheadBeat += dtSec * beatsPerSec;
+
+        // Trigger chords whose startBeat falls within [prevBeat, playheadBeat]
+        State.chords.forEach((chord, idx) => {
+          const triggerKey = `${idx}_${Math.floor(State.playheadBeat / totalBeats)}`;
+          if (!scheduledChordIds.has(triggerKey) && State.playheadBeat >= chord.startBeat && prevBeat <= chord.startBeat + 0.15) {
+            scheduledChordIds.add(triggerKey);
+            State.selectedChordIdx = idx;
+            const durSec = chord.durationBeats / beatsPerSec;
+            MicrotonalSynth.playChord(chord, durSec, 0);
+            refreshAllUI();
+          }
+        });
+
+        if (State.playheadBeat >= totalBeats) {
+          if (State.isLooping) {
+            State.playheadBeat = 0;
+            scheduledChordIds.clear();
+          } else {
+            stopPlayback();
+          }
+        }
+      }
+
+      const analyses = PsychoacousticEngine.analyzeProgression(State.chords, State.bpm);
+      Visualizer.render(timeSec, analyses);
+      requestAnimationFrame(mainAnimationLoop);
+    }
+
+    // Wire up all DOM event handlers on window load
+    window.onload = function () {
+      Visualizer.initWebGL();
+      Visualizer.resize();
+      window.addEventListener('resize', Visualizer.resize);
+
+      // Transport Controls
+      document.getElementById('btn-play').addEventListener('click', () => {
+        if (!State.isPlaying) startPlayback();
+      });
+      document.getElementById('btn-stop').addEventListener('click', stopPlayback);
+      document.getElementById('btn-loop').addEventListener('click', e => {
+        State.isLooping = !State.isLooping;
+        e.target.classList.toggle('bg-sky-500/20', State.isLooping);
+        e.target.classList.toggle('text-sky-300', State.isLooping);
+        e.target.classList.toggle('text-slate-500', !State.isLooping);
+      });
+
+      // BPM & Ref f0
+      document.getElementById('input-bpm').addEventListener('change', e => {
+        State.bpm = Math.max(30, Math.min(240, Number(e.target.value) || 84));
+        e.target.value = State.bpm;
+        updateBpmBadge();
+        refreshAllUI();
+      });
+
+      document.getElementById('input-f0').addEventListener('change', e => {
+        State.refF0 = Math.max(55, Math.min(880, Number(e.target.value) || 220));
+        e.target.value = State.refF0;
+        refreshAllUI();
+      });
+
+      // Presets
+      document.getElementById('select-preset').addEventListener('change', e => {
+        stopPlayback();
+        loadPreset(e.target.value);
+        showToast(`Loaded "${e.target.options[e.target.selectedIndex].text}"`, 'info');
+      });
+
+      // MIDI Export
+      document.getElementById('btn-export-midi').addEventListener('click', () => {
+        const blob = MicrotonalMidiExporter.exportProgressionToMidi(State.chords, State.bpm);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `aether-beat-microtonal-${State.bpm}bpm.mid`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Exported Multi-Channel Pitch-Bent MIDI (.mid) file!', 'success');
+      });
+
+      // Chord Metadata & Sliders
+      document.getElementById('chord-name-input').addEventListener('change', e => {
+        State.chords[State.selectedChordIdx].name = e.target.value || 'Untitled Chord';
+        refreshAllUI();
+      });
+
+      document.getElementById('chord-timbre-select').addEventListener('change', e => {
+        State.chords[State.selectedChordIdx].timbre = e.target.value;
+        refreshAllUI();
+      });
+
+      document.getElementById('slider-start-beat').addEventListener('input', e => {
+        const val = parseFloat(e.target.value);
+        State.chords[State.selectedChordIdx].startBeat = val;
+        document.getElementById('val-start-beat').textContent = val.toFixed(2);
+        refreshAllUI();
+      });
+
+      document.getElementById('slider-dur-beat').addEventListener('input', e => {
+        const val = parseFloat(e.target.value);
+        State.chords[State.selectedChordIdx].durationBeats = val;
+        document.getElementById('val-dur-beat').textContent = val.toFixed(2);
+        refreshAllUI();
+      });
+
+      document.getElementById('slider-glide').addEventListener('input', e => {
+        const val = parseFloat(e.target.value);
+        State.chords[State.selectedChordIdx].glide = val;
+        document.getElementById('val-glide').textContent = `${val.toFixed(2)}s`;
+      });
+
+      // Audition Selected Chord
+      document.getElementById('btn-audition-chord').addEventListener('click', () => {
+        const chord = State.chords[State.selectedChordIdx];
+        if (chord) {
+          MicrotonalSynth.stopAll();
+          MicrotonalSynth.playChord(chord, 2.2, 0);
+        }
+      });
+
+      // Quick Ratio Buttons
+      document.querySelectorAll('.quick-voice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ratioStr = btn.dataset.addRatio;
+          const [num, den] = ratioStr.split('/').map(Number);
+          const freq = State.refF0 * (num / den);
+          const chord = State.chords[State.selectedChordIdx];
+          chord.voices.push({ freq, gain: 0.82, label: `${ratioStr} JI` });
+          refreshAllUI();
+          MicrotonalSynth.playChord(chord, 1.4, 0);
+        });
+      });
+
+      // Add Gamelan Ombak Detuned Pair
+      document.getElementById('btn-add-ombak-pair').addEventListener('click', () => {
+        const chord = State.chords[State.selectedChordIdx];
+        const baseVoice = chord.voices[chord.voices.length - 1] || { freq: State.refF0, gain: 0.85 };
+        // Lock beat frequency to 2.5x BPM quarter-note pulse (e.g., 3.5 Hz at 84 BPM)
+        const beatHz = Number(((State.bpm / 60) * 2.5).toFixed(2));
+        chord.voices.push({
+          freq: baseVoice.freq + beatHz,
+          gain: baseVoice.gain * 0.95,
+          label: `+${beatHz}Hz Ombak`
+        });
+        refreshAllUI();
+        MicrotonalSynth.playChord(chord, 1.8, 0);
+        showToast(`Added +${beatHz} Hz Ombak beating partner locked to ${State.bpm} BPM`, 'info');
+      });
+
+      // Add Custom Voice
+      document.getElementById('btn-add-custom-voice').addEventListener('click', () => {
+        const chord = State.chords[State.selectedChordIdx];
+        const lastFreq = chord.voices[chord.voices.length - 1]?.freq || State.refF0;
+        chord.voices.push({
+          freq: Number((lastFreq * 1.125).toFixed(2)),
+          gain: 0.8,
+          label: 'Custom Tone'
+        });
+        refreshAllUI();
+      });
+
+      // Invert Fizzle Polarity (flips spectral density above/below center of mass)
+      document.getElementById('btn-invert-fizzle').addEventListener('click', () => {
+        const chord = State.chords[State.selectedChordIdx];
+        const logFreqs = chord.voices.map(v => Math.log2(v.freq));
+        const meanLog = logFreqs.reduce((a, b) => a + b, 0) / logFreqs.length;
+        chord.voices.forEach((v, i) => {
+          const invertedLog = 2 * meanLog - logFreqs[i];
+          v.freq = Number(Math.pow(2, invertedLog).toFixed(2));
+        });
+        refreshAllUI();
+        MicrotonalSynth.playChord(chord, 1.5, 0);
+        showToast('Inverted spectral asymmetry & Fizzle Direction vector!', 'info');
+      });
+
+      // Snap beating pairs to exact BPM harmonic subdivisions
+      document.getElementById('btn-sync-beats-bpm').addEventListener('click', () => {
+        const chord = State.chords[State.selectedChordIdx];
+        const basePulse = State.bpm / 60.0;
+        let adjusted = 0;
+
+        for (let i = 0; i < chord.voices.length; i++) {
+          for (let j = i + 1; j < chord.voices.length; j++) {
+            const df = Math.abs(chord.voices[j].freq - chord.voices[i].freq);
+            if (df > 0.3 && df < 18.0) {
+              const mult = Math.max(1, Math.round((df / basePulse) * 2)) / 2;
+              const targetDf = mult * basePulse;
+              if (chord.voices[j].freq >= chord.voices[i].freq) {
+                chord.voices[j].freq = Number((chord.voices[i].freq + targetDf).toFixed(2));
+              } else {
+                chord.voices[i].freq = Number((chord.voices[j].freq + targetDf).toFixed(2));
+              }
+              adjusted++;
+            }
+          }
+        }
+        refreshAllUI();
+        showToast(
+          adjusted > 0
+            ? `Snapped ${adjusted} beating pair(s) to ${State.bpm} BPM subdivisions!`
+            : 'Add close voices (<18 Hz apart) to lock beating periods to BPM.',
+          adjusted > 0 ? 'success' : 'amber'
+        );
+      });
+
+      // Progression Chain Actions
+      document.getElementById('btn-add-chord').addEventListener('click', () => {
+        const last = State.chords[State.chords.length - 1];
+        const newStart = last ? last.startBeat + last.durationBeats - 0.5 : 0;
+        State.chords.push({
+          name: `Chord #${State.chords.length + 1}`,
+          startBeat: Math.max(0, newStart),
+          durationBeats: 4.0,
+          glide: 0.15,
+          timbre: last ? last.timbre : 'harmonic',
+          voices: [
+            { freq: State.refF0, gain: 0.85, label: '1/1' },
+            { freq: State.refF0 * 1.375, gain: 0.82, label: '11/8' },
+            { freq: State.refF0 * 1.5, gain: 0.8, label: '3/2' }
+          ]
+        });
+        State.selectedChordIdx = State.chords.length - 1;
+        refreshAllUI();
+      });
+
+      document.getElementById('btn-duplicate-chord').addEventListener('click', () => {
+        const curr = State.chords[State.selectedChordIdx];
+        if (!curr) return;
+        const copy = JSON.parse(JSON.stringify(curr));
+        copy.name = `${curr.name} (Var)`;
+        copy.startBeat = curr.startBeat + curr.durationBeats - 0.5;
+        State.chords.splice(State.selectedChordIdx + 1, 0, copy);
+        State.selectedChordIdx++;
+        refreshAllUI();
+      });
+
+      document.getElementById('btn-delete-chord').addEventListener('click', () => {
+        if (State.chords.length <= 1) {
+          showToast('Progression must contain at least 1 chord.', 'amber');
+          return;
+        }
+        State.chords.splice(State.selectedChordIdx, 1);
+        State.selectedChordIdx = Math.max(0, State.selectedChordIdx - 1);
+        refreshAllUI();
+      });
+
+      // View Tabs
+      const tabs = [
+        { id: 'tab-motion-roll', view: 'motion_roll' },
+        { id: 'tab-harmonic-pad', view: 'harmonic_pad' },
+        { id: 'tab-theory-lab', view: 'theory_lab' }
+      ];
+      tabs.forEach(t => {
+        document.getElementById(t.id).addEventListener('click', () => {
+          State.activeView = t.view;
+          tabs.forEach(other => {
+            const el = document.getElementById(other.id);
+            const active = other.view === t.view;
+            el.className = active
+              ? 'view-tab px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs transition'
+              : 'view-tab px-3 py-1.5 rounded-lg text-slate-300 hover:text-white font-medium text-xs transition';
+          });
+          document.getElementById('theory-panel').classList.toggle('hidden', t.view !== 'theory_lab');
+        });
+      });
+
+      // Ghost Lattice & Visual Toggles
+      document.getElementById('select-lattice').addEventListener('change', e => {
+        State.latticeType = e.target.value;
+      });
+      document.getElementById('toggle-fizzle-particles').addEventListener('change', e => {
+        State.showFizzleParticles = e.target.checked;
+      });
+      document.getElementById('toggle-cortex-ribbon').addEventListener('change', e => {
+        State.showCortexRibbon = e.target.checked;
+      });
+
+      // Interactive HUD Canvas Pointer / Touch Exploration
+      const hudCanvas = document.getElementById('hud-canvas');
+      const hoverReadout = document.getElementById('hover-readout');
+
+      function handleCanvasPointer(clientX, clientY, isClickOrDrag) {
+        const rect = hudCanvas.getBoundingClientRect();
+        const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, 1.0 - (clientY - rect.top) / rect.height));
+
+        const freq = Visualizer.normYToFreq(ny);
+        const cents = 1200 * Math.log2(freq / State.refF0);
+        const ratio = Math.pow(2, nx); // 1.0 to 2.0
+
+        hoverReadout.classList.remove('hidden');
+        document.getElementById('hover-freq').textContent = `${freq.toFixed(1)} Hz (${cents >= 0 ? '+' : ''}${cents.toFixed(0)}¢)`;
+
+        if (State.activeView === 'harmonic_pad') {
+          const f1 = freq;
+          const f2 = freq * ratio;
+          const chord = State.chords[State.selectedChordIdx];
+          const probe = PsychoacousticEngine.analyzeChord(
+            [{ freq: f1, gain: 0.85 }, { freq: f2, gain: 0.85 }],
+            chord ? chord.timbre : 'harmonic',
+            State.bpm
+          );
+          document.getElementById('hover-metrics').textContent =
+            `Ratio: ${ratio.toFixed(3)} | Beat: ${probe.dominantBeatHz.toFixed(1)}Hz | Φ: ${probe.fizzleVector >= 0 ? '+' : ''}${probe.fizzleVector.toFixed(2)}`;
+
+          if (isClickOrDrag) {
+            State.explorerCursor = { freq: f1, ratio, active: true };
+            updateTelemetryHUD({
+              ...probe,
+              cortexResolution: 0.85,
+              cortexStateLabel: 'Live 2D Explorer Probe'
+            });
+          }
+        } else {
+          // Motion Roll: clicking selects the chord column at X
+          const maxBeat = Math.max(16, ...State.chords.map(c => c.startBeat + c.durationBeats));
+          const clickedBeat = nx * maxBeat;
+          document.getElementById('hover-metrics').textContent = `Timeline Beat: ${clickedBeat.toFixed(2)}`;
+          if (isClickOrDrag) {
+            const hitIdx = State.chords.findIndex(c => clickedBeat >= c.startBeat && clickedBeat <= c.startBeat + c.durationBeats);
+            if (hitIdx !== -1 && hitIdx !== State.selectedChordIdx) {
+              State.selectedChordIdx = hitIdx;
+              refreshAllUI();
+            }
+          }
+        }
+      }
+
+      let pointerDown = false;
+      hudCanvas.addEventListener('pointerdown', e => {
+        pointerDown = true;
+        handleCanvasPointer(e.clientX, e.clientY, true);
+        if (State.activeView === 'harmonic_pad') {
+          const f1 = State.explorerCursor.freq;
+          const f2 = f1 * State.explorerCursor.ratio;
+          const chord = State.chords[State.selectedChordIdx];
+          MicrotonalSynth.stopAll();
+          MicrotonalSynth.playChord({
+            timbre: chord ? chord.timbre : 'harmonic',
+            glide: 0.04,
+            voices: [{ freq: f1, gain: 0.85 }, { freq: f2, gain: 0.85 }]
+          }, 1.2, 0);
+        }
+      });
+      hudCanvas.addEventListener('pointermove', e => {
+        handleCanvasPointer(e.clientX, e.clientY, pointerDown);
+      });
+      window.addEventListener('pointerup', () => { pointerDown = false; });
+      hudCanvas.addEventListener('pointerleave', () => {
+        hoverReadout.classList.add('hidden');
+      });
+
+      // Boot default preset and start WebGL loop
+      loadPreset('ombak');
+      State.lastFrameTime = performance.now();
+      requestAnimationFrame(mainAnimationLoop);
+    };
+  </script>
+</body>
+</html>
