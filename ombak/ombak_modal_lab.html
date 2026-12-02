@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101619">
+<title>Ombak — Modal Plate Instrument</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#0b1114;--panel:#121c20;--panel2:#172429;--line:#2b3b40;
+  --muted:#91a5a9;--text:#e5ece8;--gold:#d8a85f;--gold2:#f0c77e;--cyan:#68c3c4;
+  --red:#dc9870;--green:#99c9a0;--shadow:0 12px 35px rgba(0,0,0,.24)
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{background-image:radial-gradient(ellipse at 75% -15%,rgba(80,124,119,.15),transparent 40%),linear-gradient(180deg,#0d1518,#0a1013 70%)}
+button,input,select{font:inherit}
+button{cursor:pointer;color:var(--text)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.app{max-width:1480px;margin:0 auto;padding:18px 22px 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 2px 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.mark{width:42px;height:42px;border:1px solid #8e7047;border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-family:Georgia,serif;font-size:23px;background:radial-gradient(circle,#4a3e2e 0,#1d292a 62%,#11191d 63%);box-shadow:inset 0 0 15px #0008,0 0 20px #c28a3820}
+.brand h1{font-size:17px;letter-spacing:.24em;margin:0;font-weight:650}
+.brand p{font-size:10px;letter-spacing:.18em;color:var(--muted);margin:2px 0 0;text-transform:uppercase}
+.statuses{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.status{border:1px solid var(--line);border-radius:20px;padding:5px 9px;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.status b{color:var(--green);font-weight:600}
+.tabs{display:flex;gap:5px;padding:14px 0 18px;border-bottom:1px solid var(--line)}
+.tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:9px 14px;border-radius:7px;letter-spacing:.12em;font-size:11px;font-weight:650}
+.tab.active{background:#1b292d;border-color:#3a5155;color:var(--gold2)}
+.view{display:none;padding-top:18px}.view.active{display:block}
+.panel{background:linear-gradient(145deg,rgba(24,37,41,.96),rgba(17,27,31,.96));border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel-head h2,.panel-head h3{margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:650}
+.kicker{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.lab-layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+.controls{padding:15px}
+.field{margin-bottom:15px}
+.field label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c7d2cf;font-size:12px;margin-bottom:7px}
+.field output,.value{font-variant-numeric:tabular-nums;color:var(--gold2);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
+input[type=text],select{width:100%;background:#0d171a;border:1px solid #34474c;color:var(--text);border-radius:7px;padding:9px 10px;min-width:0}
+.range-meta{display:flex;justify-content:space-between;color:#71878a;font-size:10px;margin-top:3px}
+.rule{height:1px;background:var(--line);margin:15px 0}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:#24363a;border:1px solid #496065;padding:9px 12px;border-radius:7px;font-size:11px;letter-spacing:.07em;font-weight:650}
+.btn:hover{background:#2b4146;border-color:#6b888b}
+.btn.primary{background:linear-gradient(135deg,#9b7443,#715633);border-color:#c49a5e;color:#fff4dc}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+.small-note{font-size:10px;color:var(--muted);line-height:1.55}
+.mode-list{display:grid;gap:5px;max-height:340px;overflow:auto;padding-right:3px}
+.mode-row{display:grid;grid-template-columns:26px minmax(0,1fr) 78px;align-items:center;gap:7px;padding:7px 8px;border:1px solid #2a3a3f;border-radius:7px;background:#111b1f}
+.mode-row.selected{border-color:#987344;background:#2a2922}
+.mode-row .mode-index{color:#71878a;font-size:10px;font-variant-numeric:tabular-nums}
+.mode-row .mode-title{font-size:10px;line-height:1.2;color:#d4dfda}
+.mode-row .mode-hz{font-size:10px;color:var(--gold2);text-align:right;font-variant-numeric:tabular-nums}
+.mode-row input{grid-column:2/4;width:100%;height:13px;margin:0;accent-color:var(--cyan)}
+.visual-stack{display:grid;gap:14px;min-width:0}
+.visual-panel{overflow:hidden}
+.visual-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.visual-head strong{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.visual-head span{font-size:10px;color:var(--muted)}
+.pad-stage{padding:18px;display:grid;grid-template-columns:minmax(210px,1fr) minmax(220px,.8fr);gap:18px;align-items:center}
+.pad-canvas-wrap{max-width:480px;width:100%;margin:auto;position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#18262a 0,#10191d 68%,#0b1114 70%);box-shadow:0 0 0 1px #6b593e44,inset 0 0 45px #000b,0 15px 40px #0006;overflow:hidden}
+.pad-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:50%}
+.pad-hint{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);white-space:nowrap;color:#c3b18d88;font-size:9px;letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+.mode-readout{min-width:0}
+.mode-readout h3{font-size:18px;font-weight:500;margin:0 0 5px;color:var(--gold2)}
+.mode-readout p{font-size:11px;color:var(--muted);margin:0 0 14px;line-height:1.6}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.metric{background:#0e181b;border:1px solid #293a3e;padding:9px;border-radius:7px;min-width:0}
+.metric span{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.1em}
+.metric b{display:block;font-size:16px;font-weight:600;color:#e8d2a7;margin-top:3px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.metric small{font-size:9px;color:#809498}
+.analysis-strip{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mini-panel{padding:14px 16px}
+.mini-panel h3{margin:0 0 8px;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+.beat-canvas,.spectrum-canvas{display:block;width:100%;height:100px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:5px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}.dot.low{background:var(--gold)}.dot.high{background:var(--cyan)}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:#8da2a4;font-weight:550;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #26363a;color:#cbd6d1;white-space:nowrap}
+tr.mode-click{cursor:pointer}tr.mode-click:hover td{background:#203035}tr.mode-click.active td{background:#2b2a22;color:#f0d7a8}
+.ensemble-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:16px;margin-bottom:16px}
+.ensemble-info{padding:15px 17px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.ensemble-info h2{margin:0 0 5px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.ensemble-info p{margin:0;color:var(--muted);font-size:11px;max-width:620px}
+.beat-control{padding:14px 16px}
+.beat-control label{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:5px}
+.set-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.set-card{overflow:hidden;min-width:0}
+.set-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line)}
+.set-card-head strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.set-card-head .remove{background:none;border:0;color:#829699;font-size:17px;padding:0 4px;line-height:1}
+.set-card-head .remove:hover{color:var(--red)}
+.set-canvas-wrap{padding:9px 16px 3px;position:relative}
+.set-canvas-wrap .pad-canvas-wrap{width:100%;max-width:none;box-shadow:inset 0 0 30px #000b,0 8px 15px #0005}
+.set-name{font-size:10px;color:var(--muted);text-align:center;margin:2px 0 6px}
+.set-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line);font-size:10px;color:#aabbb5}
+.set-card-foot b{color:var(--gold2);font-weight:600}
+.set-card-foot button{background:transparent;border:1px solid #34474c;color:#a9bcba;border-radius:5px;padding:4px 7px;font-size:9px}
+.empty-state{padding:45px 20px;text-align:center;border:1px dashed #425358;border-radius:10px;color:var(--muted);grid-column:1/-1}
+.empty-state strong{display:block;color:#d5c29d;margin-bottom:7px}
+.ensemble-bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.info-panel{padding:15px 16px}
+.info-panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.13em;margin:0 0 10px}
+.info-list{display:grid;gap:8px}
+.info-line{display:flex;justify-content:space-between;gap:10px;color:#b8c7c2;font-size:11px;border-bottom:1px solid #26373b;padding-bottom:7px}
+.info-line b{color:var(--gold2);font-weight:550;text-align:right}
+.analysis-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:16px}
+.chart-panel{padding:15px 17px;min-width:0}
+.chart-panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin:0 0 10px}
+.chart-panel canvas{width:100%;height:230px;display:block}
+.chart-panel .beat-canvas{height:150px}
+.analysis-side{display:grid;gap:14px;align-content:start}
+.select-line{display:flex;align-items:center;gap:10px;margin-bottom:10px}.select-line select{max-width:250px}
+.note-callout{padding:13px 15px;border-left:2px solid #9b784b;background:#172226;color:#aebfba;font-size:11px;line-height:1.6}
+.note-callout strong{color:#e0c18c}
+.footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;color:#718589;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#d4b176;color:#1b211e;padding:10px 15px;border-radius:7px;font-size:11px;font-weight:650;transition:.2s;z-index:10;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1050px){.set-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lab-layout{grid-template-columns:300px minmax(0,1fr)}}
+@media(max-width:780px){.app{padding:12px 12px 30px}.topbar{align-items:flex-start}.brand h1{font-size:15px}.statuses{max-width:120px}.status{font-size:9px}.lab-layout{grid-template-columns:1fr}.controls{order:2}.visual-stack{order:1}.pad-stage{grid-template-columns:minmax(0,1fr);gap:12px}.pad-canvas-wrap{max-width:360px}.mode-readout{width:100%}.set-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ensemble-top{grid-template-columns:1fr}.analysis-layout{grid-template-columns:1fr}.analysis-strip{grid-template-columns:1fr}.ensemble-bottom{grid-template-columns:1fr}.tabs{gap:2px}.tab{padding:9px 10px;font-size:10px}}
+@media(max-width:440px){.set-grid{grid-template-columns:1fr 1fr;gap:8px}.set-canvas-wrap{padding:7px 8px 2px}.set-card-head{padding:8px}.set-card-foot{padding:7px}.brand p{font-size:8px}.mark{width:36px;height:36px}.statuses{display:none}.analysis-layout .chart-panel canvas{height:190px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="mark">≈</div><div><h1>OMBAK / MODAL STUDIES</h1><p>Inharmonic plate instrument · WebGL laboratory</p></div></div>
+    <div class="statuses"><span class="status"><b id="glStatus">WEBGL</b> FIELD ENGINE</span><span class="status" id="audioStatus">AUDIO SLEEPING</span></div>
+  </header>
+  <nav class="tabs" aria-label="Instrument sections">
+    <button class="tab active" data-tab="lab">01 · PAD LAB</button>
+    <button class="tab" data-tab="set">02 · ENSEMBLE</button>
+    <button class="tab" data-tab="analysis">03 · SPECTRAL ANALYSIS</button>
+  </nav>
+
+  <section class="view active" id="labView">
+    <div class="lab-layout">
+      <aside class="panel controls">
+        <div class="panel-head" style="padding:0 0 12px;border:0"><h2>Resonator design</h2><span class="kicker">Editable prototype</span></div>
+        <div class="field"><label for="labName">Pad name</label><input id="labName" type="text" maxlength="30" value="New bronze plate"></div>
+        <div class="field"><label for="labF0">Fundamental / centre <output id="f0Out">164.8 Hz</output></label><input id="labF0" type="range" min="55" max="440" step="0.1" value="164.8"><div class="range-meta"><span>55 Hz</span><span>440 Hz</span></div></div>
+        <div class="field"><label for="labOmbak">Partner separation · Δf <output id="ombakOut">6.0 Hz</output></label><input id="labOmbak" type="range" min="0" max="12" step="0.1" value="6"><div class="range-meta"><span>Unison</span><span>12 Hz</span></div></div>
+        <div class="field"><label for="labStiff">Dispersion / plate stiffness <output id="stiffOut">85%</output></label><input id="labStiff" type="range" min="0" max="100" step="1" value="85"><div class="range-meta"><span>Membrane-like</span><span>Plate-like</span></div></div>
+        <div class="field"><label for="labDecay">Natural ring time <output id="decayOut">2.2 s</output></label><input id="labDecay" type="range" min="0.35" max="5" step="0.05" value="2.2"><div class="range-meta"><span>Dry</span><span>Long sustain</span></div></div>
+        <div class="field"><label for="labBright">Strike hardness <output id="brightOut">0.70</output></label><input id="labBright" type="range" min="0.15" max="1.5" step="0.01" value="0.7"><div class="range-meta"><span>Soft mallet</span><span>Hard mallet</span></div></div>
+        <div class="rule"></div>
+        <div class="panel-head" style="padding:0 0 10px;border:0"><h3>Mode tuning</h3><span class="kicker">Cents trim / mode</span></div>
+        <div class="mode-list" id="modeList"></div>
+        <div class="rule"></div>
+        <div class="action-row"><button class="btn primary" id="addToSet">＋ ADD TO ENSEMBLE</button><button class="btn" id="strikeLab">STRIKE</button></div>
+        <p class="small-note" style="margin:10px 0 0">Tap or hold the plate to excite it. Each modal trim is independent. Adding a pad copies this design into the ensemble; later edits in the lab do not silently rewrite an existing pad.</p>
+      </aside>
+
+      <div class="visual-stack">
+        <section class="panel visual-panel">
+          <div class="visual-head"><strong>Physical mode field</strong><span id="labCanvasHint">Tap to excite · hold to damp</span></div>
+          <div class="pad-stage">
+            <div class="pad-canvas-wrap"><canvas id="labCanvas" class="pad-canvas" aria-label="Interactive resonator surface"></canvas><div class="pad-hint">Strike / press / drag</div></div>
+            <div class="mode-readout">
+              <div class="kicker" id="modeKind">MODE 01 · AXISYMMETRIC</div>
+              <h3 id="modeName">(0,1) · radial fundamental</h3>
+              <p id="modeDescription">The selected mode's signed displacement field. Antinodes couple strongly to a strike; nodal lines couple weakly.</p>
+              <div class="metric-grid">
+                <div class="metric"><span>Partner A · ngumbang</span><b id="modeA">161.8 Hz</b><small>lower resonance</small></div>
+                <div class="metric"><span>Partner B · ngisep</span><b id="modeB">167.8 Hz</b><small>upper resonance</small></div>
+                <div class="metric"><span>Beat period</span><b id="modePeriod">166.7 ms</b><small>1 / Δf</small></div>
+                <div class="metric"><span>Mode ratio</span><b id="modeRatio">1.000×</b><small>relative to mode 1</small></div>
+              </div>
+              <div style="margin-top:14px" class="note-callout"><strong>Spatial coupling.</strong> A strike injects energy in proportion to the mode's local displacement. A held contact removes energy from modes with displacement at that point. Contact near the rim has a stronger damping coefficient.</div>
+            </div>
+          </div>
+        </section>
+        <div class="analysis-strip">
+          <section class="panel mini-panel"><h3>Ombak envelope · amplitude beating</h3><canvas class="beat-canvas" id="labBeatCanvas"></canvas><div class="legend"><span><i class="dot low"></i>lower partner</span><span><i class="dot high"></i>upper partner</span></div></section>
+          <section class="panel mini-panel"><h3>Selected mode · partial structure</h3><div class="metric-grid"><div class="metric"><span>Frequency ratio</span><b id="selectedRatio">1.000</b><small>relative to fundamental</small></div><div class="metric"><span>Harmonic deviation</span><b id="harmonicDev">0 cents</b><small>from nearest integer</small></div><div class="metric"><span>Angular order</span><b id="angularOrder">m = 0</b><small>nodal diameter count</small></div><div class="metric"><span>Radial order</span><b id="radialOrder">n = 1</b><small>radial family index</small></div></div></section>
+        </div>
+        <section class="panel">
+          <div class="panel-head"><h3>Modal spectrum · paired partials</h3><span class="kicker">Select a row to inspect its mode shape</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Mode</th><th>Shape family</th><th>Centre</th><th>Partner A</th><th>Partner B</th><th>Ratio</th><th>Trim</th></tr></thead><tbody id="labModeTable"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="setView">
+    <div class="ensemble-top">
+      <div class="panel ensemble-info"><div><h2>Assembled resonator field</h2><p>Every pad is an independent two-partner resonator. Multitouch works across pads and within one pad: hold one point, then strike elsewhere to hear the touched mode lose energy.</p></div><div class="kicker" id="padCount">04 PADS</div></div>
+      <div class="panel beat-control"><label for="ensembleOmbak"><span>Ensemble beat standard · fixed ΔHz</span><output id="ensembleOmbakOut" class="value">6.0 Hz</output></label><input id="ensembleOmbak" type="range" min="0" max="12" step="0.1" value="6"><div class="range-meta"><span>0 Hz · unison</span><span>12 Hz</span></div><div class="small-note" style="margin-top:5px">Apply one absolute frequency gap to each pad's fundamental pair; higher-mode gaps follow modal dispersion.</div></div>
+    </div>
+    <div class="set-grid" id="setGrid"></div>
+    <div class="ensemble-bottom">
+      <section class="panel info-panel"><h3>Ensemble tuning relationships</h3><div class="info-list" id="ensembleIntervals"></div></section>
+      <section class="panel info-panel"><h3>Performance gestures</h3><div class="info-list"><div class="info-line"><span>Strike</span><b>Pointer down excites local modes</b></div><div class="info-line"><span>Hold</span><b>Continuous spatial damping</b></div><div class="info-line"><span>Move while holding</span><b>Contact point follows the finger</b></div><div class="info-line"><span>Two or more pointers</span><b>Independent contacts and strikes</b></div></div><p class="small-note" style="margin:10px 0 0">Use separate fingers on one plate to create the hand-damping gesture. Browser touch gestures are disabled on the playing surfaces so multitouch remains available to the instrument.</p></section>
+    </div>
+  </section>
+
+  <section class="view" id="analysisView">
+    <div class="select-line"><span class="kicker">Analysis target</span><select id="analysisPadSelect"><option value="all">Whole ensemble · fundamentals</option></select><span id="analysisTargetName" class="small-note"></span></div>
+    <div class="analysis-layout">
+      <div class="visual-stack">
+        <section class="panel chart-panel"><h3>Inharmonic partial map · log frequency axis</h3><canvas id="spectrumCanvas" class="spectrum-canvas"></canvas><div class="legend"><span><i class="dot low"></i>lower partner partials</span><span><i class="dot high"></i>upper partner partials</span></div></section>
+        <section class="panel chart-panel"><h3>Beat envelope · partner interference</h3><canvas id="analysisBeatCanvas" class="beat-canvas"></canvas><p class="small-note" id="beatExplanation">The envelope repeats at the difference frequency between the two partners. When Δf is zero, the pair has no beating.</p></section>
+      </div>
+      <div class="analysis-side">
+        <section class="panel chart-panel"><h3>Modal inventory</h3><div class="table-wrap"><table><thead><tr><th>Mode</th><th>Frequency A/B</th><th>Δ</th><th>Ratio</th></tr></thead><tbody id="analysisModeTable"></tbody></table></div></section>
+        <section class="panel chart-panel"><h3>Ensemble interval field</h3><div class="table-wrap"><table><thead><tr><th>Pair</th><th>Hz</th><th>Interval</th><th>Offset</th></tr></thead><tbody id="analysisChordTable"></tbody></table></div></section>
+        <div class="note-callout"><strong>Model boundary.</strong> Spatial shapes use circular Bessel-mode basis functions. Frequency dispersion interpolates from membrane-like to plate-like scaling; this is a controllable modal instrument model, not a finite-element reconstruction of a specific bronze gong. The paired-mode split is deliberately set in absolute hertz. Real gongs can also produce ombak through clustered asymmetric modes and nonlinear coupling.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer"><span>OMBAK / MODAL STUDIES · standalone browser instrument</span><span>Audio starts after the first user gesture · headphones recommended</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+(() => {
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+  const fmt = (v,d=1) => Number(v).toFixed(d);
+  const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let idCounter = 10;
+  let labSelectedMode = 0;
+  let analysisTarget = 'all';
+  let toastTimer = 0;
+
+  // Circular Bessel roots are used as a spatial basis; the dispersion exponent
+  // is independently varied between membrane-like (1) and plate-like (2).
+  const MODE_DEFS = [
+    {m:0,n:1,root:2.4048256,axis:0,name:'(0,1) radial fundamental'},
+    {m:1,n:1,root:3.8317060,axis:0,name:'(1,1) first asymmetric · X'},
+    {m:1,n:1,root:3.8317060,axis:Math.PI/2,name:'(1,1) first asymmetric · Y'},
+    {m:2,n:1,root:5.1356223,axis:0,name:'(2,1) two-diameter · X'},
+    {m:2,n:1,root:5.1356223,axis:Math.PI/4,name:'(2,1) two-diameter · diagonal'},
+    {m:0,n:2,root:5.5200781,axis:0,name:'(0,2) second radial'},
+    {m:3,n:1,root:6.3801619,axis:0,name:'(3,1) three-diameter · X'},
+    {m:3,n:1,root:6.3801619,axis:Math.PI/6,name:'(3,1) three-diameter · rotated'},
+    {m:1,n:2,root:7.0155867,axis:0,name:'(1,2) asymmetric · radial 2'},
+    {m:1,n:2,root:7.0155867,axis:Math.PI/2,name:'(1,2) asymmetric · radial 2 / Y'},
+    {m:4,n:1,root:7.5883424,axis:0,name:'(4,1) four-diameter'},
+    {m:2,n:2,root:8.4172441,axis:0,name:'(2,2) two-diameter · radial 2'},
+    {m:0,n:3,root:8.6537279,axis:0,name:'(0,3) third radial'},
+    {m:3,n:2,root:9.7610231,axis:0,name:'(3,2) three-diameter · radial 2'},
+    {m:1,n:3,root:10.1734681,axis:0,name:'(1,3) asymmetric · radial 3'},
+    {m:2,n:3,root:11.6198412,axis:Math.PI/4,name:'(2,3) two-diameter · radial 3'}
+  ];
+  const ROOT0 = MODE_DEFS[0].root;
+  const GRID_N = 76;
+  const shapeCache = new Map();
+
+  function besselJ(m,x){
+    // Integer-order series, stable for this small modal range (x <= ~12).
+    let term = Math.pow(x/2,m) / factorial(m);
+    let sum = term;
+    for(let k=1;k<42;k++){
+      term *= -(x*x/4)/(k*(k+m));
+      sum += term;
+      if(Math.abs(term) < 1e-10) break;
+    }
+    return sum;
+  }
+  function factorial(n){let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+  function modeShape(def,x,y){
+    const r=Math.hypot(x,y);
+    if(r>1) return 0;
+    const radial=besselJ(def.m,def.root*r);
+    const angular=def.m===0?1:Math.cos(def.m*Math.atan2(y,x)-def.axis);
+    return radial*angular/def.norm;
+  }
+  function withNorm(def){
+    let max=0;
+    for(let i=0;i<=300;i++){
+      const r=i/300;
+      const v=Math.abs(besselJ(def.m,def.root*r));
+      if(v>max)max=v;
+    }
+    return {...def,norm:max||1};
+  }
+  const MODES = MODE_DEFS.map(withNorm);
+
+  function makePad(name,f0,beat=6,stiff=.85,decay=2.2,brightness=.7){
+    return {id:'pad_'+(idCounter++),name,f0,beat,stiff,decay,brightness,trims:Array(MODES.length).fill(0)};
+  }
+  let labPad = makePad('New bronze plate',164.8,6,.85,2.2,.7);
+  let setPads = [
+    makePad('Low plate',110,6,.91,2.7,.64),
+    makePad('Mid-low plate',146.8,6,.88,2.35,.72),
+    makePad('Mid-high plate',176.4,6,.82,2.1,.78),
+    makePad('High plate',220,6,.79,1.8,.82)
+  ];
+
+  function modeInfo(pad,index){
+    const def=MODES[index];
+    const dispersion=1+pad.stiff*.94;
+    const ratio=Math.pow(def.root/ROOT0,dispersion);
+    const centre=pad.f0*ratio*Math.pow(2,(pad.trims[index]||0)/1200);
+    // The pair is separated by ΔHz at the fundamental; corresponding higher modes
+    // inherit the same relative structural detuning, so their beat gaps scale by ratio.
+    const gap=pad.beat*ratio;
+    return {def,ratio,centre,a:Math.max(8,centre-gap/2),b:centre+gap/2,gap};
+  }
+  function getShapes(pad){
+    if(shapeCache.has(pad.id))return shapeCache.get(pad.id);
+    const shapes=MODES.map(def=>{
+      const a=new Float32Array(GRID_N*GRID_N);
+      for(let j=0;j<GRID_N;j++){
+        const y=2*j/(GRID_N-1)-1;
+        for(let i=0;i<GRID_N;i++){
+          const x=2*i/(GRID_N-1)-1;
+          a[j*GRID_N+i]=modeShape(def,x,y);
+        }
+      }
+      return a;
+    });
+    shapeCache.set(pad.id,shapes);
+    return shapes;
+  }
+  function pitchName(freq){
+    const midi=69+12*Math.log2(freq/440);
+    const nearest=Math.round(midi);
+    const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+    return names[(nearest%12+12)%12]+(Math.floor(nearest/12)-1);
+  }
+  const INTERVALS=['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th','tritone','perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave'];
+  function intervalName(cents){
+    const semis=Math.round(cents/100);
+    if(semis<0)return 'descending '+intervalName(-cents);
+    if(semis===0)return 'unison';
+    const octaves=Math.floor(semis/12),degree=semis%12;
+    if(octaves===0)return INTERVALS[degree]||(`${semis} semitones`);
+    if(degree===0)return octaves===1?'octave':`${octaves} octaves`;
+    return `${octaves} octave${octaves===1?'':'s'} + ${INTERVALS[degree]||degree+' semitones'}`;
+  }
+  function harmonicDeviation(ratio){
+    const nearest=Math.max(1,Math.round(ratio));
+    return 1200*Math.log2(ratio/nearest);
+  }
+  function showToast(message){
+    const el=$('#toast');el.textContent=message;el.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1700);
+  }
+
+  class ModalAudio {
+    constructor(){this.ctx=null;this.node=null;this.states=new Map();this.activeIds=new Set();this.sampleRate=44100;this.ready=false;}
+    ensure(){
+      if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume();return;}
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC){showToast('Web Audio is unavailable in this browser');return;}
+      this.ctx=new AC();this.sampleRate=this.ctx.sampleRate;
+      this.node=this.ctx.createScriptProcessor(512,1,2);
+      this.node.onaudioprocess=e=>this.process(e);
+      const gain=this.ctx.createGain();gain.gain.value=.9;
+      // A silent input keeps ScriptProcessor callbacks flowing on browsers that
+      // suspend zero-input processors; the instrument synthesis is generated here.
+      this.silentOsc=this.ctx.createOscillator();this.silentGain=this.ctx.createGain();
+      this.silentGain.gain.value=0;this.silentOsc.connect(this.silentGain);this.silentGain.connect(this.node);
+      this.silentOsc.start();
+      this.node.connect(gain);gain.connect(this.ctx.destination);
+      this.ready=true;$('#audioStatus').textContent='AUDIO ACTIVE';
+    }
+    sync(pad){
+      let s=this.states.get(pad.id);
+      if(!s){
+        s={pad,modes:MODES.map(()=>({q1a:0,q2a:0,q1b:0,q2b:0,kicka:0,kickb:0})),touches:new Map(),coeffs:[]};
+        this.states.set(pad.id,s);
+      }
+      s.pad=pad;
+      return s;
+    }
+    setActive(pads){
+      this.activeIds=new Set(pads.map(p=>p.id));
+      for(const p of pads)this.sync(p);
+    }
+    strike(pad,x,y,velocity=.72){
+      this.ensure();const s=this.sync(pad);const shapes=MODES;
+      const vel=clamp(velocity,.08,1)*pad.brightness;
+      for(let i=0;i<shapes.length;i++){
+        const shape=modeShape(shapes[i],x,y);
+        const info=modeInfo(pad,i);
+        // A broad mallet excites low modes more strongly; harder strikes brighten it.
+        const spectral=1/(1+Math.pow(info.centre/(750+pad.brightness*1500),1.05));
+        const impulse=vel*shape*spectral*.52;
+        s.modes[i].kicka+=impulse;
+        s.modes[i].kickb+=impulse;
+      }
+    }
+    touch(pad,pointerId,x,y,pressure=.6){
+      const s=this.sync(pad);s.touches.set(pointerId,{x,y,pressure:clamp(pressure,.08,1)});
+    }
+    moveTouch(pad,pointerId,x,y,pressure=.6){
+      const s=this.states.get(pad.id);if(s&&s.touches.has(pointerId))s.touches.set(pointerId,{x,y,pressure:clamp(pressure,.08,1)});
+    }
+    release(pad,pointerId){const s=this.states.get(pad.id);if(s)s.touches.delete(pointerId);}
+    getState(pad){return this.states.get(pad.id)||null;}
+    process(event){
+      const left=event.outputBuffer.getChannelData(0),right=event.outputBuffer.getChannelData(1);
+      left.fill(0);right.fill(0);
+      const live=[];
+      for(const id of this.activeIds){const s=this.states.get(id);if(s)live.push(s);}
+      const sr=this.sampleRate, len=left.length;
+      for(let p=0;p<live.length;p++){
+        const s=live[p],pad=s.pad;
+        const damping=new Float32Array(MODES.length);
+        if(s.touches.size){
+          for(const touch of s.touches.values()){
+            const r=Math.min(1,Math.hypot(touch.x,touch.y));
+            // Deliberately stronger toward the rim; modal nodes remain lightly coupled.
+            const edge=.035+.965*Math.pow(r,2.55);
+            for(let m=0;m<MODES.length;m++){
+              const def=MODES[m],sh=modeShape(def,touch.x,touch.y),eps=.012;
+              // Displacement couples at antinodes; local slope also couples at a fixed rim
+              // where displacement itself approaches zero. This keeps edge damping strong.
+              const sx=(modeShape(def,touch.x+eps,touch.y)-modeShape(def,touch.x-eps,touch.y))/(2*eps);
+              const sy=(modeShape(def,touch.x,touch.y+eps)-modeShape(def,touch.x,touch.y-eps))/(2*eps);
+              const slope=clamp(Math.hypot(sx,sy)*.22,0,1);
+              const modalCoupling=.10+.58*sh*sh+.62*slope*slope;
+              damping[m]+=touch.pressure*edge*modalCoupling;
+            }
+          }
+        }
+        const coeff=[];
+        for(let m=0;m<MODES.length;m++){
+          const inf=modeInfo(pad,m);
+          const tau=pad.decay*Math.pow(Math.max(.5,inf.centre/pad.f0),-.20);
+          const baseRate=3.1/Math.max(.15,tau);
+          const contactRate=Math.min(42,damping[m]*31);
+          const ra=Math.exp(-(baseRate+contactRate)/sr);
+          const rb=ra*ra;
+          const wa=2*Math.PI*inf.a/sr, wb=2*Math.PI*inf.b/sr;
+          const weight=.105/Math.sqrt(1+m*.48);
+          coeff.push({aa:2*ra*Math.cos(wa),ba:-rb,ab:2*ra*Math.cos(wb),bb:-rb,weight});
+        }
+        s.coeffs=coeff;
+      }
+      for(let n=0;n<len;n++){
+        let mixL=0,mixR=0;
+        for(let p=0;p<live.length;p++){
+          const s=live[p],coeff=s.coeffs;let v=0;
+          for(let m=0;m<MODES.length;m++){
+            const q=s.modes[m],c=coeff[m];
+            const na=c.aa*q.q1a+c.ba*q.q2a+q.kicka;
+            const nb=c.ab*q.q1b+c.bb*q.q2b+q.kickb;
+            q.kicka=0;q.kickb=0;
+            q.q2a=q.q1a;q.q1a=na;q.q2b=q.q1b;q.q1b=nb;
+            v+=(na+nb)*c.weight;
+          }
+          // Gentle saturation prevents a dense multi-pad cluster from clipping.
+          v=Math.tanh(v*2.15)*.36;
+          const pan=live.length===1?0:(p/(live.length-1)*1.2-.6);
+          mixL+=v*Math.sqrt((1-pan)*.5);mixR+=v*Math.sqrt((1+pan)*.5);
+        }
+        left[n]=Math.tanh(mixL*1.65);right[n]=Math.tanh(mixR*1.65);
+      }
+    }
+  }
+  const audio=new ModalAudio();
+
+  class FieldRenderer{
+    constructor(canvas){
+      this.canvas=canvas;this.gl=null;this.ctx2d=null;this.texture=null;this.program=null;this.field=new Float32Array(GRID_N*GRID_N);this.texData=new Uint8Array(GRID_N*GRID_N);this.ready=false;
+      this.init();
+    }
+    shader(gl,type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+    init(){
+      const gl=this.canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:false});
+      if(!gl){this.ctx2d=this.canvas.getContext('2d');return;}
+      try{
+        const vs=`#version 300 es\nin vec2 aPos;out vec2 vUv;void main(){vUv=aPos*.5+.5;gl_Position=vec4(aPos,0.,1.);}`;
+        const fs=`#version 300 es\nprecision highp float;in vec2 vUv;uniform sampler2D uField;uniform float uTime;out vec4 outColor;\nvoid main(){vec2 p=(vUv-.5)*2.;float r=length(p);if(r>1.0){outColor=vec4(.025,.038,.041,1.);return;}float v=texture(uField,vUv).r*2.-1.;float a=abs(v);vec3 warm=vec3(.93,.51,.22);vec3 cool=vec3(.16,.68,.72);vec3 deep=vec3(.025,.075,.09);vec3 col=mix(deep,v>=0.?warm:cool,smoothstep(.025,.92,a));float node=1.-smoothstep(.005,.045,a);col=mix(col,vec3(.76,.86,.79),node*.62);float rings=sin(r*43.+uTime*.22)*.018;col+=rings;float ringGrid=1.-smoothstep(.008,.025,abs(fract(r*8.)-.5));col+=vec3(.11,.15,.13)*ringGrid*.15;float rim=smoothstep(.91,.995,r);col=mix(col,vec3(.63,.43,.22),rim*.75);float inner=1.-smoothstep(.84,.9,r);col+=vec3(.09,.12,.1)*inner*.12;outColor=vec4(col,1.);}`;
+        const program=gl.createProgram();gl.attachShader(program,this.shader(gl,gl.VERTEX_SHADER,vs));gl.attachShader(program,this.shader(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);
+        if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+        this.program=program;gl.useProgram(program);
+        const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+        const loc=gl.getAttribLocation(program,'aPos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+        this.texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,GRID_N,GRID_N,0,gl.RED,gl.UNSIGNED_BYTE,this.texData);
+        gl.uniform1i(gl.getUniformLocation(program,'uField'),0);this.uTime=gl.getUniformLocation(program,'uTime');
+        this.gl=gl;this.ready=true;
+      }catch(err){console.warn('WebGL renderer fallback:',err);this.gl=null;this.ctx2d=this.canvas.getContext('2d');}
+    }
+    resize(){
+      const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(2,Math.round(this.canvas.clientWidth*dpr)),h=Math.max(2,Math.round(this.canvas.clientHeight*dpr));
+      if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}
+    }
+    draw(field,time){
+      this.resize();
+      if(this.gl){const gl=this.gl;gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.useProgram(this.program);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);for(let i=0;i<field.length;i++)this.texData[i]=Math.round((clamp(field[i],-1,1)*.5+.5)*255);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GRID_N,GRID_N,gl.RED,gl.UNSIGNED_BYTE,this.texData);gl.uniform1f(this.uTime,time);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+      else if(this.ctx2d)this.drawFallback(field);
+    }
+    dispose(){if(this.gl){const ext=this.gl.getExtension('WEBGL_lose_context');if(ext)ext.loseContext();}this.gl=null;}
+    drawFallback(field){
+      const c=this.ctx2d,w=this.canvas.width,h=this.canvas.height;if(!w||!h)return;
+      c.fillStyle='#10191d';c.fillRect(0,0,w,h);const size=Math.min(w,h),ox=(w-size)/2,oy=(h-size)/2;
+      const img=c.createImageData(GRID_N,GRID_N);
+      for(let i=0;i<field.length;i++){
+        const v=field[i],a=Math.abs(v),t=clamp(a,0,1),k=i*4;
+        img.data[k]=v>=0?45+185*t:20+30*t;img.data[k+1]=v>=0?36+95*t:72+150*t;img.data[k+2]=v>=0?20+30*t:76+150*t;img.data[k+3]=255;
+      }
+      const tmp=document.createElement('canvas');tmp.width=GRID_N;tmp.height=GRID_N;tmp.getContext('2d').putImageData(img,0,0);c.save();c.beginPath();c.arc(w/2,h/2,size*.49,0,Math.PI*2);c.clip();c.imageSmoothingEnabled=true;c.translate(0,h);c.scale(1,-1);c.drawImage(tmp,ox,oy,size,size);c.restore();c.strokeStyle='#bd9862';c.lineWidth=Math.max(1,size*.009);c.beginPath();c.arc(w/2,h/2,size*.49,0,Math.PI*2);c.stroke();
+    }
+  }
+
+  const renderers=new Map();
+  function registerCanvas(canvas,id){const r=new FieldRenderer(canvas);renderers.set(id,r);return r;}
+  const labRenderer=registerCanvas($('#labCanvas'),'lab');
+  function bindTouchSurface(canvas,getPad){
+    const active=new Map();
+    const point=e=>{
+      const rect=canvas.getBoundingClientRect();
+      let x=((e.clientX-rect.left)/rect.width-.5)*2;
+      let y=(.5-(e.clientY-rect.top)/rect.height)*2;
+      const rr=Math.hypot(x,y);if(rr>.985){x*=.985/rr;y*=.985/rr;}
+      return {x,y};
+    };
+    const finish=e=>{
+      const pad=getPad();if(!pad)return;
+      if(active.has(e.pointerId)){audio.release(pad,e.pointerId);active.delete(e.pointerId);}
+    };
+    canvas.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      e.preventDefault();const pad=getPad();if(!pad)return;
+      const p=point(e),pressure=e.pressure>0?e.pressure:.62;
+      try{canvas.setPointerCapture(e.pointerId);}catch(_){ }
+      active.set(e.pointerId,p);audio.strike(pad,p.x,p.y,Math.max(.28,pressure));audio.touch(pad,e.pointerId,p.x,p.y,pressure);
+      $('#audioStatus').textContent='AUDIO ACTIVE';
+    },{passive:false});
+    canvas.addEventListener('pointermove',e=>{
+      if(!active.has(e.pointerId))return;const pad=getPad();if(!pad)return;
+      const p=point(e),pressure=e.pressure>0?e.pressure:.62;active.set(e.pointerId,p);audio.moveTouch(pad,e.pointerId,p.x,p.y,pressure);
+    },{passive:false});
+    canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);canvas.addEventListener('lostpointercapture',finish);
+  }
+  bindTouchSurface($('#labCanvas'),()=>labPad);
+
+  function updateActivePads(){audio.setActive([labPad,...setPads]);}
+  function staticOrLiveField(pad,renderer,modeIndex=0){
+    const field=renderer.field,shapes=getShapes(pad),state=audio.getState(pad);
+    let energy=0;
+    if(state){for(const m of state.modes)energy+=Math.abs(m.q1a)+Math.abs(m.q1b)+Math.abs(m.q2a)+Math.abs(m.q2b);}
+    if(energy>.00002){
+      let max=0;
+      for(let i=0;i<field.length;i++){
+        let v=0;
+        for(let m=0;m<MODES.length;m++){
+          const q=state.modes[m];v+=(q.q1a+q.q1b)*shapes[m][i];
+        }
+        field[i]=v;if(Math.abs(v)>max)max=Math.abs(v);
+      }
+      if(max>1e-12){const scale=1/max;for(let i=0;i<field.length;i++)field[i]=clamp(field[i]*scale,-1,1);}
+    }else{
+      const shape=shapes[clamp(modeIndex,0,shapes.length-1)];field.set(shape);
+    }
+    return field;
+  }
+
+  function renderLabModeRows(){
+    const list=$('#modeList');list.innerHTML='';
+    MODES.forEach((m,i)=>{
+      const info=modeInfo(labPad,i),row=document.createElement('div');row.className='mode-row'+(i===labSelectedMode?' selected':'');row.dataset.index=i;
+      const label=`m${m.m} · n${m.n}${m.m?` · ${m.axis===0?'X':'rotated'}`:''}`;
+      row.innerHTML=`<span class="mode-index">${String(i+1).padStart(2,'0')}</span><span class="mode-title">${esc(label)}</span><span class="mode-hz">${fmt(info.centre,1)} Hz</span><input aria-label="Mode ${i+1} tuning trim in cents" type="range" min="-100" max="100" step="1" value="${labPad.trims[i]||0}">`;
+      row.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;labSelectedMode=i;renderLabModeRows();updateLabDisplay();});
+      const slider=$('input',row);slider.addEventListener('input',()=>{labPad.trims[i]=Number(slider.value);audio.sync(labPad);updateLabDisplay();});
+      list.appendChild(row);
+    });
+  }
+  function updateLabInputs(){
+    $('#labName').value=labPad.name;$('#labF0').value=labPad.f0;$('#labOmbak').value=labPad.beat;$('#labStiff').value=labPad.stiff*100;$('#labDecay').value=labPad.decay;$('#labBright').value=labPad.brightness;
+    updateLabReadouts();
+  }
+  function updateLabReadouts(){
+    $('#f0Out').textContent=fmt(labPad.f0,1)+' Hz';$('#ombakOut').textContent=fmt(labPad.beat,1)+' Hz';$('#stiffOut').textContent=Math.round(labPad.stiff*100)+'%';$('#decayOut').textContent=fmt(labPad.decay,2)+' s';$('#brightOut').textContent=fmt(labPad.brightness,2);
+    $$('.mode-row').forEach(row=>{const i=Number(row.dataset.index),hz=$('.mode-hz',row),sl=$('input',row);if(hz)hz.textContent=fmt(modeInfo(labPad,i).centre,1)+' Hz';if(sl&&Number(sl.value)!==(labPad.trims[i]||0))sl.value=labPad.trims[i]||0;});
+  }
+  function updateLabDisplay(){
+    const i=labSelectedMode,info=modeInfo(labPad,i),m=info.def;
+    $('#modeKind').textContent=`MODE ${String(i+1).padStart(2,'0')} · ${m.m===0?'AXISYMMETRIC':'ASYMMETRIC'} FIELD`;
+    $('#modeName').textContent=m.name;
+    $('#modeDescription').textContent=`Angular order m=${m.m}, radial family n=${m.n}. Local mode displacement controls strike coupling and contact damping; nodal lines have near-zero coupling.`;
+    $('#modeA').textContent=fmt(info.a,2)+' Hz';$('#modeB').textContent=fmt(info.b,2)+' Hz';
+    $('#modePeriod').textContent=info.gap>0?fmt(1000/info.gap,1)+' ms':'∞';
+    $('#modeRatio').textContent=fmt(info.ratio,3)+'×';$('#selectedRatio').textContent=fmt(info.ratio,4);
+    const dev=harmonicDeviation(info.ratio);$('#harmonicDev').textContent=(dev>0?'+':'')+fmt(dev,1)+' cents';
+    $('#angularOrder').textContent='m = '+m.m;$('#radialOrder').textContent='n = '+m.n;
+    renderLabTable();drawBeatEnvelope($('#labBeatCanvas'),modeInfo(labPad,labSelectedMode).gap,performance.now()/1000,1.5);
+    audio.sync(labPad);updateActivePads();
+  }
+  function renderLabTable(){
+    const body=$('#labModeTable');body.innerHTML='';
+    MODES.forEach((m,i)=>{
+      const inf=modeInfo(labPad,i),tr=document.createElement('tr');tr.className='mode-click'+(i===labSelectedMode?' active':'');tr.innerHTML=`<td>${String(i+1).padStart(2,'0')}</td><td>m${m.m} / n${m.n}</td><td>${fmt(inf.centre,2)} Hz</td><td>${fmt(inf.a,2)}</td><td>${fmt(inf.b,2)}</td><td>${fmt(inf.ratio,3)}×</td><td>${(labPad.trims[i]||0)>0?'+':''}${labPad.trims[i]||0}¢</td>`;
+      tr.addEventListener('click',()=>{labSelectedMode=i;renderLabModeRows();updateLabDisplay();});body.appendChild(tr);
+    });
+  }
+  function drawBeatEnvelope(canvas,beat,time,duration=1){
+    if(!canvas)return;const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(2,Math.round(canvas.clientWidth*dpr)),h=Math.max(2,Math.round(canvas.clientHeight*dpr));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    const c=canvas.getContext('2d');c.clearRect(0,0,w,h);c.fillStyle='#10191d';c.fillRect(0,0,w,h);
+    const l=32*dpr,r=w-9*dpr,top=10*dpr,bottom=h-20*dpr;
+    c.strokeStyle='#2c3d41';c.lineWidth=1*dpr;c.beginPath();for(let j=0;j<3;j++){const y=top+(bottom-top)*j/2;c.moveTo(l,y);c.lineTo(r,y);}c.stroke();
+    c.fillStyle='#809497';c.font=`${9*dpr}px system-ui`;c.fillText('1',7*dpr,top+3*dpr);c.fillText('0',7*dpr,bottom+3*dpr);
+    c.strokeStyle='#d5a65f';c.lineWidth=2*dpr;c.beginPath();
+    for(let i=0;i<=Math.floor(r-l);i++){
+      const t=i/(r-l)*duration,env=.5+.5*Math.cos(2*Math.PI*beat*t+time*0.35);const x=l+i,y=bottom-env*(bottom-top);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+    }c.stroke();
+    c.fillStyle='#83989a';c.fillText(`${fmt(beat,1)} beats/s`,r-70*dpr,h-4*dpr);
+  }
+
+  function renderSet(){
+    const grid=$('#setGrid');
+    for(const [id,r] of Array.from(renderers.entries())){if(id!=='lab'){r.dispose();renderers.delete(id);}}
+    grid.innerHTML='';
+    if(!setPads.length){grid.innerHTML='<div class="empty-state"><strong>The ensemble is empty</strong>Build a resonator in Pad Lab, then add it to the ensemble.</div>';}
+    setPads.forEach((pad,index)=>{
+      const card=document.createElement('article');card.className='panel set-card';card.dataset.id=pad.id;
+      card.innerHTML=`<div class="set-card-head"><strong title="${esc(pad.name)}">${esc(pad.name)}</strong><button class="remove" title="Remove pad" aria-label="Remove ${esc(pad.name)}">×</button></div><div class="set-canvas-wrap"><div class="pad-canvas-wrap"><canvas class="pad-canvas" aria-label="Play ${esc(pad.name)}"></canvas></div><div class="pad-hint">MULTITOUCH SURFACE</div><div class="set-name">${pitchName(pad.f0)} · ${fmt(pad.f0,1)} Hz</div></div><div class="set-card-foot"><span>Δ <b>${fmt(pad.beat,1)} Hz</b></span><button class="edit">OPEN IN LAB ↗</button></div>`;
+      grid.appendChild(card);
+      const canvas=$('canvas',card);registerCanvas(canvas,pad.id);bindTouchSurface(canvas,()=>setPads.find(p=>p.id===pad.id));
+      $('.remove',card).addEventListener('click',()=>{setPads=setPads.filter(p=>p.id!==pad.id);shapeCache.delete(pad.id);renderSet();updateActivePads();renderAnalysis();});
+      $('.edit',card).addEventListener('click',()=>{labPad={...pad,id:'pad_'+(idCounter++),trims:pad.trims.slice()};labSelectedMode=0;updateLabInputs();renderLabModeRows();updateLabDisplay();switchTab('lab');showToast('Copied '+pad.name+' into Pad Lab');});
+    });
+    $('#padCount').textContent=String(setPads.length).padStart(2,'0')+' PADS';
+    renderEnsembleIntervals();updateActivePads();
+  }
+  function renderEnsembleIntervals(){
+    const el=$('#ensembleIntervals');el.innerHTML='';
+    if(setPads.length<2){el.innerHTML='<div class="info-line"><span>Need at least two pads</span><b>—</b></div>';return;}
+    const root=setPads[0];
+    for(let i=1;i<setPads.length;i++){
+      const p=setPads[i],cents=1200*Math.log2(p.f0/root.f0),nearest=Math.round(cents/100)*100,offset=cents-nearest;
+      const div=document.createElement('div');div.className='info-line';div.innerHTML=`<span>${esc(root.name)} → ${esc(p.name)}</span><b>${fmt(cents,1)}¢ · ${intervalName(cents)} (${offset>=0?'+':''}${fmt(offset,1)}¢)</b>`;el.appendChild(div);
+    }
+  }
+
+  function renderAnalysisSelect(){
+    const sel=$('#analysisPadSelect');const keep=analysisTarget;sel.innerHTML='<option value="all">Whole ensemble · fundamentals</option>'+setPads.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    if(setPads.some(p=>p.id===keep))sel.value=keep;else sel.value='all';analysisTarget=sel.value;
+  }
+  function renderAnalysis(){
+    renderAnalysisSelect();const pad=setPads.find(p=>p.id===analysisTarget)||null;
+    $('#analysisTargetName').textContent=pad?`${fmt(pad.f0,2)} Hz · ${pitchName(pad.f0)}`:`${setPads.length} active resonators`;
+    const tbody=$('#analysisModeTable');tbody.innerHTML='';
+    if(pad){MODES.forEach((m,i)=>{const inf=modeInfo(pad,i),tr=document.createElement('tr');tr.innerHTML=`<td>${i+1} · m${m.m}n${m.n}</td><td>${fmt(inf.a,1)} / ${fmt(inf.b,1)} Hz</td><td>${fmt(inf.gap,1)} Hz</td><td>${fmt(inf.ratio,3)}×</td>`;tbody.appendChild(tr);});}
+    else{tbody.innerHTML='<tr><td colspan="4">Select an individual pad to inspect all of its modal partials.</td></tr>';}
+    const cb=$('#analysisChordTable');cb.innerHTML='';
+    if(setPads.length<2)cb.innerHTML='<tr><td colspan="4">Add another pad to compare ensemble intervals.</td></tr>';
+    else{
+      for(let i=0;i<setPads.length;i++)for(let j=i+1;j<setPads.length;j++){
+        const a=setPads[i],b=setPads[j],cents=1200*Math.log2(b.f0/a.f0),near=Math.round(cents/100)*100,off=cents-near;
+        const tr=document.createElement('tr');tr.innerHTML=`<td>${esc(a.name)} / ${esc(b.name)}</td><td>${fmt(a.f0,1)} / ${fmt(b.f0,1)}</td><td>${intervalName(cents)} · ${fmt(cents,1)}¢</td><td>${off>=0?'+':''}${fmt(off,1)}¢</td>`;cb.appendChild(tr);
+      }
+    }
+    const beat=pad?pad.beat:(setPads[0]?.beat||0);
+    $('#beatExplanation').textContent=beat>0?`At Δf = ${fmt(beat,1)} Hz, the two-partner amplitude envelope repeats every ${fmt(1/beat,3)} s. The audio pair is separated by this absolute frequency gap; it is not a cents-based chorus.`:'The paired modes are in unison (Δf = 0 Hz), so this pair has no beating envelope.';
+    drawSpectrum($('#spectrumCanvas'),pad);
+    drawBeatEnvelope($('#analysisBeatCanvas'),beat,performance.now()/1000,1.5);
+  }
+  function drawSpectrum(canvas,pad){
+    const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(2,Math.round(canvas.clientWidth*dpr)),h=Math.max(2,Math.round(canvas.clientHeight*dpr));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    const c=canvas.getContext('2d');c.clearRect(0,0,w,h);c.fillStyle='#10191d';c.fillRect(0,0,w,h);
+    const l=42*dpr,r=w-12*dpr,t=12*dpr,b=h-27*dpr,minF=45,maxF=6000;
+    c.font=`${9*dpr}px system-ui`;c.strokeStyle='#2c3d41';c.fillStyle='#819699';c.lineWidth=1*dpr;
+    for(let f=50;f<=5000;){const x=l+(Math.log(f/minF)/Math.log(maxF/minF))*(r-l);c.beginPath();c.moveTo(x,t);c.lineTo(x,b);c.stroke();c.fillText(f>=1000?(f/1000)+'k':String(f),x-9*dpr,h-9*dpr);f*=f<100?2:f<1000?2:2;}
+    c.beginPath();c.moveTo(l,b);c.lineTo(r,b);c.stroke();
+    const items=[];
+    if(pad){for(let i=0;i<MODES.length;i++){const m=modeInfo(pad,i),amp=1/Math.sqrt(1+i*.48);items.push({f:m.a,amp,partner:0,index:i});items.push({f:m.b,amp,partner:1,index:i});}}
+    else setPads.forEach((p,idx)=>{const a=Math.max(8,p.f0-p.beat/2),b=p.f0+p.beat/2;items.push({f:a,amp:1,partner:0,index:idx});items.push({f:b,amp:1,partner:1,index:idx});});
+    for(const it of items){const x=l+(Math.log(clamp(it.f,minF,maxF)/minF)/Math.log(maxF/minF))*(r-l),y=b-it.amp*(b-t)*.88;c.strokeStyle=it.partner?'#68c3c4':'#d8a85f';c.lineWidth=(it.index===0?2.1:1.25)*dpr;c.beginPath();c.moveTo(x,b);c.lineTo(x,y);c.stroke();c.fillStyle=it.partner?'#68c3c4':'#d8a85f';c.beginPath();c.arc(x,y,2.2*dpr,0,Math.PI*2);c.fill();}
+    c.fillStyle='#9aaead';c.fillText('Hz · logarithmic',l,t+9*dpr);
+  }
+
+  function switchTab(name){
+    $$('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+    $$('.view').forEach(v=>v.classList.toggle('active',v.id===name+'View'));
+    if(name==='analysis'){renderAnalysis();}
+  }
+  $$('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+  $('#labName').addEventListener('input',e=>{labPad.name=e.target.value.slice(0,30)||'Untitled plate';});
+  const bindRange=(id,field,convert=v=>v)=>$(id).addEventListener('input',e=>{labPad[field]=convert(Number(e.target.value));updateLabReadouts();updateLabDisplay();});
+  bindRange('#labF0','f0');bindRange('#labOmbak','beat');bindRange('#labStiff','stiff',v=>v/100);bindRange('#labDecay','decay');bindRange('#labBright','brightness');
+  $('#addToSet').addEventListener('click',()=>{
+    const copy={...labPad,id:'pad_'+(idCounter++),name:labPad.name||`Plate ${setPads.length+1}`,trims:labPad.trims.slice()};
+    setPads.push(copy);shapeCache.delete(copy.id);renderSet();renderAnalysis();showToast(copy.name+' added to ensemble');
+  });
+  $('#strikeLab').addEventListener('click',()=>{audio.strike(labPad,0,.12,.8);$('#audioStatus').textContent='AUDIO ACTIVE';});
+  $('#ensembleOmbak').addEventListener('input',e=>{
+    const v=Number(e.target.value);$('#ensembleOmbakOut').textContent=fmt(v,1)+' Hz';
+    setPads.forEach(p=>p.beat=v);
+    $$('.set-card').forEach(card=>{const p=setPads.find(x=>x.id===card.dataset.id);const b=$('.set-card-foot b',card);if(p&&b)b.textContent=fmt(p.beat,1)+' Hz';});
+    updateActivePads();renderAnalysis();
+  });
+  $('#analysisPadSelect').addEventListener('change',e=>{analysisTarget=e.target.value;renderAnalysis();});
+
+  function init(){
+    updateActivePads();updateLabInputs();renderLabModeRows();updateLabDisplay();renderSet();renderAnalysis();
+    // Report the actual rendering path (all performance surfaces use the same WebGL2 renderer).
+    $('#glStatus').textContent=labRenderer.gl?'WEBGL2':'2D FALLBACK';
+  }
+  init();
+
+  let lastFrame=0;
+  function animationFrame(now){
+    const t=now/1000;
+    if(now-lastFrame>25){
+      staticOrLiveField(labPad,labRenderer,labSelectedMode);labRenderer.draw(labRenderer.field,t);
+      for(const pad of setPads){const renderer=renderers.get(pad.id);if(renderer){staticOrLiveField(pad,renderer,0);renderer.draw(renderer.field,t);}}
+      if($('#labView').classList.contains('active'))drawBeatEnvelope($('#labBeatCanvas'),modeInfo(labPad,labSelectedMode).gap,t,1.5);
+      if($('#analysisView').classList.contains('active')){
+        const p=setPads.find(x=>x.id===analysisTarget)||null;drawBeatEnvelope($('#analysisBeatCanvas'),p?p.beat:(setPads[0]?.beat||0),t,1.5);
+      }
+      lastFrame=now;
+    }
+    requestAnimationFrame(animationFrame);
+  }
+  requestAnimationFrame(animationFrame);
+  window.addEventListener('resize',()=>{drawSpectrum($('#spectrumCanvas'),setPads.find(p=>p.id===analysisTarget)||null);});
+})();
+</script>
+</body>
+</html>
