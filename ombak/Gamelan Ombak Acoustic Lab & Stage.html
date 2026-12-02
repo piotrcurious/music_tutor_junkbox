@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GAMELAN OMBAK // Inharmonic Modal Lab & Multi-Touch Stage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0d0f12',
+            panel: '#15181e',
+            panelBorder: '#242933',
+            bronze: '#d49b4b',
+            bronzeLight: '#f0c27b',
+            verdigris: '#38b2ac',
+            ember: '#e05a47',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0d0f12;
+      color: #e5e7eb;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    /* Custom metallic range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #232730;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #d49b4b;
+      border: 2px solid #0d0f12;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(212, 155, 75, 0.5);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #f0c27b;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #d49b4b;
+      border: 2px solid #0d0f12;
+      cursor: pointer;
+    }
+    .touch-stage {
+      touch-action: none;
+    }
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0f12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a303c;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans bg-obsidian text-gray-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-[#0d0f12]/95 backdrop-blur-md border-b border-panelBorder px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#d49b4b] via-[#8c5e24] to-[#2d2010] p-[1px] shadow-lg shadow-amber-900/20">
+        <div class="w-full h-full rounded-[11px] bg-[#121419] flex items-center justify-center">
+          <svg class="w-5 h-5 text-bronze" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+      <div>
+        <h1 class="font-serif text-base sm:text-lg font-bold tracking-wider text-bronzeLight leading-tight">GAMELAN OMBAK</h1>
+        <p class="text-[11px] font-mono text-gray-400 tracking-tight">INHARMONIC MODAL SYNTHESIS &amp; CHLADNI STAGE</p>
+      </div>
+    </div>
+
+    <!-- Tab Switcher -->
+    <nav class="flex items-center bg-[#15181e] p-1 rounded-xl border border-panelBorder">
+      <button id="tab-btn-lab" onclick="switchTab('lab')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-bronze text-obsidian shadow">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>1. Acoustic Lab</span>
+      </button>
+      <button id="tab-btn-stage" onclick="switchTab('stage')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-gray-400 hover:text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>2. Drum Set Stage</span>
+        <span id="stage-pad-count" class="ml-0.5 px-1.5 py-0.2 text-[10px] font-mono rounded-full bg-verdigris/20 text-verdigris border border-verdigris/40">6</span>
+      </button>
+    </nav>
+
+    <!-- Audio Engine Status & Master Controls -->
+    <div class="flex items-center gap-2">
+      <button id="btn-mute-all" onclick="stopAllVoices()" title="Silence all ringing metallophones (Tutup)" class="px-2.5 py-1.5 rounded-lg bg-[#1d222b] hover:bg-ember/20 text-gray-300 hover:text-ember border border-panelBorder text-xs font-mono transition-colors flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-ember"></span>
+        <span>TUTUP (MUTE)</span>
+      </button>
+      <div class="hidden md:flex items-center gap-2 bg-[#15181e] px-2.5 py-1 rounded-lg border border-panelBorder">
+        <span class="text-[10px] font-mono text-gray-400">GAIN</span>
+        <input id="master-gain-slider" type="range" min="0" max="1" step="0.01" value="0.75" class="w-20" oninput="setMasterGain(this.value)">
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-[#181c24] border border-bronze/50 text-bronzeLight px-4 py-2.5 rounded-xl shadow-2xl text-xs font-mono flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-verdigris animate-ping"></span>
+    <span id="toast-message">Pad added to Gamelan set</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: ACOUSTIC LAB & PAD CONSTRUCTOR                                 -->
+  <!-- ===================================================================== -->
+  <main id="view-lab" class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    
+    <!-- Left Column: Interactive WebGL Modal Pad & Acoustic Analyzers (5 cols) -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+      
+      <!-- WebGL Chladni & Eigenmode Test Pad -->
+      <div class="bg-panel border border-panelBorder rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-bronze"></span>
+              <span>Eigenmode &amp; Chladni Excitation Pad</span>
+            </h2>
+            <p class="text-[11px] text-gray-400">Tap center for symmetric <span class="font-mono text-bronze">(0,n)</span> or rim for asymmetric <span class="font-mono text-verdigris">(m,n)</span> modes. Hold to damp.</p>
+          </div>
+          <span id="lab-strike-readout" class="text-[11px] font-mono px-2 py-1 rounded bg-obsidian border border-panelBorder text-verdigris">r=0.00 θ=0°</span>
+        </div>
+
+        <!-- Interactive WebGL Canvas Wrapper -->
+        <div class="relative w-full aspect-square max-h-[380px] mx-auto rounded-2xl overflow-hidden bg-[#090a0d] border border-panelBorder shadow-inner touch-stage">
+          <canvas id="lab-webgl-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+          
+          <!-- Overlay telemetry badges -->
+          <div class="absolute top-2.5 left-2.5 pointer-events-none flex flex-col gap-1">
+            <span id="lab-badge-name" class="px-2 py-0.5 rounded bg-black/70 backdrop-blur text-xs font-serif font-bold text-bronzeLight border border-bronze/30">Bonang Barung 1</span>
+            <span id="lab-badge-freq" class="px-2 py-0.5 rounded bg-black/70 backdrop-blur text-[11px] font-mono text-gray-300">293.66 Hz • Ombak 6.2 Hz</span>
+          </div>
+          <div id="lab-damp-indicator" class="absolute bottom-2.5 right-2.5 pointer-events-none px-2 py-0.5 rounded bg-black/75 border border-ember/40 text-[11px] font-mono text-ember hidden">
+            DAMPING: 0%
+          </div>
+        </div>
+
+        <!-- Quick Strike & Mode Isolate Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-1.5">
+            <button onclick="triggerLabStrike(0.05, 0)" class="px-2.5 py-1.5 rounded-lg bg-[#1d222b] hover:bg-bronze/20 border border-panelBorder text-xs font-mono text-bronzeLight transition">Strike Center</button>
+            <button onclick="triggerLabStrike(0.68, 0.4)" class="px-2.5 py-1.5 rounded-lg bg-[#1d222b] hover:bg-verdigris/20 border border-panelBorder text-xs font-mono text-verdigris transition">Strike Off-Center</button>
+            <button onclick="triggerLabStrike(0.92, 1.2)" class="px-2.5 py-1.5 rounded-lg bg-[#1d222b] hover:bg-purple-500/20 border border-panelBorder text-xs font-mono text-purple-300 transition">Strike Rim</button>
+          </div>
+          <label class="flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer">
+            <input id="toggle-nodal-lines" type="checkbox" checked class="accent-[#d49b4b] rounded" onchange="labState.showNodalLines = this.checked">
+            <span>Chladni Nodal Lines</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Real-time FFT Spectrum & Ombak Waveform Oscilloscope -->
+      <div class="bg-panel border border-panelBorder rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-300">Acoustic Spectrum &amp; Ombak Interference</h3>
+          <span class="text-[11px] font-mono text-gray-400">Dual-Detuned Modal Pairs</span>
+        </div>
+        
+        <!-- Spectrum Canvas -->
+        <div class="relative w-full h-32 rounded-xl overflow-hidden bg-[#090b0e] border border-panelBorder">
+          <canvas id="spectrum-canvas" class="w-full h-full block"></canvas>
+          <span class="absolute top-1.5 left-2 text-[10px] font-mono text-gray-500">MODAL FFT &amp; OMBAK SPLIT PEAKS (Hz)</span>
+        </div>
+
+        <!-- Ombak Beating Oscilloscope -->
+        <div class="relative w-full h-24 rounded-xl overflow-hidden bg-[#090b0e] border border-panelBorder">
+          <canvas id="waveform-canvas" class="w-full h-full block"></canvas>
+          <span class="absolute top-1.5 left-2 text-[10px] font-mono text-gray-500">ACOUSTIC BEATING ENVELOPE (PENGUMBANG + PENGISEP)</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Column: Synthesis Parameters, Modal Matrix & Drum Set Builder (7 cols) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Top Bar: Material Presets & Pad Identity -->
+      <div class="bg-panel border border-panelBorder rounded-2xl p-4 shadow-xl flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-panelBorder pb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Metallophone &amp; Gong Synthesis Engine</h2>
+            <p class="text-xs text-gray-400">Configure Bessel eigenfrequencies, acoustic beating (<span class="italic text-bronze">ombak</span>), and alloy decay.</p>
+          </div>
+          <!-- Alloy / Instrument Presets -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-mono text-gray-400 mr-1">ALLOY:</span>
+            <button onclick="applyMaterialPreset('bronze')" class="px-2.5 py-1 rounded-lg bg-[#231d14] hover:bg-bronze/30 border border-bronze/40 text-xs font-medium text-bronzeLight transition">Perunggu Bronze</button>
+            <button onclick="applyMaterialPreset('gong')" class="px-2.5 py-1 rounded-lg bg-[#1c2026] hover:bg-amber-500/20 border border-panelBorder text-xs font-medium text-amber-200 transition">Gong Ageng</button>
+            <button onclick="applyMaterialPreset('gender')" class="px-2.5 py-1 rounded-lg bg-[#1c2026] hover:bg-verdigris/20 border border-panelBorder text-xs font-medium text-verdigris transition">Gender Wayang</button>
+            <button onclick="applyMaterialPreset('crystal')" class="px-2.5 py-1 rounded-lg bg-[#1c2026] hover:bg-sky-500/20 border border-panelBorder text-xs font-medium text-sky-300 transition">Quartz Bell</button>
+          </div>
+        </div>
+
+        <!-- Primary Macro Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Fundamental Pitch -->
+          <div class="bg-obsidian/80 p-3 rounded-xl border border-panelBorder flex flex-col gap-1.5">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-medium text-gray-300">Fundamental Frequency ($f_0$)</label>
+              <span id="val-freq" class="text-xs font-mono font-semibold text-bronzeLight">293.66 Hz (D4)</span>
+            </div>
+            <input id="ctrl-freq" type="range" min="65" max="1100" step="0.5" value="293.66" oninput="updatePadParam('freq', parseFloat(this.value))">
+            <div class="flex justify-between text-[10px] font-mono text-gray-500">
+              <span>65 Hz (Gong)</span>
+              <span>293 Hz (Bonang)</span>
+              <span>1100 Hz (Peking)</span>
+            </div>
+          </div>
+
+          <!-- Ombak Beating Rate -->
+          <div class="bg-obsidian/80 p-3 rounded-xl border border-panelBorder flex flex-col gap-1.5">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-medium text-gray-300">Ombak Beat Rate ($\Delta f$)</label>
+              <span id="val-ombak" class="text-xs font-mono font-semibold text-verdigris">6.20 Hz</span>
+            </div>
+            <input id="ctrl-ombak" type="range" min="0" max="18" step="0.1" value="6.2" oninput="updatePadParam('ombak', parseFloat(this.value))">
+            <div class="flex justify-between text-[10px] font-mono text-gray-500">
+              <span>0 Hz (Flat)</span>
+              <span>6 Hz (Balinese Shimmer)</span>
+              <span>18 Hz (Fast Flutter)</span>
+            </div>
+          </div>
+
+          <!-- Inharmonicity / Plate Stiffness -->
+          <div class="bg-obsidian/80 p-3 rounded-xl border border-panelBorder flex flex-col gap-1.5">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-medium text-gray-300">Inharmonicity / Bessel Stretch</label>
+              <span id="val-inharm" class="text-xs font-mono font-semibold text-bronzeLight">1.00x (Membrane/Boss)</span>
+            </div>
+            <input id="ctrl-inharm" type="range" min="0.5" max="1.65" step="0.01" value="1.0" oninput="updatePadParam('inharmonicity', parseFloat(this.value))">
+            <div class="flex justify-between text-[10px] font-mono text-gray-500">
+              <span>0.5x Harmonic</span>
+              <span>1.0x Circular Plate</span>
+              <span>1.65x Thick Bell</span>
+            </div>
+          </div>
+
+          <!-- Decay / Resonance Time -->
+          <div class="bg-obsidian/80 p-3 rounded-xl border border-panelBorder flex flex-col gap-1.5">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-medium text-gray-300">Resonance Sustain ($\tau$)</label>
+              <span id="val-decay" class="text-xs font-mono font-semibold text-bronzeLight">3.40 s</span>
+            </div>
+            <input id="ctrl-decay" type="range" min="0.4" max="9.0" step="0.1" value="3.4" oninput="updatePadParam('decay', parseFloat(this.value))">
+            <div class="flex justify-between text-[10px] font-mono text-gray-500">
+              <span>0.4s Dry</span>
+              <span>3.4s Bronze</span>
+              <span>9.0s Cathedral Gong</span>
+            </div>
+          </div>
+
+          <!-- Mallet Hardness / Brightness -->
+          <div class="bg-obsidian/80 p-3 rounded-xl border border-panelBorder flex flex-col gap-1.5">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-medium text-gray-300">Panggul Mallet Hardness</label>
+              <span id="val-mallet" class="text-xs font-mono font-semibold text-amber-300">0.65 (Wrapped Cord)</span>
+            </div>
+            <input id="ctrl-mallet" type="range" min="0.1" max="1.0" step="0.01" value="0.65" oninput="updatePadParam('mallet', parseFloat(this.value))">
+            <div class="flex justify-between text-[10px] font-mono text-gray-500">
+              <span>Soft Felt</span>
+              <span>Corded Wood</span>
+              <span>Hard Horn/Brass</span>
+            </div>
+          </div>
+
+          <!-- Nonlinear Boss Bloom / Pitch Glide -->
+          <div class="bg-obsidian/80 p-3 rounded-xl border border-panelBorder flex flex-col gap-1.5">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-medium text-gray-300">Gong Boss Pitch Bloom</label>
+              <span id="val-bloom" class="text-xs font-mono font-semibold text-purple-300">+18 cents</span>
+            </div>
+            <input id="ctrl-bloom" type="range" min="-40" max="60" step="1" value="18" oninput="updatePadParam('bloom', parseFloat(this.value))">
+            <div class="flex justify-between text-[10px] font-mono text-gray-500">
+              <span>-40c Tension Drop</span>
+              <span>0c Linear</span>
+              <span>+60c Gong Swell</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Physical Vibrational Modes (Eigenmodes) Matrix -->
+      <div class="bg-panel border border-panelBorder rounded-2xl p-4 shadow-xl flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Physical Vibrational Modes $(m, n)$ &amp; Chord Voicing</h3>
+            <p class="text-xs text-gray-400">Tune each spatial Bessel eigenmode's amplitude, ratio offset, and decay. Click a mode badge to audition it solo.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="applyChordVoicing('bessel')" class="px-2 py-1 rounded bg-obsidian hover:bg-bronze/20 border border-panelBorder text-[11px] font-mono text-gray-300">Natural Bessel</button>
+            <button onclick="applyChordVoicing('pelog')" class="px-2 py-1 rounded bg-obsidian hover:bg-verdigris/20 border border-panelBorder text-[11px] font-mono text-verdigris">Pelog Chord</button>
+            <button onclick="applyChordVoicing('slendro')" class="px-2 py-1 rounded bg-obsidian hover:bg-amber-500/20 border border-panelBorder text-[11px] font-mono text-amber-300">Slendro Fifths</button>
+          </div>
+        </div>
+
+        <div id="modes-matrix-container" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Add / Update Pad in Drum Set Constructor Bar -->
+      <div class="bg-gradient-to-r from-[#1a1d24] via-[#1f1b16] to-[#1a1d24] border border-bronze/40 rounded-2xl p-4 shadow-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 flex-1">
+          <div class="flex flex-col gap-1 flex-1 min-w-[150px]">
+            <label class="text-[10px] font-mono uppercase text-bronzeLight">Drum Pad Label</label>
+            <input id="pad-name-input" type="text" value="Bonang Barung 1" maxlength="22" class="bg-obsidian border border-panelBorder focus:border-bronze rounded-lg px-3 py-1.5 text-sm text-white outline-none font-medium" placeholder="e.g. Kempul 5">
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="text-[10px] font-mono uppercase text-gray-400">Finish</label>
+            <div class="flex items-center gap-1.5 bg-obsidian px-2.5 py-1.5 rounded-lg border border-panelBorder">
+              <button type="button" onclick="selectPadColor('#d49b4b')" class="w-5 h-5 rounded-full bg-[#d49b4b] ring-2 ring-white/80 color-swatch" data-color="#d49b4b" title="Burnished Bronze"></button>
+              <button type="button" onclick="selectPadColor('#38b2ac')" class="w-5 h-5 rounded-full bg-[#38b2ac] opacity-70 hover:opacity-100 color-swatch" data-color="#38b2ac" title="Oxidized Verdigris"></button>
+              <button type="button" onclick="selectPadColor('#c96a4b')" class="w-5 h-5 rounded-full bg-[#c96a4b] opacity-70 hover:opacity-100 color-swatch" data-color="#c96a4b" title="Tempered Copper"></button>
+              <button type="button" onclick="selectPadColor('#94a3b8')" class="w-5 h-5 rounded-full bg-[#94a3b8] opacity-70 hover:opacity-100 color-swatch" data-color="#94a3b8" title="Cast Iron / Steel"></button>
+              <button type="button" onclick="selectPadColor('#a855f7')" class="w-5 h-5 rounded-full bg-[#a855f7] opacity-70 hover:opacity-100 color-swatch" data-color="#a855f7" title="Mystic Amethyst Alloy"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="addCurrentPadToSet()" class="px-4 py-2.5 rounded-xl bg-bronze hover:bg-bronzeLight text-obsidian font-bold text-xs sm:text-sm shadow-lg shadow-bronze/20 transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+            <span>Add Pad to Drum Set</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: ASSEMBLED GAMELAN DRUM SET (MULTI-TOUCH PERFORMANCE STAGE)     -->
+  <!-- ===================================================================== -->
+  <main id="view-stage" class="hidden flex-1 flex flex-col w-full max-w-[1700px] mx-auto p-3 sm:p-4 gap-3">
+    
+    <!-- Stage Controls & Multi-Touch Physics HUD -->
+    <div class="bg-panel border border-panelBorder rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span class="text-xs font-serif font-bold text-bronzeLight tracking-wider">GAMELAN STAGE</span>
+        <div class="h-4 w-[1px] bg-panelBorder hidden sm:block"></div>
+        
+        <!-- Scale / Set Presets -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-mono text-gray-400">ENSEMBLE:</span>
+          <button onclick="loadEnsemblePreset('pelog')" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-bronze/20 border border-panelBorder text-xs font-mono text-bronzeLight transition">Pelog Selisir (6)</button>
+          <button onclick="loadEnsemblePreset('slendro')" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-verdigris/20 border border-panelBorder text-xs font-mono text-verdigris transition">Slendro Anhemitonic (5)</button>
+          <button onclick="loadEnsemblePreset('gong_kebyar')" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-amber-500/20 border border-panelBorder text-xs font-mono text-amber-300 transition">Gong Kebyar Pair (4)</button>
+        </div>
+      </div>
+
+      <!-- Layout & Edit Mode Toggles -->
+      <div class="flex items-center gap-2">
+        <select id="stage-layout-select" onchange="setStageLayout(this.value)" class="bg-obsidian border border-panelBorder rounded-lg px-2.5 py-1 text-xs font-mono text-gray-200 outline-none">
+          <option value="arc">Layout: Gamelan Rancak Arc</option>
+          <option value="grid">Layout: Studio Grid</option>
+          <option value="nested">Layout: Gong &amp; Bonang Cluster</option>
+        </select>
+
+        <button id="btn-edit-set" onclick="toggleStageEditMode()" class="px-2.5 py-1 rounded-lg bg-obsidian border border-panelBorder text-xs font-mono text-gray-300 hover:text-white transition">
+          Manage Pads
+        </button>
+      </div>
+    </div>
+
+    <!-- Real-time Physics & Multi-Touch Telemetry Bar -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] font-mono">
+      <div class="bg-[#12151b] border border-panelBorder rounded-xl px-3 py-2 flex items-center justify-between">
+        <span class="text-gray-400">ACTIVE TOUCHES:</span>
+        <span id="hud-touches" class="text-verdigris font-semibold">0 fingers • Ready</span>
+      </div>
+      <div class="bg-[#12151b] border border-panelBorder rounded-xl px-3 py-2 flex items-center justify-between">
+        <span class="text-gray-400">LAST EXCITATION:</span>
+        <span id="hud-excitation" class="text-bronzeLight font-semibold">Tap pad center or rim</span>
+      </div>
+      <div class="bg-[#12151b] border border-panelBorder rounded-xl px-3 py-2 flex items-center justify-between">
+        <span class="text-gray-400">EDGE DAMPING (TUTUP):</span>
+        <span id="hud-damping" class="text-ember font-semibold">Hold finger on rim to damp</span>
+      </div>
+    </div>
+
+    <!-- Pad Management Drawer (Visible when "Manage Pads" is toggled) -->
+    <div id="stage-manage-drawer" class="hidden bg-[#151921] border border-bronze/40 rounded-2xl p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-bronzeLight">Assembled Drum Set Pads (Click to Load into Lab or Remove)</span>
+        <button onclick="toggleStageEditMode()" class="text-xs text-gray-400 hover:text-white">Close ✕</button>
+      </div>
+      <div id="manage-pads-list" class="flex flex-wrap gap-2">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- Main Interactive Multi-Touch WebGL Stage Canvas -->
+    <div id="stage-canvas-container" class="relative flex-1 min-h-[460px] sm:min-h-[540px] w-full rounded-2xl overflow-hidden bg-[#08090c] border border-panelBorder shadow-2xl touch-stage">
+      <canvas id="stage-webgl-canvas" class="w-full h-full block"></canvas>
+
+      <!-- Subtle bottom-left technique legend -->
+      <div class="absolute bottom-3 left-3 pointer-events-none bg-black/70 backdrop-blur-md border border-white/10 rounded-xl px-3 py-2 text-[11px] text-gray-300 max-w-md hidden sm:block">
+        <div class="font-semibold text-bronzeLight mb-0.5">Multi-Touch Acoustic Physics:</div>
+        <ul class="space-y-0.5 text-[10px] text-gray-400 font-mono">
+          <li>• <span class="text-gray-200">Center Strike (r→0):</span> Deep symmetric fundamental (0,1) &amp; (0,2)</li>
+          <li>• <span class="text-gray-200">Rim Strike (r→1):</span> Shimmering asymmetric dipole/quadrupole overtones</li>
+          <li>• <span class="text-gray-200">Hold + Tap:</span> Continuous touch damps modes; rim hold = max damping</li>
+        </ul>
+      </div>
+
+      <!-- Keyboard shortcut hint -->
+      <div class="absolute bottom-3 right-3 pointer-events-none bg-black/70 backdrop-blur-md border border-white/10 rounded-xl px-3 py-1.5 text-[10px] font-mono text-gray-400 hidden md:block">
+        KEYS [1–9]: Strike Pads • [SPACE]: Tutup Mute All
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * GAMELAN OMBAK: INHARMONIC MODAL SYNTHESIS & WEBGL EIGENMODE ENGINE
+     * ============================================================================
+     * Architecture:
+     * 1. Modal Physics Model:
+     *    - Circular clamped/free bronze plate & bossed gong eigenmodes (m, n):
+     *      (0,1): Fundamental axisymmetric mode (ratio 1.00)
+     *      (1,1): Dipole / first asymmetric nodal diameter (ratio ~1.59)
+     *      (2,1): Quadrupole / two nodal diameters (ratio ~2.14)
+     *      (0,2): Second axisymmetric radial ring mode (ratio ~2.30)
+     *      (3,1): Hexapole / three nodal diameters (ratio ~2.65)
+     *      (1,2): Asymmetric radial+diameter hybrid mode (ratio ~2.92)
+     *    - Spatial Excitation Gain:
+     *      Computed via Bessel-like radial profile J_m(k_{mn} * r) * cos(m * (theta - phi0)).
+     *      Center strikes (r -> 0) strongly excite m=0 modes and have zero coupling to m>0 modes!
+     *      Rim strikes (r -> 1) strongly excite higher azimuthal modes (m=1, 2, 3).
+     *    - Radial Distance Damping Law (Tutup / Pitet):
+     *      Holding a touch at radial distance r in [0, 1] creates a continuous damper.
+     *      Damping strength increases monotonically with distance from center:
+     *        dampingStrength(r) = 0.12 + 0.88 * (r ^ 1.65)
+     *      Mode-specific coupling ensures center holds gently damp (0,n) while leaving rim
+     *      overtones shimmering, whereas edge holds (r -> 1) rapidly choke all vibrational modes.
+     *
+     * 2. Web Audio API Ombak Synthesizer:
+     *    - Each mode spawns a paired oscillator bank: Pengumbang (lower) & Pengisep (upper)
+     *      separated by the pad's Ombak beat frequency (e.g., 6.2 Hz), generating authentic
+     *      Balinese acoustic amplitude beating.
+     *    - Active voices store references to their individual mode GainNodes so that continuous
+     *      touch damping dynamically attenuates live audio envelopes in real time!
+     *
+     * 3. WebGL Chladni & Hammered Bronze Shader:
+     *    - Renders both the single Lab Test Pad and the Multi-Pad Performance Stage.
+     *    - Evaluates real-time standing wave superposition z(r, theta, t) across all 6 modes
+     *      in the fragment shader to displace surface normals, illuminate Chladni nodal lines,
+     *      and draw active multi-touch damping rings.
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. BESSEL EIGENMODE DEFINITIONS & MATH HELPERS
+    // ----------------------------------------------------------------------------
+    const EIGENMODES = [
+      { id: 0, m: 0, n: 1, name: 'Mode (0,1)', desc: 'Fundamental Boss', baseRatio: 1.000, k: 2.4048, defaultGain: 1.00, defaultDecayMult: 1.00 },
+      { id: 1, m: 1, n: 1, name: 'Mode (1,1)', desc: 'Dipole Rim',       baseRatio: 1.593, k: 3.8317, defaultGain: 0.72, defaultDecayMult: 0.82 },
+      { id: 2, m: 2, n: 1, name: 'Mode (2,1)', desc: 'Quadrupole',       baseRatio: 2.135, k: 5.1356, defaultGain: 0.58, defaultDecayMult: 0.68 },
+      { id: 3, m: 0, n: 2, name: 'Mode (0,2)', desc: 'Radial Ring',      baseRatio: 2.295, k: 5.5201, defaultGain: 0.50, defaultDecayMult: 0.60 },
+      { id: 4, m: 3, n: 1, name: 'Mode (3,1)', desc: 'Hexapole Shimmer', baseRatio: 2.653, k: 6.3802, defaultGain: 0.40, defaultDecayMult: 0.48 },
+      { id: 5, m: 1, n: 2, name: 'Mode (1,2)', desc: 'High Bell Mode',   baseRatio: 2.917, k: 7.0156, defaultGain: 0.32, defaultDecayMult: 0.40 }
+    ];
+
+    // Fast accurate Bessel function of the first kind J_m(x) for m = 0..3
+    function besselJ(m, x) {
+      if (x === 0) return m === 0 ? 1.0 : 0.0;
+      // Series expansion accurate for x in [0, 8]
+      let sum = 0;
+      const halfX = x * 0.5;
+      let term = Math.pow(halfX, m) / factorial(m);
+      sum += term;
+      const x2 = -halfX * halfX;
+      for (let k = 1; k <= 12; k++) {
+        term *= x2 / (k * (k + m));
+        sum += term;
+      }
+      return sum;
+    }
+
+    function factorial(n) {
+      let res = 1;
+      for (let i = 2; i <= n; i++) res *= i;
+      return res;
+    }
+
+    // Compute normalized spatial coupling [0..1] for mode `modeIdx` at polar coords (r, theta)
+    function computeSpatialExcitation(modeIdx, r, theta) {
+      const mode = EIGENMODES[modeIdx];
+      const clampedR = Math.max(0, Math.min(1, r));
+      // Radial profile: normalize J_m(k * r) by peak amplitude in [0,1]
+      const rawRadial = Math.abs(besselJ(mode.m, mode.k * clampedR));
+      // Approximate peak normalization factors for J_m on [0, k_{mn}]
+      const normFactors = [1.0, 0.582, 0.486, 1.0, 0.434, 0.582];
+      let radialFactor = Math.min(1.0, rawRadial / (normFactors[modeIdx] || 0.5));
+
+      // For free-edge bronze gongs/plates, rim (r -> 1) also exhibits strong edge antinode motion
+      if (mode.m > 0) {
+        const edgeBoost = Math.pow(clampedR, 1.2) * 0.65;
+        radialFactor = Math.min(1.0, Math.max(radialFactor, edgeBoost));
+      } else if (mode.n === 2) {
+        // Mode (0,2) has a nodal circle around r ~ 0.43 and antinodes at r=0 and r~0.85
+        radialFactor = Math.abs(Math.cos(clampedR * Math.PI * 1.15));
+      }
+
+      // Azimuthal factor: symmetric modes (m=0) are omnidirectional; m>0 depend on angle
+      // Use a realistic strike footprint (never absolute zero due to mallet width)
+      let angularFactor = 1.0;
+      if (mode.m > 0) {
+        angularFactor = 0.35 + 0.65 * Math.abs(Math.cos(mode.m * theta));
+      }
+
+      return Math.max(0.02, Math.min(1.0, radialFactor * angularFactor));
+    }
+
+    // Compute radial damping strength [0..1] when a finger is held at distance r from pad center
+    // User spec: "damping strength should be dependable on distance from the pad center (the more the edge the more strong damping)"
+    function computeRadialDampingStrength(r) {
+      const clampedR = Math.max(0, Math.min(1, r));
+      // At r=0 (dead center), damping is gentle (0.14); at r=1 (outer edge), damping is intense (1.0)
+      return 0.14 + 0.86 * Math.pow(clampedR, 1.55);
+    }
+
+    function freqToNoteName(freq) {
+      const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+      const note = notes[((midi % 12) + 12) % 12];
+      const octave = Math.floor(midi / 12) - 1;
+      return `${note}${octave}`;
+    }
+
+    // ----------------------------------------------------------------------------
+    // 2. DATA STRUCTURES & DEFAULT ENSEMBLES
+    // ----------------------------------------------------------------------------
+    function createDefaultPadConfig(overrides = {}) {
+      const modes = EIGENMODES.map((m, idx) => ({
+        gain: m.defaultGain,
+        ratioOffset: 0.0, // cents or ratio tweak
+        decayMult: m.defaultDecayMult
+      }));
+      return {
+        id: 'pad_' + Math.random().toString(36).substr(2, 9),
+        name: 'Bonang Barung 1',
+        color: '#d49b4b',
+        freq: 293.66,
+        ombak: 6.2,
+        inharmonicity: 1.0,
+        decay: 3.4,
+        mallet: 0.65,
+        bloom: 18,
+        modes,
+        ...overrides
+      };
+    }
+
+    // Application Global State
+    const appState = {
+      activeTab: 'lab',
+      labPad: createDefaultPadConfig(),
+      drumSet: [],
+      stageLayout: 'arc',
+      stageEditMode: false,
+      masterGain: 0.75
+    };
+
+    // Visual Vibration State per Pad (for WebGL rendering)
+    // Each pad tracks 6 modal amplitudes, phases, strike angles, and active damping touches
+    function createPadVisualState() {
+      return {
+        modeAmps: new Float32Array(6),
+        modePhases: new Float32Array(6),
+        strikeAngles: new Float32Array(6),
+        lastStrikeTime: 0,
+        lastStrikePos: { r: 0, theta: 0 },
+        dampingStrength: 0,
+        dampingTouches: [] // [{ r, theta, strength }]
+      };
+    }
+
+    const labVisual = createPadVisualState();
+    const stageVisuals = new Map(); // padId -> PadVisualState
+
+    // Populate initial Pelog Selisir Gamelan ensemble (6 bronze metallophones/gongs)
+    function initDefaultEnsemble() {
+      const pelogSet = [
+        { name: 'Gong Kempul 5', freq: 146.83, ombak: 4.5, inharmonicity: 1.04, decay: 5.8, mallet: 0.48, bloom: 26, color: '#c96a4b' },
+        { name: 'Kenong 6',      freq: 220.00, ombak: 5.4, inharmonicity: 1.00, decay: 4.5, mallet: 0.58, bloom: 20, color: '#d49b4b' },
+        { name: 'Bonang 1 (Ding)', freq: 293.66, ombak: 6.2, inharmonicity: 1.00, decay: 3.4, mallet: 0.65, bloom: 16, color: '#d49b4b' },
+        { name: 'Bonang 2 (Dong)', freq: 311.13, ombak: 6.6, inharmonicity: 1.01, decay: 3.2, mallet: 0.68, bloom: 14, color: '#38b2ac' },
+        { name: 'Bonang 3 (Deng)', freq: 349.23, ombak: 7.1, inharmonicity: 0.99, decay: 3.0, mallet: 0.70, bloom: 12, color: '#d49b4b' },
+        { name: 'Bonang 5 (Dung)', freq: 440.00, ombak: 7.8, inharmonicity: 1.02, decay: 2.7, mallet: 0.74, bloom: 10, color: '#38b2ac' }
+      ];
+      appState.drumSet = pelogSet.map(cfg => createDefaultPadConfig(cfg));
+      syncStageVisualsMap();
+    }
+
+    function syncStageVisualsMap() {
+      const validIds = new Set(appState.drumSet.map(p => p.id));
+      for (const id of stageVisuals.keys()) {
+        if (!validIds.has(id)) stageVisuals.delete(id);
+      }
+      for (const pad of appState.drumSet) {
+        if (!stageVisuals.has(pad.id)) {
+          stageVisuals.set(pad.id, createPadVisualState());
+        }
+      }
+      const badge = document.getElementById('stage-pad-count');
+      if (badge) badge.textContent = appState.drumSet.length;
+      renderManagePadsList();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 3. WEB AUDIO API: OMBAK PAIRED-OSCILLATOR MODAL SYNTHESIZER
+    // ----------------------------------------------------------------------------
+    let audioCtx = null;
+    let masterGainNode = null;
+    let analyserNode = null;
+    let timeDataArray = null;
+    let freqDataArray = null;
+
+    // Active ringing voices tracked per padId so continuous touch damping can choke them smoothly
+    const activePadVoices = new Map(); // padId -> Array<VoiceObject>
+
+    function ensureAudioEngine() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        masterGainNode = audioCtx.createGain();
+        masterGainNode.gain.value = appState.masterGain;
+
+        // Subtle studio limiter/compressor to prevent clipping when playing multi-touch chords
+        const compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 6;
+        compressor.attack.value = 0.003;
+        compressor.release.value = 0.18;
+
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 2048;
+        analyserNode.smoothingTimeConstant = 0.82;
+        timeDataArray = new Float32Array(analyserNode.fftSize);
+        freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
+
+        masterGainNode.connect(compressor);
+        compressor.connect(analyserNode);
+        analyserNode.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function setMasterGain(val) {
+      appState.masterGain = parseFloat(val);
+      if (masterGainNode && audioCtx) {
+        masterGainNode.gain.setTargetAtTime(appState.masterGain, audioCtx.currentTime, 0.02);
+      }
+    }
+
+    /**
+     * Trigger a physical modal strike on a pad.
+     * @param {Object} padConfig - Pad tuning & modal configuration
+     * @param {Object} visualState - PadVisualState for WebGL displacement
+     * @param {Number} r - Radial strike position [0..1] (0 = center, 1 = rim)
+     * @param {Number} theta - Angular strike position [0..2PI]
+     * @param {Number} velocity - Strike velocity [0.1..1.0]
+     * @param {Number} soloModeIdx - Optional mode index (-1 for full strike)
+     */
+    function strikePadSound(padConfig, visualState, r = 0.2, theta = 0, velocity = 0.85, soloModeIdx = -1) {
+      ensureAudioEngine();
+      const now = audioCtx.currentTime;
+
+      // Check if pad currently has continuous damping touches held on it
+      const currentDamp = visualState.dampingStrength || 0;
+
+      // Update visual state strike metadata
+      visualState.lastStrikeTime = performance.now();
+      visualState.lastStrikePos = { r, theta };
+
+      // Metallic mallet transient click (panggul impact)
+      if (soloModeIdx === -1) {
+        triggerMalletTransient(now, padConfig, r, velocity * (1 - currentDamp * 0.5));
+      }
+
+      const voice = {
+        padId: padConfig.id,
+        startTime: now,
+        nodes: [],
+        modeGains: [] // { gainNode, baseLevel, modeIdx }
+      };
+
+      const baseFreq = padConfig.freq;
+      const ombakHz = padConfig.ombak;
+      const inharm = padConfig.inharmonicity;
+      const baseDecay = padConfig.decay;
+      const bloomRatio = Math.pow(2, (padConfig.bloom || 0) / 1200);
+
+      for (let i = 0; i < EIGENMODES.length; i++) {
+        if (soloModeIdx !== -1 && soloModeIdx !== i) continue;
+
+        const eigen = EIGENMODES[i];
+        const mCfg = padConfig.modes[i];
+        if (!mCfg || mCfg.gain <= 0.005) continue;
+
+        // Calculate inharmonic modal frequency ratio
+        // Mode 0 stays anchored at 1.0; higher modes stretch according to inharmonicity factor
+        const stretchedRatio = i === 0
+          ? 1.0
+          : 1.0 + (eigen.baseRatio - 1.0) * inharm;
+        const offsetMult = Math.pow(2, (mCfg.ratioOffset || 0) / 1200);
+        const modeFreq = baseFreq * stretchedRatio * offsetMult;
+
+        if (modeFreq > 16500) continue; // Nyquist guard
+
+        // Spatial coupling based on where the pad was struck (r, theta)
+        const spatialCoupling = soloModeIdx !== -1
+          ? 1.0
+          : computeSpatialExcitation(i, r, theta);
+
+        // Mallet hardness shapes high-mode roll-off
+        const malletFilter = Math.pow(padConfig.mallet, i * 0.42);
+        const modalAmplitude = velocity * mCfg.gain * spatialCoupling * malletFilter * 0.24;
+
+        // Update WebGL visual modal displacement immediately
+        const visualAmp = Math.min(1.2, velocity * mCfg.gain * spatialCoupling * (1 - currentDamp * 0.65));
+        visualState.modeAmps[i] = Math.min(1.3, visualState.modeAmps[i] * 0.45 + visualAmp);
+        visualState.strikeAngles[i] = theta;
+
+        if (modalAmplitude < 0.0015) continue;
+
+        // Effective decay shortened immediately if fingers are currently muting the pad
+        const dampTimeScale = 1.0 - currentDamp * 0.86;
+        const modeDecay = Math.max(0.08, baseDecay * mCfg.decayMult * dampTimeScale);
+
+        // Create Modal Envelope Gain Node
+        const modeGain = audioCtx.createGain();
+        modeGain.gain.setValueAtTime(0.0001, now);
+        modeGain.gain.linearRampToValueAtTime(modalAmplitude, now + 0.004 + i * 0.001);
+        modeGain.gain.exponentialRampToValueAtTime(0.0001, now + modeDecay);
+        modeGain.connect(masterGainNode);
+
+        // OMBAK PAIR: Pengumbang (lower) & Pengisep (upper) oscillators
+        // Scale ombak spread slightly with mode index for rich shimmering chorus
+        const modeOmbak = ombakHz * (1 + i * 0.08);
+        const fLow = Math.max(20, modeFreq - modeOmbak * 0.5);
+        const fHigh = modeFreq + modeOmbak * 0.5;
+
+        const oscLow = audioCtx.createOscillator();
+        const oscHigh = audioCtx.createOscillator();
+        oscLow.type = 'sine';
+        oscHigh.type = i === 0 ? 'triangle' : 'sine'; // Subtle warmth on fundamental
+
+        // Gong boss pitch bloom envelope (pitch glides slightly upward after impact)
+        if (i === 0 && Math.abs(padConfig.bloom) > 1) {
+          oscLow.frequency.setValueAtTime(fLow / bloomRatio, now);
+          oscLow.frequency.exponentialRampToValueAtTime(fLow, now + Math.min(0.45, modeDecay * 0.25));
+          oscHigh.frequency.setValueAtTime(fHigh / bloomRatio, now);
+          oscHigh.frequency.exponentialRampToValueAtTime(fHigh, now + Math.min(0.45, modeDecay * 0.25));
+        } else {
+          oscLow.frequency.setValueAtTime(fLow, now);
+          oscHigh.frequency.setValueAtTime(fHigh, now);
+        }
+
+        // Slight sub-gain balance so triangle fundamental doesn't overpower
+        const subGainLow = audioCtx.createGain();
+        const subGainHigh = audioCtx.createGain();
+        subGainLow.gain.value = 0.55;
+        subGainHigh.gain.value = i === 0 ? 0.38 : 0.55;
+
+        oscLow.connect(subGainLow);
+        oscHigh.connect(subGainHigh);
+        subGainLow.connect(modeGain);
+        subGainHigh.connect(modeGain);
+
+        oscLow.start(now);
+        oscHigh.start(now);
+        oscLow.stop(now + modeDecay + 0.05);
+        oscHigh.stop(now + modeDecay + 0.05);
+
+        voice.nodes.push(oscLow, oscHigh, subGainLow, subGainHigh, modeGain);
+        voice.modeGains.push({ gainNode: modeGain, modeIdx: i });
+      }
+
+      if (!activePadVoices.has(padConfig.id)) {
+        activePadVoices.set(padConfig.id, []);
+      }
+      const list = activePadVoices.get(padConfig.id);
+      list.push(voice);
+
+      // Prune old finished voices to keep polyphony clean
+      if (list.length > 6) {
+        const oldest = list.shift();
+        silenceVoiceImmediate(oldest, 0.04);
+      }
+    }
+
+    function triggerMalletTransient(now, padConfig, r, velocity) {
+      // Filtered noise burst simulating wooden/corded panggul mallet strike
+      const duration = 0.035;
+      const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      // Rim strikes sound brighter/higher pitched in transient than center boss strikes
+      const transientFreq = padConfig.freq * (2.4 + padConfig.mallet * 3.5 + r * 2.2);
+      filter.frequency.setValueAtTime(Math.min(9000, transientFreq), now);
+      filter.Q.value = 3.2;
+
+      const gain = audioCtx.createGain();
+      const level = velocity * (0.08 + padConfig.mallet * 0.14);
+      gain.gain.setValueAtTime(level, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGainNode);
+
+      noise.start(now);
+      noise.stop(now + duration + 0.01);
+    }
+
+    function silenceVoiceImmediate(voice, fadeTime = 0.05) {
+      if (!audioCtx || !voice) return;
+      const now = audioCtx.currentTime;
+      for (const mg of voice.modeGains) {
+        try {
+          mg.gainNode.gain.cancelScheduledValues(now);
+          mg.gainNode.gain.setTargetAtTime(0.00001, now, fadeTime * 0.35);
+        } catch (e) {}
+      }
+    }
+
+    function stopAllVoices() {
+      if (!audioCtx) return;
+      for (const voices of activePadVoices.values()) {
+        for (const v of voices) silenceVoiceImmediate(v, 0.04);
+      }
+      activePadVoices.clear();
+      labVisual.modeAmps.fill(0);
+      for (const vis of stageVisuals.values()) {
+        vis.modeAmps.fill(0);
+      }
+      showToast('Tutup: All ringing metallophones muted');
+    }
+
+    /**
+     * Apply continuous touch damping to a pad based on active held touches.
+     * Damping strength increases with radial distance r from center (r -> 1 = strongest damping).
+     */
+    function applyContinuousDamping(padId, visualState, touchesOnPad) {
+      visualState.dampingTouches = touchesOnPad;
+
+      if (!touchesOnPad || touchesOnPad.length === 0) {
+        visualState.dampingStrength = 0;
+        return 0;
+      }
+
+      // Combine damping from all continuous touches on this pad (strongest edge touch dominates)
+      let maxDamp = 0;
+      let weightedR = 0;
+      for (const t of touchesOnPad) {
+        const s = computeRadialDampingStrength(t.r);
+        if (s > maxDamp) {
+          maxDamp = s;
+          weightedR = t.r;
+        }
+      }
+      visualState.dampingStrength = maxDamp;
+
+      // Apply mode-selective damping to active Web Audio voices & visual modal amplitudes
+      if (audioCtx && activePadVoices.has(padId)) {
+        const now = audioCtx.currentTime;
+        const voices = activePadVoices.get(padId);
+        // Time constant: at rim (maxDamp ~ 1.0), tau = 0.028s (near-instant choke);
+        // at center (maxDamp ~ 0.14), tau = 0.55s (gentle warm muting)
+        const baseTau = 0.025 + Math.pow(1.0 - maxDamp, 2.2) * 0.75;
+
+        for (const v of voices) {
+          for (const mg of v.modeGains) {
+            const eigen = EIGENMODES[mg.modeIdx];
+            // Touching center damps (0,n) radial modes more than (m,1) rim modes;
+            // Touching edge damps everything strongly!
+            const modeCoupling = eigen.m === 0
+              ? (0.65 + 0.35 * weightedR)
+              : (0.15 + 0.85 * weightedR);
+            const effectiveTau = baseTau / Math.max(0.15, modeCoupling);
+
+            try {
+              mg.gainNode.gain.cancelScheduledValues(now);
+              mg.gainNode.gain.setTargetAtTime(0.00001, now, effectiveTau);
+            } catch (e) {}
+          }
+        }
+      }
+
+      return maxDamp;
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. LAB UI CONTROLS & PRESET MANAGEMENT
+    // ----------------------------------------------------------------------------
+    function renderModesMatrix() {
+      const container = document.getElementById('modes-matrix-container');
+      container.innerHTML = '';
+
+      EIGENMODES.forEach((eigen, idx) => {
+        const mCfg = appState.labPad.modes[idx];
+        const stretchedRatio = idx === 0 ? 1.0 : 1.0 + (eigen.baseRatio - 1.0) * appState.labPad.inharmonicity;
+        const exactHz = (appState.labPad.freq * stretchedRatio * Math.pow(2, mCfg.ratioOffset / 1200)).toFixed(1);
+
+        const card = document.createElement('div');
+        card.className = 'bg-obsidian/90 border border-panelBorder rounded-xl p-2.5 flex flex-col gap-2 hover:border-bronze/40 transition';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="auditionSingleMode(${idx})" class="flex items-center gap-1.5 text-left group cursor-pointer" title="Click to audition this eigenmode solo">
+              <span class="px-1.5 py-0.5 rounded bg-bronze/15 border border-bronze/40 text-[11px] font-mono font-semibold text-bronzeLight group-hover:bg-bronze group-hover:text-obsidian transition">${eigen.name}</span>
+              <span class="text-xs font-medium text-gray-200">${eigen.desc}</span>
+            </button>
+            <span id="mode-hz-${idx}" class="text-[11px] font-mono text-verdigris">${exactHz} Hz (${stretchedRatio.toFixed(2)}×)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-[10px] font-mono text-gray-400">
+            <label class="flex flex-col gap-1">
+              <div class="flex justify-between"><span>GAIN</span><span id="mode-gain-val-${idx}" class="text-gray-200">${Math.round(mCfg.gain * 100)}%</span></div>
+              <input type="range" min="0" max="1" step="0.02" value="${mCfg.gain}" oninput="updateModeParam(${idx}, 'gain', parseFloat(this.value))">
+            </label>
+            <label class="flex flex-col gap-1">
+              <div class="flex justify-between"><span>DETUNE</span><span id="mode-detune-val-${idx}" class="text-gray-200">${mCfg.ratioOffset > 0 ? '+' : ''}${mCfg.ratioOffset}c</span></div>
+              <input type="range" min="-150" max="150" step="1" value="${mCfg.ratioOffset}" oninput="updateModeParam(${idx}, 'ratioOffset', parseFloat(this.value))">
+            </label>
+            <label class="flex flex-col gap-1">
+              <div class="flex justify-between"><span>DECAY</span><span id="mode-decay-val-${idx}" class="text-gray-200">${Math.round(mCfg.decayMult * 100)}%</span></div>
+              <input type="range" min="0.1" max="1.5" step="0.02" value="${mCfg.decayMult}" oninput="updateModeParam(${idx}, 'decayMult', parseFloat(this.value))">
+            </label>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateLabReadouts() {
+      const p = appState.labPad;
+      document.getElementById('val-freq').textContent = `${p.freq.toFixed(2)} Hz (${freqToNoteName(p.freq)})`;
+      document.getElementById('val-ombak').textContent = `${p.ombak.toFixed(2)} Hz`;
+      document.getElementById('val-inharm').textContent = `${p.inharmonicity.toFixed(2)}x`;
+      document.getElementById('val-decay').textContent = `${p.decay.toFixed(2)} s`;
+      document.getElementById('val-mallet').textContent = `${p.mallet.toFixed(2)}`;
+      document.getElementById('val-bloom').textContent = `${p.bloom > 0 ? '+' : ''}${p.bloom} cents`;
+
+      document.getElementById('lab-badge-name').textContent = p.name;
+      document.getElementById('lab-badge-freq').textContent = `${p.freq.toFixed(1)} Hz • Ombak ${p.ombak.toFixed(1)} Hz`;
+
+      // Update individual mode Hz labels
+      EIGENMODES.forEach((eigen, idx) => {
+        const mCfg = p.modes[idx];
+        const stretchedRatio = idx === 0 ? 1.0 : 1.0 + (eigen.baseRatio - 1.0) * p.inharmonicity;
+        const exactHz = (p.freq * stretchedRatio * Math.pow(2, mCfg.ratioOffset / 1200)).toFixed(1);
+        const hzEl = document.getElementById(`mode-hz-${idx}`);
+        if (hzEl) hzEl.textContent = `${exactHz} Hz (${stretchedRatio.toFixed(2)}×)`;
+      });
+    }
+
+    function updatePadParam(key, value) {
+      appState.labPad[key] = value;
+      updateLabReadouts();
+    }
+
+    function updateModeParam(modeIdx, key, value) {
+      appState.labPad.modes[modeIdx][key] = value;
+      if (key === 'gain') {
+        document.getElementById(`mode-gain-val-${modeIdx}`).textContent = `${Math.round(value * 100)}%`;
+      } else if (key === 'ratioOffset') {
+        document.getElementById(`mode-detune-val-${modeIdx}`).textContent = `${value > 0 ? '+' : ''}${value}c`;
+      } else if (key === 'decayMult') {
+        document.getElementById(`mode-decay-val-${modeIdx}`).textContent = `${Math.round(value * 100)}%`;
+      }
+      updateLabReadouts();
+    }
+
+    function auditionSingleMode(modeIdx) {
+      strikePadSound(appState.labPad, labVisual, 0.5, 0, 0.9, modeIdx);
+    }
+
+    function triggerLabStrike(r, theta) {
+      document.getElementById('lab-strike-readout').textContent = `r=${r.toFixed(2)} θ=${Math.round(theta * 180 / Math.PI)}°`;
+      strikePadSound(appState.labPad, labVisual, r, theta, 0.9);
+    }
+
+    function applyMaterialPreset(type) {
+      const presets = {
+        bronze: { freq: 293.66, ombak: 6.2, inharmonicity: 1.00, decay: 3.5, mallet: 0.65, bloom: 18, color: '#d49b4b', name: 'Perunggu Bonang' },
+        gong:   { freq: 110.00, ombak: 4.0, inharmonicity: 1.08, decay: 6.8, mallet: 0.42, bloom: 32, color: '#c96a4b', name: 'Gong Ageng' },
+        gender: { freq: 440.00, ombak: 7.5, inharmonicity: 0.95, decay: 4.2, mallet: 0.72, bloom: 8,  color: '#38b2ac', name: 'Gender Wayang' },
+        crystal:{ freq: 587.33, ombak: 3.2, inharmonicity: 1.38, decay: 5.5, mallet: 0.88, bloom: -12, color: '#94a3b8', name: 'Quartz Bell' }
+      };
+      const p = presets[type];
+      if (!p) return;
+      Object.assign(appState.labPad, p);
+      syncSlidersFromLabPad();
+      strikePadSound(appState.labPad, labVisual, 0.35, 0.5, 0.85);
+      showToast(`Loaded ${p.name} alloy acoustics`);
+    }
+
+    function applyChordVoicing(type) {
+      if (type === 'bessel') {
+        appState.labPad.inharmonicity = 1.0;
+        appState.labPad.modes.forEach((m, i) => {
+          m.ratioOffset = 0;
+          m.gain = EIGENMODES[i].defaultGain;
+        });
+      } else if (type === 'pelog') {
+        // Tune overtones to form an internal Pelog Selisir chord cluster
+        appState.labPad.inharmonicity = 0.82;
+        const offsets = [0, -45, 22, -18, 40, 15];
+        appState.labPad.modes.forEach((m, i) => {
+          m.ratioOffset = offsets[i];
+          m.gain = Math.max(0.45, EIGENMODES[i].defaultGain);
+        });
+      } else if (type === 'slendro') {
+        appState.labPad.inharmonicity = 0.74;
+        const offsets = [0, 14, -28, 35, -12, 24];
+        appState.labPad.modes.forEach((m, i) => {
+          m.ratioOffset = offsets[i];
+          m.gain = Math.max(0.42, EIGENMODES[i].defaultGain);
+        });
+      }
+      syncSlidersFromLabPad();
+      strikePadSound(appState.labPad, labVisual, 0.45, 0.3, 0.88);
+    }
+
+    function syncSlidersFromLabPad() {
+      const p = appState.labPad;
+      document.getElementById('ctrl-freq').value = p.freq;
+      document.getElementById('ctrl-ombak').value = p.ombak;
+      document.getElementById('ctrl-inharm').value = p.inharmonicity;
+      document.getElementById('ctrl-decay').value = p.decay;
+      document.getElementById('ctrl-mallet').value = p.mallet;
+      document.getElementById('ctrl-bloom').value = p.bloom;
+      document.getElementById('pad-name-input').value = p.name;
+      selectPadColor(p.color, false);
+      renderModesMatrix();
+      updateLabReadouts();
+    }
+
+    function selectPadColor(hex, updateState = true) {
+      if (updateState) appState.labPad.color = hex;
+      document.querySelectorAll('.color-swatch').forEach(btn => {
+        if (btn.dataset.color === hex) {
+          btn.classList.add('ring-2', 'ring-white/90', 'opacity-100');
+          btn.classList.remove('opacity-70');
+        } else {
+          btn.classList.remove('ring-2', 'ring-white/90', 'opacity-100');
+          btn.classList.add('opacity-70');
+        }
+      });
+    }
+
+    function addCurrentPadToSet() {
+      const nameInput = document.getElementById('pad-name-input').value.trim();
+      appState.labPad.name = nameInput || `Gamelan Pad ${appState.drumSet.length + 1}`;
+
+      // Deep clone current lab pad into drum set
+      const cloned = JSON.parse(JSON.stringify(appState.labPad));
+      cloned.id = 'pad_' + Math.random().toString(36).substr(2, 9);
+
+      appState.drumSet.push(cloned);
+      syncStageVisualsMap();
+
+      // Auto-increment default name for convenience when building a multi-pad scale
+      const numMatch = appState.labPad.name.match(/^(.*?)(\d+)$/);
+      if (numMatch) {
+        const nextNum = parseInt(numMatch[2], 10) + 1;
+        appState.labPad.name = `${numMatch[1]}${nextNum}`;
+        document.getElementById('pad-name-input').value = appState.labPad.name;
+      }
+
+      showToast(`Added "${cloned.name}" (${cloned.freq.toFixed(0)} Hz) to Drum Set`);
+    }
+
+    function loadEnsemblePreset(presetName) {
+      if (presetName === 'pelog') {
+        initDefaultEnsemble();
+        showToast('Loaded 6-piece Pelog Selisir ensemble');
+      } else if (presetName === 'slendro') {
+        const slendro = [
+          { name: 'Gong Suwukan', freq: 130.81, ombak: 4.2, inharmonicity: 1.03, decay: 6.2, mallet: 0.45, bloom: 24, color: '#c96a4b' },
+          { name: 'Slenthem 1',   freq: 261.63, ombak: 5.8, inharmonicity: 0.98, decay: 4.1, mallet: 0.56, bloom: 14, color: '#d49b4b' },
+          { name: 'Saron 2',      freq: 298.00, ombak: 6.3, inharmonicity: 1.00, decay: 3.3, mallet: 0.68, bloom: 10, color: '#38b2ac' },
+          { name: 'Saron 3',      freq: 342.00, ombak: 6.9, inharmonicity: 1.00, decay: 3.1, mallet: 0.70, bloom: 10, color: '#d49b4b' },
+          { name: 'Saron 5',      freq: 396.00, ombak: 7.4, inharmonicity: 1.01, decay: 2.9, mallet: 0.72, bloom: 8,  color: '#38b2ac' }
+        ];
+        appState.drumSet = slendro.map(cfg => createDefaultPadConfig(cfg));
+        syncStageVisualsMap();
+        showToast('Loaded 5-piece Slendro ensemble');
+      } else if (presetName === 'gong_kebyar') {
+        const kebyar = [
+          { name: 'Gong Wadon (Female)', freq: 82.41,  ombak: 3.8, inharmonicity: 1.06, decay: 8.2, mallet: 0.38, bloom: 35, color: '#c96a4b' },
+          { name: 'Gong Lanang (Male)',  freq: 86.21,  ombak: 3.8, inharmonicity: 1.06, decay: 8.2, mallet: 0.38, bloom: 35, color: '#d49b4b' },
+          { name: 'Reyong Low',          freq: 246.94, ombak: 7.2, inharmonicity: 1.02, decay: 3.6, mallet: 0.75, bloom: 15, color: '#38b2ac' },
+          { name: 'Reyong High',         freq: 493.88, ombak: 8.4, inharmonicity: 1.04, decay: 2.8, mallet: 0.80, bloom: 12, color: '#a855f7' }
+        ];
+        appState.drumSet = kebyar.map(cfg => createDefaultPadConfig(cfg));
+        syncStageVisualsMap();
+        showToast('Loaded Gong Kebyar Antiphonal Pair');
+      }
+    }
+
+    function setStageLayout(layout) {
+      appState.stageLayout = layout;
+    }
+
+    function toggleStageEditMode() {
+      appState.stageEditMode = !appState.stageEditMode;
+      const drawer = document.getElementById('stage-manage-drawer');
+      drawer.classList.toggle('hidden', !appState.stageEditMode);
+      renderManagePadsList();
+    }
+
+    function renderManagePadsList() {
+      const list = document.getElementById('manage-pads-list');
+      if (!list) return;
+      list.innerHTML = '';
+
+      if (appState.drumSet.length === 0) {
+        list.innerHTML = `<span class="text-xs text-gray-400 font-mono">No pads in set. Switch to Tab 1 (Acoustic Lab) to build and add pads!</span>`;
+        return;
+      }
+
+      appState.drumSet.forEach((pad, idx) => {
+        const pill = document.createElement('div');
+        pill.className = 'flex items-center gap-2 bg-obsidian border border-panelBorder rounded-xl px-3 py-1.5 text-xs';
+        pill.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full" style="background:${pad.color}"></span>
+          <span class="font-semibold text-gray-200">${idx + 1}. ${pad.name}</span>
+          <span class="font-mono text-[10px] text-gray-400">${pad.freq.toFixed(0)}Hz</span>
+          <button onclick="loadPadIntoLab('${pad.id}')" class="ml-1 px-1.5 py-0.5 rounded bg-bronze/20 text-bronzeLight hover:bg-bronze hover:text-obsidian font-mono text-[10px] transition">Edit in Lab</button>
+          <button onclick="removePadFromSet('${pad.id}')" class="px-1.5 py-0.5 rounded bg-ember/20 text-ember hover:bg-ember hover:text-white font-mono text-[10px] transition">✕</button>
+        `;
+        list.appendChild(pill);
+      });
+    }
+
+    function loadPadIntoLab(padId) {
+      const found = appState.drumSet.find(p => p.id === padId);
+      if (!found) return;
+      appState.labPad = JSON.parse(JSON.stringify(found));
+      syncSlidersFromLabPad();
+      switchTab('lab');
+      showToast(`Loaded "${found.name}" into Acoustic Lab`);
+    }
+
+    function removePadFromSet(padId) {
+      appState.drumSet = appState.drumSet.filter(p => p.id !== padId);
+      syncStageVisualsMap();
+    }
+
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      const viewLab = document.getElementById('view-lab');
+      const viewStage = document.getElementById('view-stage');
+      const btnLab = document.getElementById('tab-btn-lab');
+      const btnStage = document.getElementById('tab-btn-stage');
+
+      if (tab === 'lab') {
+        viewLab.classList.remove('hidden');
+        viewStage.classList.add('hidden');
+        btnLab.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-bronze text-obsidian shadow';
+        btnStage.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-gray-400 hover:text-white';
+      } else {
+        viewLab.classList.add('hidden');
+        viewStage.classList.remove('hidden');
+        btnStage.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-bronze text-obsidian shadow';
+        btnLab.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-gray-400 hover:text-white';
+        resizeStageCanvas();
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      banner.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. WEBGL SHADER ENGINE (CHLADNI EIGENMODES & METALLIC BRONZE SHADER)
+    // ----------------------------------------------------------------------------
+    const VERTEX_SHADER_SRC = `
+      attribute vec2 a_pos;
+      varying vec2 v_uv;
+      void main() {
+        v_uv = a_pos * 0.5 + 0.5;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    /**
+     * Fragment shader that renders a single circular bronze gamelan boss/drum pad
+     * with real-time standing-wave Chladni eigenmode superposition, hammered metallic
+     * specular shading, nodal lines, and multi-touch damping contact rings.
+     */
+    const PAD_FRAGMENT_SHADER_SRC = `
+      precision highp float;
+      varying vec2 v_uv;
+
+      uniform float u_time;
+      uniform vec3 u_baseColor;
+      uniform float u_modeAmps[6];
+      uniform float u_modePhases[6];
+      uniform float u_strikeAngles[6];
+      uniform float u_showNodal;
+      uniform float u_dampingStrength;
+      uniform vec3 u_dampTouches[4]; // x: r, y: theta, z: active (1 or 0)
+      uniform vec2 u_lastStrike;     // x: r, y: theta
+      uniform float u_strikeFlash;
+
+      const float PI = 3.14159265359;
+
+      // Approximate Bessel radial standing wave profile for our 6 eigenmodes
+      float radialEigen(int idx, float r) {
+        if (idx == 0) return cos(r * 1.5708);                     // (0,1) fundamental dome
+        if (idx == 1) return sin(r * 3.1416) * 1.1;               // (1,1) dipole
+        if (idx == 2) return pow(r, 1.3) * sin(r * 2.6);          // (2,1) quadrupole
+        if (idx == 3) return cos(r * 4.7124);                     // (0,2) concentric ring
+        if (idx == 4) return pow(r, 1.6) * sin(r * 2.4);          // (3,1) hexapole
+        return sin(r * 6.2832) * 0.9;                             // (1,2) high radial-dipole
+      }
+
+      float angularEigen(int idx, float theta, float phi0) {
+        if (idx == 0 || idx == 3) return 1.0;
+        if (idx == 1 || idx == 5) return cos(theta - phi0);
+        if (idx == 2) return cos(2.0 * (theta - phi0));
+        return cos(3.0 * (theta - phi0));
+      }
+
+      // Compute total standing wave surface displacement z(r, theta, t)
+      float computeWaveHeight(float r, float theta) {
+        float z = 0.0;
+        for (int i = 0; i < 6; i++) {
+          float amp = u_modeAmps[i];
+          if (amp > 0.001) {
+            float spatial = radialEigen(i, r) * angularEigen(i, theta, u_strikeAngles[i]);
+            z += amp * spatial * cos(u_modePhases[i]);
+          }
+        }
+        return z;
+      }
+
+      // Pseudo-random hammered bronze dimple pattern
+      float hammeredTexture(vec2 p) {
+        vec2 g = p * 26.0;
+        vec2 id = floor(g);
+        vec2 f = fract(g) - 0.5;
+        float h = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453);
+        vec2 offset = vec2(cos(h * 6.283), sin(h * 6.283)) * 0.22;
+        return smoothstep(0.45, 0.0, length(f - offset)) * 0.045;
+      }
+
+      void main() {
+        // Center coordinates in [-1.08, 1.08]
+        vec2 p = (v_uv - 0.5) * 2.16;
+        float r = length(p);
+        float theta = atan(p.y, p.x);
+
+        // Outer background bezel
+        if (r > 1.02) {
+          gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
+          return;
+        }
+
+        // Raised central Gamelan gong boss (pencu) contour
+        float bossProfile = exp(-r * r * 14.0) * 0.28;
+        // Concentric lathe-turned rings
+        float latheRings = sin(r * 58.0) * 0.012 * smoothstep(0.18, 0.95, r);
+        float hammer = hammeredTexture(p) * smoothstep(0.22, 0.92, r);
+
+        // Evaluate standing wave displacement & finite-difference surface normal
+        float eps = 0.012;
+        float z0 = computeWaveHeight(r, theta);
+        vec2 px = p + vec2(eps, 0.0);
+        vec2 py = p + vec2(0.0, eps);
+        float zx = computeWaveHeight(length(px), atan(px.y, px.x));
+        float zy = computeWaveHeight(length(py), atan(py.y, py.x));
+
+        // Static dome + boss normal + dynamic acoustic wave normal
+        vec2 staticGrad = p * 0.45 - p * exp(-r * r * 14.0) * 3.2;
+        vec2 waveGrad = vec2(zx - z0, zy - z0) / eps;
+        vec3 normal = normalize(vec3(-(staticGrad.x + waveGrad.x * 1.45), -(staticGrad.y + waveGrad.y * 1.45), 1.0));
+
+        // Studio lighting (warm key light + cool verdigris rim light)
+        vec3 lightDir1 = normalize(vec3(-0.45, 0.55, 0.75));
+        vec3 lightDir2 = normalize(vec3(0.65, -0.45, 0.55));
+        vec3 viewDir = vec3(0.0, 0.0, 1.0);
+
+        float diff1 = max(dot(normal, lightDir1), 0.0);
+        float diff2 = max(dot(normal, lightDir2), 0.0);
+
+        vec3 half1 = normalize(lightDir1 + viewDir);
+        float spec1 = pow(max(dot(normal, half1), 0.0), 42.0);
+        vec3 half2 = normalize(lightDir2 + viewDir);
+        float spec2 = pow(max(dot(normal, half2), 0.0), 24.0);
+
+        // Dark oxidized bronze rim vs bright burnished central boss
+        float bossShine = smoothstep(0.45, 0.12, r);
+        vec3 darkAlloy = u_baseColor * 0.28;
+        vec3 brightAlloy = mix(u_baseColor * 1.15, vec3(1.0, 0.93, 0.78), bossShine * 0.55);
+
+        vec3 col = mix(darkAlloy, brightAlloy, diff1 * 0.85 + 0.15);
+        col += vec3(1.0, 0.92, 0.75) * spec1 * (0.65 + bossShine * 0.45);
+        col += vec3(0.22, 0.70, 0.67) * diff2 * 0.18 + vec3(0.3, 0.85, 0.8) * spec2 * 0.22;
+        col += hammer * u_baseColor + latheRings * u_baseColor;
+
+        // Chladni Nodal Lines & Vibrational Antinode Glow
+        float totalEnergy = 0.0;
+        for (int i = 0; i < 6; i++) totalEnergy += u_modeAmps[i];
+
+        if (u_showNodal > 0.5 && totalEnergy > 0.02) {
+          // Nodal line appears where standing wave displacement crosses zero
+          float nodalBand = smoothstep(0.055, 0.0, abs(z0));
+          float antinodeGlow = clamp(abs(z0) * 1.35, 0.0, 1.0);
+          col = mix(col, vec3(0.22, 0.82, 0.78), nodalBand * min(1.0, totalEnergy * 0.9) * 0.65);
+          col += u_baseColor * antinodeGlow * 0.32;
+        }
+
+        // Strike impact ripple ring
+        if (u_strikeFlash > 0.01) {
+          vec2 sPos = vec2(cos(u_lastStrike.y), sin(u_lastStrike.y)) * u_lastStrike.x;
+          float dStrike = length(p - sPos);
+          float ringRadius = (1.0 - u_strikeFlash) * 0.85;
+          float ring = smoothstep(0.04, 0.0, abs(dStrike - ringRadius)) * u_strikeFlash;
+          col += vec3(1.0, 0.95, 0.8) * ring * 0.85;
+        }
+
+        // Continuous Multi-Touch Damping Visualization (Red/Amber Tutup Mute Halo)
+        for (int i = 0; i < 4; i++) {
+          vec3 dt = u_dampTouches[i];
+          if (dt.z > 0.5) {
+            vec2 tPos = vec2(cos(dt.y), sin(dt.y)) * dt.x;
+            float dTouch = length(p - tPos);
+            // Outer damping radius scales with distance from center (stronger at edge!)
+            float dampStrength = 0.14 + 0.86 * pow(dt.x, 1.55);
+            float haloRadius = 0.10 + dampStrength * 0.16;
+            float halo = smoothstep(haloRadius, 0.02, dTouch);
+            float ring = smoothstep(0.018, 0.0, abs(dTouch - haloRadius));
+            vec3 dampColor = mix(vec3(0.95, 0.75, 0.25), vec3(0.92, 0.32, 0.24), dampStrength);
+            col = mix(col, dampColor, halo * (0.35 + dampStrength * 0.35));
+            col += dampColor * ring * 0.85;
+          }
+        }
+
+        // Outer metallic rim bevel & drop shadow
+        float rimBevel = smoothstep(0.94, 0.985, r) * smoothstep(1.01, 0.985, r);
+        col += u_baseColor * rimBevel * 0.45;
+        float alpha = smoothstep(1.01, 0.985, r);
+
+        gl_FragColor = vec4(col, alpha);
+      }
+    `;
+
+    function hexToRgbNorm(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return [
+        ((num >> 16) & 255) / 255,
+        ((num >> 8) & 255) / 255,
+        (num & 255) / 255
+      ];
+    }
+
+    function createPadShaderProgram(gl) {
+      const vs = gl.createShader(gl.VERTEX_SHADER);
+      gl.shaderSource(vs, VERTEX_SHADER_SRC);
+      gl.compileShader(vs);
+
+      const fs = gl.createShader(gl.FRAGMENT_SHADER);
+      gl.shaderSource(fs, PAD_FRAGMENT_SHADER_SRC);
+      gl.compileShader(fs);
+
+      if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+        console.error('Fragment shader error:', gl.getShaderInfoLog(fs));
+      }
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -1, -1,  1, -1, -1,  1,
+        -1,  1,  1, -1,  1,  1
+      ]), gl.STATIC_DRAW);
+
+      return {
+        prog,
+        buf,
+        locs: {
+          a_pos: gl.getAttribLocation(prog, 'a_pos'),
+          u_time: gl.getUniformLocation(prog, 'u_time'),
+          u_baseColor: gl.getUniformLocation(prog, 'u_baseColor'),
+          u_modeAmps: gl.getUniformLocation(prog, 'u_modeAmps'),
+          u_modePhases: gl.getUniformLocation(prog, 'u_modePhases'),
+          u_strikeAngles: gl.getUniformLocation(prog, 'u_strikeAngles'),
+          u_showNodal: gl.getUniformLocation(prog, 'u_showNodal'),
+          u_dampingStrength: gl.getUniformLocation(prog, 'u_dampingStrength'),
+          u_dampTouches: gl.getUniformLocation(prog, 'u_dampTouches'),
+          u_lastStrike: gl.getUniformLocation(prog, 'u_lastStrike'),
+          u_strikeFlash: gl.getUniformLocation(prog, 'u_strikeFlash'),
+        }
+      };
+    }
+
+    function drawSinglePadWebGL(gl, shaderObj, padConfig, visualState, nowSec, showNodal = true) {
+      const { prog, buf, locs } = shaderObj;
+      gl.useProgram(prog);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(locs.a_pos);
+      gl.vertexAttribPointer(locs.a_pos, 2, gl.FLOAT, false, 0, 0);
+
+      gl.uniform1f(locs.u_time, nowSec);
+      gl.uniform3fv(locs.u_baseColor, hexToRgbNorm(padConfig.color));
+      gl.uniform1fv(locs.u_modeAmps, visualState.modeAmps);
+      gl.uniform1fv(locs.u_modePhases, visualState.modePhases);
+      gl.uniform1fv(locs.u_strikeAngles, visualState.strikeAngles);
+      gl.uniform1f(locs.u_showNodal, showNodal ? 1.0 : 0.0);
+      gl.uniform1f(locs.u_dampingStrength, visualState.dampingStrength || 0.0);
+
+      // Pack up to 4 damping touches
+      const dampArr = new Float32Array(12);
+      const touches = visualState.dampingTouches || [];
+      for (let i = 0; i < Math.min(4, touches.length); i++) {
+        dampArr[i * 3 + 0] = touches[i].r;
+        dampArr[i * 3 + 1] = touches[i].theta;
+        dampArr[i * 3 + 2] = 1.0;
+      }
+      gl.uniform3fv(locs.u_dampTouches, dampArr);
+
+      gl.uniform2f(locs.u_lastStrike, visualState.lastStrikePos.r, visualState.lastStrikePos.theta);
+      const elapsedStrike = (performance.now() - visualState.lastStrikeTime) / 1000;
+      const flash = Math.max(0, 1.0 - elapsedStrike * 2.6);
+      gl.uniform1f(locs.u_strikeFlash, flash);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. MULTI-TOUCH POINTER INTERACTION (LAB & STAGE)
+    // ----------------------------------------------------------------------------
+    const labState = {
+      showNodalLines: true,
+      activePointers: new Map() // pointerId -> { r, theta, downTime, isDamping }
+    };
+
+    function initLabCanvasInteractions() {
+      const canvas = document.getElementById('lab-webgl-canvas');
+
+      function getPolarFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1); // +Y up in shader
+        const r = Math.min(1.0, Math.hypot(nx, ny));
+        const theta = Math.atan2(ny, nx);
+        return { r, theta, inside: Math.hypot(nx, ny) <= 1.05 };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        const polar = getPolarFromEvent(e);
+        if (!polar.inside) return;
+
+        // If another finger is already held on the pad, this tap strikes while the first finger damps!
+        const existingTouches = Array.from(labState.activePointers.values());
+        if (existingTouches.length > 0) {
+          applyContinuousDamping(appState.labPad.id, labVisual, existingTouches);
+        }
+
+        labState.activePointers.set(e.pointerId, {
+          r: polar.r,
+          theta: polar.theta,
+          downTime: performance.now()
+        });
+
+        document.getElementById('lab-strike-readout').textContent =
+          `r=${polar.r.toFixed(2)} θ=${Math.round(polar.theta * 180 / Math.PI)}°`;
+        strikePadSound(appState.labPad, labVisual, polar.r, polar.theta, 0.92);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!labState.activePointers.has(e.pointerId)) return;
+        const polar = getPolarFromEvent(e);
+        const ptr = labState.activePointers.get(e.pointerId);
+        ptr.r = polar.r;
+        ptr.theta = polar.theta;
+      });
+
+      const releasePointer = (e) => {
+        if (labState.activePointers.has(e.pointerId)) {
+          labState.activePointers.delete(e.pointerId);
+          const remaining = Array.from(labState.activePointers.values());
+          const damp = applyContinuousDamping(appState.labPad.id, labVisual, remaining);
+          updateLabDampBadge(damp);
+        }
+      };
+
+      canvas.addEventListener('pointerup', releasePointer);
+      canvas.addEventListener('pointercancel', releasePointer);
+    }
+
+    function updateLabDampBadge(dampStrength) {
+      const badge = document.getElementById('lab-damp-indicator');
+      if (!badge) return;
+      if (dampStrength > 0.01) {
+        badge.classList.remove('hidden');
+        badge.textContent = `HOLD DAMPING: ${Math.round(dampStrength * 100)}%`;
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. STAGE LAYOUT GEOMETRY & MULTI-TOUCH HANDLERS
+    // ----------------------------------------------------------------------------
+    let stagePadRects = []; // [{ pad, x, y, radius, index }] in CSS pixels
+    const stagePointers = new Map(); // pointerId -> { padId, r, theta, downTime }
+
+    function computeStagePadLayout(width, height) {
+      const pads = appState.drumSet;
+      const count = pads.length;
+      if (count === 0) return [];
+
+      const layout = appState.stageLayout;
+      const results = [];
+
+      if (layout === 'arc') {
+        // Ergonomic curved Gamelan Rancak arc
+        const cx = width * 0.5;
+        const cy = height * 0.62;
+        const arcRadiusX = Math.min(width * 0.38, count * 68);
+        const arcRadiusY = Math.min(height * 0.34, 175);
+        const maxPadR = Math.min(width / (count * 2.25), height * 0.23, 108);
+        const minPadR = Math.max(42, maxPadR * 0.72);
+
+        for (let i = 0; i < count; i++) {
+          const t = count === 1 ? 0 : (i / (count - 1)) * 2 - 1; // [-1..1]
+          const angle = t * (Math.PI * 0.38);
+          const x = cx + Math.sin(angle) * arcRadiusX;
+          const y = cy - Math.cos(angle) * arcRadiusY + 25;
+          // Lower pitched gongs (left/center) are slightly larger
+          const freqScale = Math.max(0.78, Math.min(1.18, 280 / pads[i].freq));
+          const r = Math.max(minPadR, Math.min(maxPadR * 1.15, maxPadR * freqScale));
+          results.push({ pad: pads[i], x, y, radius: r, index: i });
+        }
+      } else if (layout === 'grid') {
+        const cols = count <= 2 ? count : count <= 4 ? 2 : count <= 6 ? 3 : 4;
+        const rows = Math.ceil(count / cols);
+        const cellW = width / cols;
+        const cellH = (height - 40) / rows;
+        const baseR = Math.min(cellW, cellH) * 0.38;
+
+        for (let i = 0; i < count; i++) {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const itemsInRow = (row === rows - 1 && count % cols !== 0) ? (count % cols) : cols;
+          const rowOffsetX = (width - itemsInRow * cellW) * 0.5;
+          const x = rowOffsetX + (col + 0.5) * cellW;
+          const y = 20 + (row + 0.5) * cellH;
+          results.push({ pad: pads[i], x, y, radius: Math.max(40, Math.min(115, baseR)), index: i });
+        }
+      } else {
+        // Nested Gong & Bonang Cluster (largest gong in center, smaller metallophones orbiting)
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const centerR = Math.min(width, height) * 0.21;
+        results.push({ pad: pads[0], x: cx, y: cy, radius: Math.max(54, centerR), index: 0 });
+
+        const orbitCount = count - 1;
+        const orbitDist = Math.min(width * 0.34, height * 0.33);
+        const orbitR = Math.min(centerR * 0.72, (2 * Math.PI * orbitDist) / (Math.max(3, orbitCount) * 2.5));
+        for (let i = 1; i < count; i++) {
+          const a = ((i - 1) / orbitCount) * Math.PI * 2 - Math.PI * 0.5;
+          results.push({
+            pad: pads[i],
+            x: cx + Math.cos(a) * orbitDist,
+            y: cy + Math.sin(a) * orbitDist,
+            radius: Math.max(40, orbitR),
+            index: i
+          });
+        }
+      }
+
+      return results;
+    }
+
+    function initStageCanvasInteractions() {
+      const canvas = document.getElementById('stage-webgl-canvas');
+
+      function hitTestStage(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+
+        for (let i = stagePadRects.length - 1; i >= 0; i--) {
+          const item = stagePadRects[i];
+          const dx = px - item.x;
+          const dy = -(py - item.y); // +Y up in shader space
+          const dist = Math.hypot(dx, dy);
+          if (dist <= item.radius * 1.04) {
+            return {
+              item,
+              r: Math.min(1.0, dist / item.radius),
+              theta: Math.atan2(dy, dx)
+            };
+          }
+        }
+        return null;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+
+        const hit = hitTestStage(e.clientX, e.clientY);
+        if (!hit) return;
+
+        const { item, r, theta } = hit;
+        const padId = item.pad.id;
+        const vis = stageVisuals.get(padId);
+
+        // Check if another finger is ALREADY continuously touching this exact pad!
+        const existingOnSamePad = [];
+        for (const ptr of stagePointers.values()) {
+          if (ptr.padId === padId) existingOnSamePad.push(ptr);
+        }
+
+        if (existingOnSamePad.length > 0 && vis) {
+          // Apply damping from held finger(s) before striking with the new finger
+          applyContinuousDamping(padId, vis, existingOnSamePad);
+        }
+
+        stagePointers.set(e.pointerId, {
+          padId,
+          r,
+          theta,
+          downTime: performance.now()
+        });
+
+        // Update HUD telemetry
+        const modeHint = r < 0.28 ? 'Symmetric (0,1)+(0,2) Boss' : r < 0.72 ? 'Balanced (1,1)+(2,1) Body' : 'Asymmetric Rim Overtones';
+        document.getElementById('hud-excitation').textContent = `${item.pad.name} • r=${r.toFixed(2)} (${modeHint})`;
+        updateStageTouchHUD();
+
+        strikePadSound(item.pad, vis, r, theta, 0.92);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!stagePointers.has(e.pointerId)) return;
+        const ptr = stagePointers.get(e.pointerId);
+        const item = stagePadRects.find(p => p.pad.id === ptr.padId);
+        if (!item) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const dx = px - item.x;
+        const dy = -(py - item.y);
+        ptr.r = Math.min(1.0, Math.hypot(dx, dy) / item.radius);
+        ptr.theta = Math.atan2(dy, dx);
+      });
+
+      const releaseStagePointer = (e) => {
+        if (!stagePointers.has(e.pointerId)) return;
+        const ptr = stagePointers.get(e.pointerId);
+        const padId = ptr.padId;
+        stagePointers.delete(e.pointerId);
+
+        const vis = stageVisuals.get(padId);
+        if (vis) {
+          const remaining = [];
+          for (const p of stagePointers.values()) {
+            if (p.padId === padId) remaining.push(p);
+          }
+          applyContinuousDamping(padId, vis, remaining);
+        }
+        updateStageTouchHUD();
+      };
+
+      canvas.addEventListener('pointerup', releaseStagePointer);
+      canvas.addEventListener('pointercancel', releaseStagePointer);
+    }
+
+    function updateStageTouchHUD() {
+      const count = stagePointers.size;
+      document.getElementById('hud-touches').textContent =
+        count === 0 ? '0 fingers • Ready' : `${count} active touch${count > 1 ? 'es' : ''}`;
+    }
+
+    // Keyboard shortcuts (Keys 1-9 strike pads, Spacebar mutes all)
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        stopAllVoices();
+        return;
+      }
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= 9 && appState.drumSet[num - 1]) {
+        const pad = appState.drumSet[num - 1];
+        const vis = stageVisuals.get(pad.id);
+        // Vary strike radius slightly with Shift key (Shift+Num strikes rim!)
+        const r = e.shiftKey ? 0.85 : 0.22;
+        const theta = Math.random() * Math.PI * 2;
+        strikePadSound(pad, vis, r, theta, 0.9);
+        document.getElementById('hud-excitation').textContent = `${pad.name} [Key ${num}] • r=${r.toFixed(2)}`;
+      }
+    });
+
+    // ----------------------------------------------------------------------------
+    // 8. 2D SPECTRUM & OMBAK WAVEFORM ANALYZER CANVASES
+    // ----------------------------------------------------------------------------
+    function renderAcousticAnalyzers() {
+      if (appState.activeTab !== 'lab') return;
+
+      const specCanvas = document.getElementById('spectrum-canvas');
+      const waveCanvas = document.getElementById('waveform-canvas');
+      if (!specCanvas || !waveCanvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      if (specCanvas.width !== specCanvas.clientWidth * dpr || specCanvas.height !== specCanvas.clientHeight * dpr) {
+        specCanvas.width = specCanvas.clientWidth * dpr;
+        specCanvas.height = specCanvas.clientHeight * dpr;
+      }
+      if (waveCanvas.width !== waveCanvas.clientWidth * dpr || waveCanvas.height !== waveCanvas.clientHeight * dpr) {
+        waveCanvas.width = waveCanvas.clientWidth * dpr;
+        waveCanvas.height = waveCanvas.clientHeight * dpr;
+      }
+
+      // 1. Render Modal Spectrum + Live FFT Overlay
+      const sCtx = specCanvas.getContext('2d');
+      const sw = specCanvas.width;
+      const sh = specCanvas.height;
+      sCtx.clearRect(0, 0, sw, sh);
+
+      // Background grid
+      sCtx.strokeStyle = 'rgba(255,255,255,0.05)';
+      sCtx.lineWidth = 1;
+      for (let i = 1; i < 6; i++) {
+        const x = (sw / 6) * i;
+        sCtx.beginPath(); sCtx.moveTo(x, 0); sCtx.lineTo(x, sh); sCtx.stroke();
+      }
+
+      // Draw live Web Audio FFT if active
+      if (analyserNode && freqDataArray) {
+        analyserNode.getByteFrequencyData(freqDataArray);
+        sCtx.beginPath();
+        sCtx.strokeStyle = 'rgba(56, 178, 172, 0.75)';
+        sCtx.lineWidth = 1.5 * dpr;
+        const maxDisplayHz = 4200;
+        const nyquist = audioCtx.sampleRate * 0.5;
+        const maxBin = Math.min(freqDataArray.length, Math.floor((maxDisplayHz / nyquist) * freqDataArray.length));
+
+        for (let i = 0; i < maxBin; i++) {
+          const x = (i / maxBin) * sw;
+          const val = freqDataArray[i] / 255;
+          const y = sh - val * (sh * 0.85);
+          if (i === 0) sCtx.moveTo(x, y);
+          else sCtx.lineTo(x, y);
+        }
+        sCtx.stroke();
+      }
+
+      // Draw theoretical Ombak Split Peaks (Pengumbang & Pengisep pairs) for all 6 modes
+      const maxHz = 4200;
+      const p = appState.labPad;
+      EIGENMODES.forEach((eigen, idx) => {
+        const mCfg = p.modes[idx];
+        const ratio = idx === 0 ? 1.0 : 1.0 + (eigen.baseRatio - 1.0) * p.inharmonicity;
+        const centerHz = p.freq * ratio * Math.pow(2, mCfg.ratioOffset / 1200);
+        const split = p.ombak * (1 + idx * 0.08) * 0.5;
+        const f1 = centerHz - split;
+        const f2 = centerHz + split;
+
+        const barH = mCfg.gain * (sh * 0.72);
+        const x1 = (f1 / maxHz) * sw;
+        const x2 = (f2 / maxHz) * sw;
+
+        if (x1 < sw) {
+          // Pengumbang (gold) & Pengisep (verdigris) twin peaks
+          sCtx.strokeStyle = '#d49b4b';
+          sCtx.lineWidth = 2 * dpr;
+          sCtx.beginPath(); sCtx.moveTo(x1, sh); sCtx.lineTo(x1, sh - barH); sCtx.stroke();
+
+          sCtx.strokeStyle = '#38b2ac';
+          sCtx.beginPath(); sCtx.moveTo(x2, sh); sCtx.lineTo(x2, sh - barH * 0.94); sCtx.stroke();
+
+          // Mode label
+          sCtx.fillStyle = '#9ca3af';
+          sCtx.font = `${9 * dpr}px "JetBrains Mono", monospace`;
+          sCtx.fillText(`(${eigen.m},${eigen.n})`, x1 - 8 * dpr, Math.max(12 * dpr, sh - barH - 4 * dpr));
+        }
+      });
+
+      // 2. Render Ombak Acoustic Beating Envelope Oscilloscope
+      const wCtx = waveCanvas.getContext('2d');
+      const ww = waveCanvas.width;
+      const wh = waveCanvas.height;
+      wCtx.clearRect(0, 0, ww, wh);
+
+      // Center zero line
+      wCtx.strokeStyle = 'rgba(255,255,255,0.08)';
+      wCtx.beginPath(); wCtx.moveTo(0, wh * 0.5); wCtx.lineTo(ww, wh * 0.5); wCtx.stroke();
+
+      // Synthetic 0.5s preview of Pengumbang + Pengisep beating interference
+      const windowSec = 0.65;
+      const fCarrier = Math.min(180, p.freq * 0.45); // Visualized carrier frequency
+      const fBeat = p.ombak;
+
+      wCtx.beginPath();
+      wCtx.strokeStyle = '#d49b4b';
+      wCtx.lineWidth = 1.5 * dpr;
+      for (let px = 0; px < ww; px += 2) {
+        const t = (px / ww) * windowSec + performance.now() * 0.00025;
+        // Two detuned sine waves summing to produce amplitude beating at fBeat Hz
+        const s1 = Math.sin(2 * Math.PI * (fCarrier - fBeat * 0.5) * t);
+        const s2 = Math.sin(2 * Math.PI * (fCarrier + fBeat * 0.5) * t);
+        const sum = (s1 + s2) * 0.42;
+        const y = wh * 0.5 - sum * (wh * 0.42);
+        if (px === 0) wCtx.moveTo(px, y);
+        else wCtx.lineTo(px, y);
+      }
+      wCtx.stroke();
+
+      // Draw dashed upper beating envelope curve
+      wCtx.beginPath();
+      wCtx.strokeStyle = 'rgba(56, 178, 172, 0.7)';
+      wCtx.setLineDash([4 * dpr, 3 * dpr]);
+      for (let px = 0; px < ww; px += 3) {
+        const t = (px / ww) * windowSec + performance.now() * 0.00025;
+        const env = Math.abs(Math.cos(Math.PI * fBeat * t)) * 0.84;
+        const y = wh * 0.5 - env * (wh * 0.42);
+        if (px === 0) wCtx.moveTo(px, y);
+        else wCtx.lineTo(px, y);
+      }
+      wCtx.stroke();
+      wCtx.setLineDash([]);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. MAIN ANIMATION & SIMULATION LOOP
+    // ----------------------------------------------------------------------------
+    let labGL = null, labShader = null;
+    let stageGL = null, stageShader = null;
+    let stageOverlayCanvas = null;
+    let lastFrameTime = performance.now();
+
+    function initWebGLContexts() {
+      // 1. Lab WebGL Canvas
+      const labCanvas = document.getElementById('lab-webgl-canvas');
+      labGL = labCanvas.getContext('webgl', { alpha: true, antialias: true });
+      if (labGL) {
+        labGL.enable(labGL.BLEND);
+        labGL.blendFunc(labGL.SRC_ALPHA, labGL.ONE_MINUS_SRC_ALPHA);
+        labShader = createPadShaderProgram(labGL);
+      }
+
+      // 2. Stage WebGL Canvas + 2D HUD Label Overlay
+      const stageCanvas = document.getElementById('stage-webgl-canvas');
+      stageGL = stageCanvas.getContext('webgl', { alpha: true, antialias: true });
+      if (stageGL) {
+        stageGL.enable(stageGL.BLEND);
+        stageGL.blendFunc(stageGL.SRC_ALPHA, stageGL.ONE_MINUS_SRC_ALPHA);
+        stageShader = createPadShaderProgram(stageGL);
+      }
+
+      // Create crisp 2D text/HUD overlay aligned identically over stage WebGL canvas
+      stageOverlayCanvas = document.createElement('canvas');
+      stageOverlayCanvas.className = 'absolute inset-0 w-full h-full pointer-events-none';
+      document.getElementById('stage-canvas-container').appendChild(stageOverlayCanvas);
+    }
+
+    function resizeStageCanvas() {
+      const container = document.getElementById('stage-canvas-container');
+      const canvas = document.getElementById('stage-webgl-canvas');
+      if (!container || !canvas || !stageOverlayCanvas) return;
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        stageOverlayCanvas.width = Math.floor(w * dpr);
+        stageOverlayCanvas.height = Math.floor(h * dpr);
+      }
+      stagePadRects = computeStagePadLayout(w, h);
+    }
+
+    function stepPadPhysics(padConfig, visualState, activeTouches, dt) {
+      // Check continuous touch holding (pointers held > 85ms act as active dampers)
+      const now = performance.now();
+      const heldTouches = activeTouches.filter(t => (now - t.downTime) > 85);
+
+      const dampStrength = applyContinuousDamping(padConfig.id, visualState, heldTouches);
+
+      // Advance modal phases and decay amplitudes
+      for (let i = 0; i < 6; i++) {
+        const eigen = EIGENMODES[i];
+        const mCfg = padConfig.modes[i];
+        const ratio = i === 0 ? 1.0 : 1.0 + (eigen.baseRatio - 1.0) * padConfig.inharmonicity;
+        const visualFreq = Math.min(28, (padConfig.freq * ratio) * 0.045); // Scaled for clear visual wave motion
+        visualState.modePhases[i] = (visualState.modePhases[i] + visualFreq * dt * Math.PI * 2) % (Math.PI * 20);
+
+        // Decay rate accelerates sharply when fingers hold near the edge (dampStrength -> 1)
+        const baseTau = Math.max(0.25, padConfig.decay * mCfg.decayMult * 0.55);
+        const dampMultiplier = 1.0 + dampStrength * 16.0;
+        const decayFactor = Math.exp((-dt * dampMultiplier) / baseTau);
+        visualState.modeAmps[i] *= decayFactor;
+        if (visualState.modeAmps[i] < 0.0005) visualState.modeAmps[i] = 0;
+      }
+
+      return dampStrength;
+    }
+
+    function renderLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+      const nowSec = now / 1000;
+
+      if (appState.activeTab === 'lab') {
+        // Resize Lab canvas if needed
+        const labCanvas = document.getElementById('lab-webgl-canvas');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const lw = Math.floor(labCanvas.clientWidth * dpr);
+        const lh = Math.floor(labCanvas.clientHeight * dpr);
+        if (lw > 0 && lh > 0 && (labCanvas.width !== lw || labCanvas.height !== lh)) {
+          labCanvas.width = lw;
+          labCanvas.height = lh;
+        }
+
+        const labTouches = Array.from(labState.activePointers.values());
+        const dampStrength = stepPadPhysics(appState.labPad, labVisual, labTouches, dt);
+        updateLabDampBadge(dampStrength);
+
+        if (labGL && labShader) {
+          labGL.viewport(0, 0, labCanvas.width, labCanvas.height);
+          labGL.clearColor(0.035, 0.04, 0.05, 1.0);
+          labGL.clear(labGL.COLOR_BUFFER_BIT);
+          drawSinglePadWebGL(labGL, labShader, appState.labPad, labVisual, nowSec, labState.showNodalLines);
+        }
+
+        renderAcousticAnalyzers();
+      } else {
+        // Stage Tab Rendering
+        resizeStageCanvas();
+        const stageCanvas = document.getElementById('stage-webgl-canvas');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+        if (stageGL && stageShader && stageCanvas.width > 0) {
+          stageGL.viewport(0, 0, stageCanvas.width, stageCanvas.height);
+          stageGL.clearColor(0.03, 0.035, 0.047, 1.0);
+          stageGL.clear(stageGL.COLOR_BUFFER_BIT);
+
+          let maxStageDamp = 0;
+          let maxStageDampPadName = '';
+
+          // Draw each drum pad in its viewport slot
+          for (const item of stagePadRects) {
+            const vis = stageVisuals.get(item.pad.id);
+            if (!vis) continue;
+
+            // Gather active touches on this pad
+            const padTouches = [];
+            for (const ptr of stagePointers.values()) {
+              if (ptr.padId === item.pad.id) padTouches.push(ptr);
+            }
+
+            const dStrength = stepPadPhysics(item.pad, vis, padTouches, dt);
+            if (dStrength > maxStageDamp) {
+              maxStageDamp = dStrength;
+              maxStageDampPadName = item.pad.name;
+            }
+
+            // Set scissor/viewport centered at (item.x, item.y) with size 2*radius
+            const sizePx = Math.floor(item.radius * 2.16 * dpr);
+            const vx = Math.floor((item.x - item.radius * 1.08) * dpr);
+            const vy = Math.floor(stageCanvas.height - (item.y + item.radius * 1.08) * dpr);
+
+            stageGL.viewport(vx, vy, sizePx, sizePx);
+            drawSinglePadWebGL(stageGL, stageShader, item.pad, vis, nowSec, true);
+          }
+
+          // Update Edge Damping HUD
+          const dampHud = document.getElementById('hud-damping');
+          if (maxStageDamp > 0.01) {
+            dampHud.textContent = `${maxStageDampPadName}: ${Math.round(maxStageDamp * 100)}% Damping`;
+          } else {
+            dampHud.textContent = 'Hold finger on rim to damp';
+          }
+
+          // Render crisp 2D labels & radial guide rings on overlay canvas
+          renderStageOverlay2D(dpr);
+        }
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    function renderStageOverlay2D(dpr) {
+      if (!stageOverlayCanvas) return;
+      const ctx = stageOverlayCanvas.getContext('2d');
+      ctx.clearRect(0, 0, stageOverlayCanvas.width, stageOverlayCanvas.height);
+
+      // Subtle connecting Gamelan Rancak wooden rack beam behind pads
+      if (stagePadRects.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(212, 155, 75, 0.14)';
+        ctx.lineWidth = 14 * dpr;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        stagePadRects.forEach((item, idx) => {
+          if (idx === 0) ctx.moveTo(item.x * dpr, item.y * dpr);
+          else ctx.lineTo(item.x * dpr, item.y * dpr);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      stagePadRects.forEach((item, idx) => {
+        const cx = item.x * dpr;
+        const cy = item.y * dpr;
+        const r = item.radius * dpr;
+
+        // Subtle radial zone indicator (inner boss vs rim damping zone)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        ctx.setLineDash([3 * dpr, 4 * dpr]);
+        ctx.lineWidth = 1 * dpr;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.35, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Pad Name & Frequency Label Pill below each drum pad
+        const labelY = cy + r + 15 * dpr;
+        ctx.font = `600 ${11 * dpr}px "Inter", sans-serif`;
+        const title = `${idx + 1}. ${item.pad.name}`;
+        const sub = `${item.pad.freq.toFixed(0)}Hz • ${item.pad.ombak.toFixed(1)}Hz ombak`;
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(13, 15, 18, 0.78)';
+        const boxW = Math.max(ctx.measureText(title).width, ctx.measureText(sub).width) + 14 * dpr;
+        ctx.beginPath();
+        ctx.roundRect(cx - boxW * 0.5, labelY - 10 * dpr, boxW, 26 * dpr, 6 * dpr);
+        ctx.fill();
+
+        ctx.fillStyle = '#f3f4f6';
+        ctx.fillText(title, cx, labelY + 1 * dpr);
+
+        ctx.font = `500 ${9 * dpr}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = '#38b2ac';
+        ctx.fillText(sub, cx, labelY + 12 * dpr);
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 10. INITIALIZATION
+    // ----------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initDefaultEnsemble();
+      syncSlidersFromLabPad();
+      initWebGLContexts();
+      initLabCanvasInteractions();
+      initStageCanvasInteractions();
+
+      window.addEventListener('resize', () => {
+        if (appState.activeTab === 'stage') resizeStageCanvas();
+      });
+
+      requestAnimationFrame(renderLoop);
+    });
+  </script>
+</body>
+</html>
