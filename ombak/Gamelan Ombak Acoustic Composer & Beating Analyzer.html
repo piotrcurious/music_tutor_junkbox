@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gamelan Ombak Acoustic Composer & Beating Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #0a0b0d;
+      --bg-panel: #121418;
+      --bg-card: #181b20;
+      --border-subtle: #272b33;
+      --accent-bronze: #d99b43;
+      --accent-gold: #f5c36b;
+      --accent-jade: #2dd4bf;
+      --accent-cyan: #38bdf8;
+      --text-main: #e2e8f0;
+      --text-muted: #8b95a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0f12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b303a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3e4552;
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: #272b33;
+      border-radius: 2px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-bronze);
+      border: 2px solid #0a0b0d;
+      margin-top: -5px;
+      box-shadow: 0 0 8px rgba(217, 155, 67, 0.5);
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: var(--accent-gold);
+    }
+
+    .jade-slider::-webkit-slider-thumb {
+      background: var(--accent-jade) !important;
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.5) !important;
+    }
+
+    .bronze-glow {
+      box-shadow: 0 0 20px rgba(217, 155, 67, 0.12);
+    }
+
+    .jade-glow {
+      box-shadow: 0 0 20px rgba(45, 212, 191, 0.12);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .trigger-flash {
+      animation: pulseRing 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Master Transport Header -->
+  <header class="bg-[#111317] border-b border-[#242830] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-[#d99b43] to-[#8c5819] flex items-center justify-center shadow-lg border border-[#f5c36b]/40">
+        <svg class="w-5 h-5 text-[#0a0b0d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm md:text-base font-bold tracking-tight text-slate-100">GAMELAN OMBAK</h1>
+          <span class="text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-[#d99b43]/15 text-[#f5c36b] border border-[#d99b43]/30">Acoustic Phase Lab</span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Paired Pengumbang–Pengisep Beating Synthesis &amp; Interference Sequencer</p>
+      </div>
+    </div>
+
+    <!-- Transport Controls -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-strike-chord" class="px-3 py-1.5 rounded-lg bg-[#22262e] hover:bg-[#2c313b] active:scale-95 text-[#f5c36b] border border-[#d99b43]/40 text-xs font-semibold flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+        Strike Chord
+      </button>
+
+      <button id="btn-play-seq" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#d99b43] to-[#b87b28] hover:from-[#e6aa52] hover:to-[#c98830] active:scale-95 text-[#0a0b0d] text-xs font-bold flex items-center gap-1.5 shadow-md transition">
+        <svg id="icon-play" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <svg id="icon-stop" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+        <span id="label-play">Play Progression</span>
+      </button>
+
+      <div class="h-6 w-px bg-[#272b33] mx-1 hidden md:block"></div>
+
+      <!-- Chord Duration / Step Tempo -->
+      <div class="flex items-center gap-2 bg-[#181b20] px-2.5 py-1 rounded-lg border border-[#272b33]">
+        <span class="text-[11px] text-slate-400">Step</span>
+        <input id="input-step-sec" type="range" min="1.5" max="8.0" step="0.5" value="4.0" class="w-16 md:w-20">
+        <span id="val-step-sec" class="text-[11px] font-mono-tech text-[#f5c36b] w-8 text-right">4.0s</span>
+      </div>
+
+      <!-- Master Volume -->
+      <div class="flex items-center gap-2 bg-[#181b20] px-2.5 py-1 rounded-lg border border-[#272b33]">
+        <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <input id="input-master-vol" type="range" min="0" max="1" step="0.01" value="0.72" class="w-16">
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Grid -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 max-w-[1920px] w-full mx-auto">
+
+    <!-- LEFT COLUMN (4 cols on lg): Progression Sequencer, Transposition Mode & Ombak Synthesis Controls -->
+    <section class="lg:col-span-4 flex flex-col gap-3">
+
+      <!-- 1. Chord Progression Sequencer & Drag-to-Transpose -->
+      <div class="bg-[#121418] border border-[#242830] rounded-xl p-3.5 flex flex-col gap-3 bronze-glow">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#d99b43]"></span>
+              Chord Progression &amp; Transposer
+            </h2>
+            <p class="text-[11px] text-slate-400">Click to select/strike &bull; <strong class="text-slate-300">Drag vertically</strong> to transpose</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="select-preset" class="bg-[#181b20] border border-[#2c313b] text-slate-200 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-[#d99b43]">
+              <option value="pelog_selisir">Pelog Selisir (Bali)</option>
+              <option value="slendro_nem">Slendro Nem (Java)</option>
+              <option value="gong_kebyar">Gong Kebyar Ombak</option>
+              <option value="harmonic_shimmer">Just Harmonic Shimmer</option>
+            </select>
+            <button id="btn-add-chord" title="Duplicate/Add Chord" class="px-2 py-1 rounded-lg bg-[#1d2128] hover:bg-[#282d37] text-[#f5c36b] border border-[#2e3440] text-xs font-semibold">+ Add</button>
+          </div>
+        </div>
+
+        <!-- Ombak Transposition Mode Toggle -->
+        <div class="bg-[#181b20] border border-[#272b33] rounded-lg p-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-slate-300">Transposition Coupling Mode:</span>
+            <span id="badge-transpose-mode" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-[#d99b43]/20 text-[#f5c36b] border border-[#d99b43]/40">CONSTANT BEAT (Δf Hz)</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="mode-constant-beat" class="py-1.5 px-2 rounded-md text-[11px] font-semibold bg-[#d99b43] text-[#0a0b0d] transition text-center">
+              Ombak Beat Lock (Δf)
+            </button>
+            <button id="mode-proportional" class="py-1.5 px-2 rounded-md text-[11px] font-semibold bg-[#22262e] text-slate-300 hover:bg-[#2a2f39] transition text-center">
+              Proportional Ratio (Cents)
+            </button>
+          </div>
+          <p id="desc-transpose-mode" class="text-[10.5px] text-slate-400 leading-snug">
+            Preserves exact inter-tone beating frequencies (Δf in Hz) across registers—authentic Balinese Ombak tuning where shimmer speed remains invariant when transposed.
+          </p>
+        </div>
+
+        <!-- Progression Cards Strip -->
+        <div id="progression-list" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2 max-h-[260px] overflow-y-auto pr-0.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- 2. Gamelan Ombak Bronze Synthesis & Excitation Phase Engine -->
+      <div class="bg-[#121418] border border-[#242830] rounded-xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#f5c36b]"></span>
+              Bronze Metallophone &amp; Excitation Engine
+            </h2>
+            <p class="text-[11px] text-slate-400">Paired Pengumbang/Pengisep &amp; initial strike phase</p>
+          </div>
+          <button id="btn-add-voice" class="px-2 py-1 rounded-lg bg-[#1d2128] hover:bg-[#282d37] text-slate-200 border border-[#2e3440] text-[11px] font-medium">+ Voice</button>
+        </div>
+
+        <!-- Synthesis Parameters Grid -->
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="bg-[#181b20] p-2.5 rounded-lg border border-[#272b33]">
+            <div class="flex justify-between mb-1">
+              <span class="text-[11px] text-slate-400">Bronze Decay</span>
+              <span id="val-decay" class="font-mono-tech text-[11px] text-[#f5c36b]">4.2s</span>
+            </div>
+            <input id="param-decay" type="range" min="1.2" max="9.0" step="0.1" value="4.2" class="w-full">
+          </div>
+
+          <div class="bg-[#181b20] p-2.5 rounded-lg border border-[#272b33]">
+            <div class="flex justify-between mb-1">
+              <span class="text-[11px] text-slate-400">Mallet Strike</span>
+              <span id="val-mallet" class="font-mono-tech text-[11px] text-[#f5c36b]">45%</span>
+            </div>
+            <input id="param-mallet" type="range" min="0" max="1" step="0.01" value="0.45" class="w-full">
+          </div>
+
+          <div class="bg-[#181b20] p-2.5 rounded-lg border border-[#272b33]">
+            <div class="flex justify-between mb-1">
+              <span class="text-[11px] text-slate-400">Ombak Pair Offset</span>
+              <span id="val-ombak-offset" class="font-mono-tech text-[11px] text-[#f5c36b]">+2.8 Hz</span>
+            </div>
+            <input id="param-ombak-offset" type="range" min="0" max="12" step="0.1" value="2.8" class="w-full">
+          </div>
+
+          <div class="bg-[#181b20] p-2.5 rounded-lg border border-[#272b33]">
+            <div class="flex justify-between mb-1">
+              <span class="text-[11px] text-slate-400">Partial Shimmer</span>
+              <span id="val-shimmer" class="font-mono-tech text-[11px] text-[#f5c36b]">38%</span>
+            </div>
+            <input id="param-shimmer" type="range" min="0" max="1" step="0.01" value="0.38" class="w-full">
+          </div>
+        </div>
+
+        <!-- Individual Voices Table (Micro-tuning & Excitation Phase) -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[10.5px] text-slate-400 px-1">
+            <span>VOICE / PARTIAL</span>
+            <span>FREQ (Hz) &bull; PHASE (φ₀)</span>
+          </div>
+          <div id="voice-list" class="flex flex-col gap-1.5 max-h-[210px] overflow-y-auto pr-0.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Beating-Triggered Kotekan / Arpeggiator -->
+      <div class="bg-[#121418] border border-[#242830] rounded-xl p-3.5 flex flex-col gap-3 jade-glow">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+              <span id="arp-status-dot" class="w-2 h-2 rounded-full bg-[#2dd4bf]"></span>
+              Ombak Peak/Valley Kotekan Arpeggiator
+            </h2>
+            <p class="text-[11px] text-slate-400">Triggers secondary gamelan tones on envelope extrema</p>
+          </div>
+          <label class="inline-flex items-center cursor-pointer">
+            <input id="toggle-arp" type="checkbox" checked class="sr-only peer">
+            <div class="w-9 h-5 bg-[#272b33] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#2dd4bf] relative"></div>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-[#181b20] p-2 rounded-lg border border-[#272b33]">
+            <label class="block text-[10.5px] text-slate-400 mb-1">Trigger Extrema</label>
+            <select id="select-arp-trigger" class="w-full bg-[#121418] border border-[#2c313b] text-[#2dd4bf] text-xs rounded px-2 py-1 focus:outline-none">
+              <option value="peaks">Constructive Peaks Only</option>
+              <option value="valleys">Destructive Valleys Only</option>
+              <option value="both" selected>Both Peaks &amp; Valleys</option>
+              <option value="marked">User-Pinned Markers Only</option>
+            </select>
+          </div>
+
+          <div class="bg-[#181b20] p-2 rounded-lg border border-[#272b33]">
+            <label class="block text-[10.5px] text-slate-400 mb-1">Arp Chord Progression</label>
+            <select id="select-arp-scale" class="w-full bg-[#121418] border border-[#2c313b] text-slate-200 text-xs rounded px-2 py-1 focus:outline-none">
+              <option value="pelog_kotekan">Pelog Selisir High Kotekan</option>
+              <option value="slendro_saron">Slendro Saron Barung</option>
+              <option value="harmonic_overtones">Overtone Bell Cascade</option>
+              <option value="sub_gong">Gong Ageng Sub-Octaves</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[#181b20] p-2 rounded-lg border border-[#272b33]">
+            <div class="flex justify-between mb-1">
+              <span class="text-[11px] text-slate-400">Prominence Gate</span>
+              <span id="val-arp-thresh" class="font-mono-tech text-[11px] text-[#2dd4bf]">18%</span>
+            </div>
+            <input id="param-arp-thresh" type="range" min="0.02" max="0.65" step="0.01" value="0.18" class="w-full jade-slider">
+          </div>
+
+          <div class="bg-[#181b20] p-2 rounded-lg border border-[#272b33]">
+            <div class="flex justify-between mb-1">
+              <span class="text-[11px] text-slate-400">Arp Level</span>
+              <span id="val-arp-vol" class="font-mono-tech text-[11px] text-[#2dd4bf]">55%</span>
+            </div>
+            <input id="param-arp-vol" type="range" min="0" max="1" step="0.01" value="0.55" class="w-full jade-slider">
+          </div>
+        </div>
+
+        <!-- Live Arp Progression Pill Strip -->
+        <div class="flex items-center justify-between bg-[#181b20] px-2.5 py-2 rounded-lg border border-[#272b33]">
+          <span class="text-[10.5px] text-slate-400">Active Arp Step:</span>
+          <div id="arp-notes-strip" class="flex items-center gap-1 font-mono-tech text-[11px]">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN (8 cols on lg): WebGL Acoustic Interference Canvas, Interactive Pitch/Tuning Space & Beating Analyzer -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+
+      <!-- 1. Main WebGL Acoustic Interference & Interactive Pitch-Tuning Stage -->
+      <div class="bg-[#121418] border border-[#242830] rounded-xl overflow-hidden flex flex-col relative">
+        <div class="px-3.5 py-2.5 border-b border-[#242830] flex flex-wrap items-center justify-between gap-2 bg-[#14171c]">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#38bdf8] animate-pulse"></span>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">WebGL Interference Field &amp; Direct Voice Tuner</h2>
+            <span class="hidden sm:inline-block text-[11px] text-slate-400">&mdash; Drag nodes horizontally to micro-tune Hz; vertically to shift initial phase φ₀</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono-tech">
+            <span id="telemetry-chord-name" class="px-2 py-0.5 rounded bg-[#d99b43]/15 text-[#f5c36b] border border-[#d99b43]/30">Pelog I</span>
+            <span id="telemetry-dominant-beat" class="px-2 py-0.5 rounded bg-[#2dd4bf]/15 text-[#2dd4bf] border border-[#2dd4bf]/30">Δf: 4.50 Hz (222 ms)</span>
+          </div>
+        </div>
+
+        <!-- WebGL + Interactive 2D Overlay Container -->
+        <div id="stage-container" class="relative w-full h-[310px] sm:h-[340px] bg-[#090a0d] overflow-hidden cursor-crosshair">
+          <canvas id="gl-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+          <canvas id="overlay-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+          <!-- Floating Reverse-Beating Modal / Popover (hidden by default) -->
+          <div id="reverse-beat-popover" class="hidden absolute z-20 bg-[#161920]/95 backdrop-blur-md border border-[#d99b43] rounded-xl p-3 shadow-2xl w-72">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-[#f5c36b]">Reverse Beating Tuner</span>
+              <button id="close-reverse-popover" class="text-slate-400 hover:text-white text-xs px-1">&times;</button>
+            </div>
+            <p id="reverse-pair-label" class="text-[11px] font-mono-tech text-slate-300 mb-2">Voice 1 ↔ Voice 2</p>
+
+            <div class="grid grid-cols-2 gap-2 mb-2.5">
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-0.5">Target Beat Rate (Hz)</label>
+                <input id="input-target-beat-hz" type="number" step="0.05" min="0.1" max="60" class="w-full bg-[#0d0f13] border border-[#2e3440] focus:border-[#f5c36b] rounded px-2 py-1 text-xs font-mono-tech text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-0.5">Target Period (ms)</label>
+                <input id="input-target-beat-ms" type="number" step="1" min="16" max="10000" class="w-full bg-[#0d0f13] border border-[#2e3440] focus:border-[#2dd4bf] rounded px-2 py-1 text-xs font-mono-tech text-white">
+              </div>
+            </div>
+
+            <div class="mb-2.5">
+              <label class="block text-[10px] text-slate-400 mb-1">Adjustment Anchor</label>
+              <select id="select-reverse-anchor" class="w-full bg-[#0d0f13] border border-[#2e3440] rounded px-2 py-1 text-[11px] text-slate-200">
+                <option value="upper">Retune Upper Voice (Keep Lower Fixed)</option>
+                <option value="lower">Retune Lower Voice (Keep Upper Fixed)</option>
+                <option value="symmetric">Symmetric Split (±Δf/2 around center)</option>
+              </select>
+            </div>
+
+            <button id="btn-apply-reverse-beat" class="w-full py-1.5 rounded-lg bg-[#d99b43] hover:bg-[#e5a950] text-[#0a0b0d] font-bold text-xs transition">
+              Apply Exact Beating &amp; Strike
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Temporal Beating Evolution E(t), Excitation Direction & Peak/Valley Trigger Timeline -->
+      <div class="bg-[#121418] border border-[#242830] rounded-xl p-3.5 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#2dd4bf]"></span>
+              Temporal Beating Envelope E(t) &amp; Excitation Phase Trajectory
+            </h2>
+            <p class="text-[11px] text-slate-400">Click any <span class="text-[#f5c36b]">Peak (▲)</span> or <span class="text-[#38bdf8]">Valley (▼)</span> marker to pin/toggle arpeggiator triggers</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-[#181b20] px-2 py-1 rounded border border-[#272b33] text-[11px]">
+              <span class="text-slate-400">Window:</span>
+              <select id="select-time-window" class="bg-transparent text-slate-200 font-mono-tech focus:outline-none">
+                <option value="1.0">1.0 s</option>
+                <option value="2.0" selected>2.0 s</option>
+                <option value="4.0">4.0 s</option>
+              </select>
+            </div>
+            <button id="btn-flip-all-phases" title="Invert excitation phase direction" class="px-2.5 py-1 rounded bg-[#181b20] hover:bg-[#232830] border border-[#2c313b] text-[11px] text-slate-200 font-medium">
+              Flip Strike Phase (π)
+            </button>
+          </div>
+        </div>
+
+        <!-- Envelope Timeline Canvas -->
+        <div class="relative w-full h-[165px] bg-[#0b0d10] rounded-lg border border-[#22262e] overflow-hidden">
+          <canvas id="envelope-canvas" class="w-full h-full block cursor-pointer"></canvas>
+        </div>
+
+        <!-- Excitation Phase Summary Bar -->
+        <div id="excitation-summary-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- 3. Pairwise Inter-Tone Beating Matrix & Reverse Tuning Inspector -->
+      <div class="bg-[#121418] border border-[#242830] rounded-xl p-3.5 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#d99b43]"></span>
+              Pairwise Inter-Tone Beating Matrix (Click Any Row to Reverse-Tune Δf)
+            </h2>
+            <p class="text-[11px] text-slate-400">Exact beating frequency, period T, initial post-strike slope, and sensory roughness regime</p>
+          </div>
+          <span class="text-[10.5px] font-mono-tech text-slate-400">Δf = |fᵢ - fⱼ| &bull; dE/dt|₀⁺</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#242830] text-[10.5px] font-mono-tech text-slate-400 uppercase">
+                <th class="py-1.5 px-2">Pair</th>
+                <th class="py-1.5 px-2">Frequencies</th>
+                <th class="py-1.5 px-2">Beat Rate (Δf)</th>
+                <th class="py-1.5 px-2">Period (T)</th>
+                <th class="py-1.5 px-2">Post-Excitation Direction</th>
+                <th class="py-1.5 px-2">Acoustic Regime</th>
+                <th class="py-1.5 px-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="beating-matrix-body" class="divide-y divide-[#1c2026] text-xs font-mono-tech">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast-msg" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-[#181b20] border border-[#d99b43] text-slate-100 px-3.5 py-2 rounded-lg shadow-xl text-xs font-medium"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * GAMELAN OMBAK ACOUSTIC COMPOSER & BEATING ANALYZER
+     * Standalone Single-File WebGL + Web Audio Engine
+     * ============================================================================
+     */
+
+    // ---------------------------------------------------------------------------
+    // 1. STATE & ACOUSTIC DATA MODELS
+    // ---------------------------------------------------------------------------
+    const PRESETS = {
+      pelog_selisir: {
+        name: "Pelog Selisir (Bali)",
+        chords: [
+          {
+            id: "c1",
+            name: "Dong–Deng Ombak",
+            voices: [
+              { id: "v1", label: "Dong (Umbang)", freq: 293.66, phase: 0.0, amp: 1.0 },
+              { id: "v2", label: "Dong (Isep)",   freq: 298.16, phase: 0.35, amp: 0.96 },
+              { id: "v3", label: "Deng",          freq: 314.50, phase: 1.57, amp: 0.85 },
+              { id: "v4", label: "Dung",          freq: 438.20, phase: 3.14, amp: 0.78 }
+            ]
+          },
+          {
+            id: "c2",
+            name: "Dung–Dang Shimmer",
+            voices: [
+              { id: "v1", label: "Dung (Umbang)", freq: 438.20, phase: 0.0, amp: 1.0 },
+              { id: "v2", label: "Dung (Isep)",   freq: 443.40, phase: 2.8, amp: 0.95 },
+              { id: "v3", label: "Dang",          freq: 468.90, phase: 0.5, amp: 0.85 },
+              { id: "v4", label: "Ding High",     freq: 587.32, phase: 1.2, amp: 0.75 }
+            ]
+          },
+          {
+            id: "c3",
+            name: "Ding–Dung Cadence",
+            voices: [
+              { id: "v1", label: "Ding (Umbang)", freq: 277.18, phase: 0.2, amp: 1.0 },
+              { id: "v2", label: "Ding (Isep)",   freq: 280.98, phase: 0.2, amp: 0.95 },
+              { id: "v3", label: "Dong",          freq: 295.90, phase: 3.14, amp: 0.88 },
+              { id: "v4", label: "Dang",          freq: 466.16, phase: 1.0, amp: 0.75 }
+            ]
+          },
+          {
+            id: "c4",
+            name: "Gong Kempul Resolve",
+            voices: [
+              { id: "v1", label: "Gong Low",      freq: 146.83, phase: 0.0, amp: 1.0 },
+              { id: "v2", label: "Dong (Umbang)", freq: 293.66, phase: 0.0, amp: 0.92 },
+              { id: "v3", label: "Dong (Isep)",   freq: 297.16, phase: 2.6, amp: 0.90 },
+              { id: "v4", label: "Dung",          freq: 440.49, phase: 0.4, amp: 0.80 }
+            ]
+          }
+        ]
+      },
+      slendro_nem: {
+        name: "Slendro Nem (Java)",
+        chords: [
+          {
+            id: "s1",
+            name: "Nem–Barang",
+            voices: [
+              { id: "v1", label: "Nem (6)",    freq: 261.63, phase: 0.0, amp: 1.0 },
+              { id: "v2", label: "Barang (1)", freq: 300.20, phase: 1.4, amp: 0.90 },
+              { id: "v3", label: "Gulu (2)",   freq: 345.10, phase: 2.9, amp: 0.85 },
+              { id: "v4", label: "Nem Octave", freq: 525.80, phase: 0.3, amp: 0.75 }
+            ]
+          },
+          {
+            id: "s2",
+            name: "Dada–Lima",
+            voices: [
+              { id: "v1", label: "Dada (3)",   freq: 396.40, phase: 0.1, amp: 1.0 },
+              { id: "v2", label: "Lima (5)",   freq: 455.80, phase: 2.1, amp: 0.92 },
+              { id: "v3", label: "Lima Isep",  freq: 460.10, phase: 0.2, amp: 0.90 },
+              { id: "v4", label: "Gulu High",  freq: 690.20, phase: 1.7, amp: 0.72 }
+            ]
+          },
+          {
+            id: "s3",
+            name: "Pathet Manyura",
+            voices: [
+              { id: "v1", label: "Gulu (2)",   freq: 345.10, phase: 0.0, amp: 1.0 },
+              { id: "v2", label: "Dada (3)",   freq: 396.40, phase: 3.0, amp: 0.88 },
+              { id: "v3", label: "Nem (6)",    freq: 523.25, phase: 0.6, amp: 0.85 },
+              { id: "v4", label: "Nem Isep",   freq: 526.95, phase: 3.1, amp: 0.82 }
+            ]
+          }
+        ]
+      },
+      gong_kebyar: {
+        name: "Gong Kebyar Ombak",
+        chords: [
+          {
+            id: "k1",
+            name: "Kebyar Burst I",
+            voices: [
+              { id: "v1", label: "Jublag U",   freq: 220.00, phase: 0.0, amp: 1.0 },
+              { id: "v2", label: "Jublag I",   freq: 226.40, phase: 0.0, amp: 0.98 },
+              { id: "v3", label: "Kantilan U", freq: 440.00, phase: 3.14, amp: 0.86 },
+              { id: "v4", label: "Kantilan I", freq: 447.20, phase: 0.4, amp: 0.84 }
+            ]
+          },
+          {
+            id: "k2",
+            name: "Kebyar Burst II",
+            voices: [
+              { id: "v1", label: "Ugal U",     freq: 246.94, phase: 1.57, amp: 1.0 },
+              { id: "v2", label: "Ugal I",     freq: 253.80, phase: 0.1, amp: 0.97 },
+              { id: "v3", label: "Pemade U",   freq: 329.63, phase: 2.5, amp: 0.85 },
+              { id: "v4", label: "Pemade I",   freq: 336.10, phase: 0.3, amp: 0.83 }
+            ]
+          }
+        ]
+      },
+      harmonic_shimmer: {
+        name: "Just Harmonic Shimmer",
+        chords: [
+          {
+            id: "h1",
+            name: "1:1 + 3:2 Shimmer",
+            voices: [
+              { id: "v1", label: "Fundamental", freq: 256.00, phase: 0.0, amp: 1.0 },
+              { id: "v2", label: "Ombak Twin",  freq: 259.20, phase: 0.0, amp: 0.95 },
+              { id: "v3", label: "Just Fifth",  freq: 384.00, phase: 1.57, amp: 0.85 },
+              { id: "v4", label: "Fifth Twin",  freq: 388.80, phase: 3.14, amp: 0.82 }
+            ]
+          },
+          {
+            id: "h2",
+            name: "Septimal Overtone",
+            voices: [
+              { id: "v1", label: "Root",        freq: 256.00, phase: 0.0, amp: 1.0 },
+              { id: "v2", label: "Harmonic 7th",freq: 448.00, phase: 2.2, amp: 0.88 },
+              { id: "v3", label: "7th Ombak",   freq: 452.50, phase: 0.2, amp: 0.86 },
+              { id: "v4", label: "Octave",      freq: 512.00, phase: 1.0, amp: 0.78 }
+            ]
+          }
+        ]
+      }
+    };
+
+    const ARP_PROGRESSIONS = {
+      pelog_kotekan: [
+        { name: "Dong", freq: 587.33 },
+        { name: "Deng", freq: 629.00 },
+        { name: "Dung", freq: 876.40 },
+        { name: "Dang", freq: 937.80 },
+        { name: "Ding", freq: 1108.73 },
+        { name: "Dung", freq: 876.40 }
+      ],
+      slendro_saron: [
+        { name: "Nem",    freq: 523.25 },
+        { name: "Barang", freq: 600.40 },
+        { name: "Gulu",   freq: 690.20 },
+        { name: "Dada",   freq: 792.80 },
+        { name: "Lima",   freq: 911.60 }
+      ],
+      harmonic_overtones: [
+        { name: "H4", freq: 512.0 },
+        { name: "H5", freq: 640.0 },
+        { name: "H6", freq: 768.0 },
+        { name: "H7", freq: 896.0 },
+        { name: "H8", freq: 1024.0 }
+      ],
+      sub_gong: [
+        { name: "Gong I",  freq: 146.83 },
+        { name: "Kempul",  freq: 220.00 },
+        { name: "Gong II", freq: 138.59 },
+        { name: "Jublag",  freq: 293.66 }
+      ]
+    };
+
+    const appState = {
+      presetKey: "pelog_selisir",
+      chords: JSON.parse(JSON.stringify(PRESETS.pelog_selisir.chords)),
+      selectedChordIndex: 0,
+      transposeMode: "constant_beat", // "constant_beat" | "proportional"
+      isPlaying: false,
+      stepDurationSec: 4.0,
+      masterVolume: 0.72,
+      // Synth params
+      decaySec: 4.2,
+      malletStrike: 0.45,
+      ombakPairOffset: 2.8, // Additional paired pengisep detune in Hz
+      partialShimmer: 0.38,
+      // Visualizer & Envelope Analysis
+      timeWindowSec: 2.0,
+      lastStrikePerfTime: performance.now(),
+      playbackStartPerfTime: 0,
+      // Arpeggiator
+      arpEnabled: true,
+      arpTriggerMode: "both", // "peaks" | "valleys" | "both" | "marked"
+      arpScaleKey: "pelog_kotekan",
+      arpProminenceThresh: 0.18,
+      arpVolume: 0.55,
+      arpStepIndex: 0,
+      arpLastFiredExtremaKey: null,
+      // Interactive UI states
+      draggingVoiceIndex: -1,
+      draggingChordIndex: -1,
+      dragStartY: 0,
+      dragAccumSemitones: 0,
+      pinnedExtremaTimes: new Set(), // User-pinned marker timestamps (rounded ms)
+      activeReversePair: null,
+      computedEnvelope: null,
+      computedExtrema: [],
+      computedPairs: []
+    };
+
+    // ---------------------------------------------------------------------------
+    // 2. MATHEMATICAL ACOUSTIC & BEATING ANALYSIS ENGINE
+    // ---------------------------------------------------------------------------
+    const AcousticEngine = {
+      /**
+       * Computes pairwise beating statistics for all voice pairs in a chord.
+       * Includes exact Δf, Period T, initial post-strike phase difference Δφ0,
+       * and instantaneous envelope derivative dE/dt at t = 0+ (rising vs falling).
+       */
+      analyzePairs(voices) {
+        const pairs = [];
+        for (let i = 0; i < voices.length; i++) {
+          for (let j = i + 1; j < voices.length; j++) {
+            const vA = voices[i];
+            const vB = voices[j];
+            // Order lower to higher frequency for canonical Δφ = φ_high - φ_low
+            const low = vA.freq <= vB.freq ? vA : vB;
+            const high = vA.freq <= vB.freq ? vB : vA;
+            const idxLow = vA.freq <= vB.freq ? i : j;
+            const idxHigh = vA.freq <= vB.freq ? j : i;
+
+            const deltaF = Math.abs(high.freq - low.freq);
+            const periodMs = deltaF > 0.001 ? (1000.0 / deltaF) : Infinity;
+
+            // Phase difference at excitation t = 0: Δφ0 = (φ_high - φ_low) mod 2π
+            let deltaPhi = (high.phase - low.phase) % (Math.PI * 2);
+            if (deltaPhi < 0) deltaPhi += Math.PI * 2;
+
+            // Instantaneous beating envelope contribution:
+            // E_pair(t) = sqrt(A1^2 + A2^2 + 2*A1*A2*cos(2π*Δf*t + Δφ0))
+            // Derivative at t = 0+: d/dt cos(2π*Δf*t + Δφ0) = -2π*Δf * sin(Δφ0)
+            const sinDeltaPhi = Math.sin(deltaPhi);
+            const cosDeltaPhi = Math.cos(deltaPhi);
+
+            let direction = "Stationary Extremum";
+            let dirCode = "flat";
+            if (deltaF < 0.02) {
+              direction = "Unison Lock (No Beat)";
+              dirCode = "lock";
+            } else if (Math.abs(sinDeltaPhi) < 0.08) {
+              if (cosDeltaPhi > 0) {
+                direction = "At Peak → Falling into Valley";
+                dirCode = "falling";
+              } else {
+                direction = "At Valley → Rising to Peak";
+                dirCode = "rising";
+              }
+            } else if (-sinDeltaPhi > 0) {
+              direction = "Rising (Constructive Surge ↑)";
+              dirCode = "rising";
+            } else {
+              direction = "Falling (Destructive Dip ↓)";
+              dirCode = "falling";
+            }
+
+            // Acoustic beating regime classification beyond basic consonance/dissonance
+            let regime = "Unison / Phase Drift";
+            let regimeColor = "text-slate-300";
+            if (deltaF >= 0.05 && deltaF < 1.5) {
+              regime = "Slow Breath Ombak";
+              regimeColor = "text-[#38bdf8]";
+            } else if (deltaF >= 1.5 && deltaF <= 8.5) {
+              regime = "Classic Balinese Shimmer";
+              regimeColor = "text-[#f5c36b]";
+            } else if (deltaF > 8.5 && deltaF <= 22.0) {
+              regime = "Rapid Flutter / Tremolo";
+              regimeColor = "text-[#2dd4bf]";
+            } else if (deltaF > 22.0 && deltaF <= 65.0) {
+              regime = "Sensory Roughness Band";
+              regimeColor = "text-amber-400";
+            } else if (deltaF > 65.0) {
+              regime = "Resolved Dyad (Critical Band+)";
+              regimeColor = "text-purple-300";
+            }
+
+            pairs.push({
+              i: idxLow,
+              j: idxHigh,
+              voiceLow: low,
+              voiceHigh: high,
+              deltaF,
+              periodMs,
+              deltaPhi,
+              direction,
+              dirCode,
+              regime,
+              regimeColor
+            });
+          }
+        }
+        // Sort by most musically prominent low-frequency beating first
+        pairs.sort((a, b) => a.deltaF - b.deltaF);
+        return pairs;
+      },
+
+      /**
+       * Computes exact composite interference envelope E(t) over [0, timeWindowSec]
+       * using analytic quadrature summation of all voices:
+       * z(t) = Σ A_k * exp(i * (2π * f_k * t + φ_k))
+       * E(t) = |z(t)| / Σ A_k
+       * Also detects local maxima (peaks) and minima (valleys) with prominence filtering.
+       */
+      computeEnvelopeAndExtrema(voices, durationSec = 2.0, sampleRate = 600) {
+        const numSamples = Math.max(200, Math.floor(durationSec * sampleRate));
+        const dt = durationSec / (numSamples - 1);
+        const env = new Float32Array(numSamples);
+        const times = new Float32Array(numSamples);
+
+        let totalAmp = 0;
+        for (const v of voices) totalAmp += v.amp;
+        if (totalAmp <= 0) totalAmp = 1;
+
+        for (let s = 0; s < numSamples; s++) {
+          const t = s * dt;
+          times[s] = t;
+          let re = 0;
+          let im = 0;
+          for (let k = 0; k < voices.length; k++) {
+            const v = voices[k];
+            const theta = 2.0 * Math.PI * v.freq * t + v.phase;
+            re += v.amp * Math.cos(theta);
+            im += v.amp * Math.sin(theta);
+          }
+          env[s] = Math.hypot(re, im) / totalAmp;
+        }
+
+        // Detect local peaks and valleys
+        const extrema = [];
+        for (let s = 2; s < numSamples - 2; s++) {
+          const prev = env[s - 1];
+          const curr = env[s];
+          const next = env[s + 1];
+
+          const isPeak = curr > prev && curr >= next && curr > env[s - 2] && curr >= env[s + 2];
+          const isValley = curr < prev && curr <= next && curr < env[s - 2] && curr <= env[s + 2];
+
+          if (isPeak || isValley) {
+            // Estimate local prominence within ±0.12s window
+            const winRadius = Math.max(4, Math.floor(0.12 / dt));
+            const startIdx = Math.max(0, s - winRadius);
+            const endIdx = Math.min(numSamples - 1, s + winRadius);
+            let localMin = 1.0;
+            let localMax = 0.0;
+            for (let w = startIdx; w <= endIdx; w++) {
+              if (env[w] < localMin) localMin = env[w];
+              if (env[w] > localMax) localMax = env[w];
+            }
+            const prominence = isPeak ? (curr - localMin) : (localMax - curr);
+
+            // Avoid duplicate adjacent extrema within 25ms
+            const last = extrema[extrema.length - 1];
+            if (!last || (times[s] - last.time) > 0.025) {
+              const keyMs = Math.round(times[s] * 1000);
+              extrema.push({
+                type: isPeak ? "peak" : "valley",
+                time: times[s],
+                keyMs,
+                value: curr,
+                prominence,
+                pinned: appState.pinnedExtremaTimes.has(keyMs)
+              });
+            }
+          }
+        }
+
+        // Initial post-excitation slope at t = 0
+        const initialSlope = (env[2] - env[0]) / (2 * dt);
+
+        return {
+          times,
+          env,
+          extrema,
+          initialSlope,
+          initialValue: env[0]
+        };
+      }
+    };
+
+    function refreshAcousticAnalysis() {
+      const chord = appState.chords[appState.selectedChordIndex];
+      if (!chord) return;
+      appState.computedPairs = AcousticEngine.analyzePairs(chord.voices);
+      const analysis = AcousticEngine.computeEnvelopeAndExtrema(
+        chord.voices,
+        appState.timeWindowSec,
+        600
+      );
+      appState.computedEnvelope = analysis;
+      appState.computedExtrema = analysis.extrema;
+      updateTelemetryBadges();
+      renderBeatingMatrix();
+      renderExcitationSummary();
+    }
+
+    // ---------------------------------------------------------------------------
+    // 3. WEB AUDIO API GAMELAN OMBAK SYNTHESIS ENGINE
+    // ---------------------------------------------------------------------------
+    class GamelanAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.compressor = null;
+        this.reverbNode = null;
+        this.activeNodes = [];
+      }
+
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.value = -14;
+        this.compressor.knee.value = 18;
+        this.compressor.ratio.value = 4;
+        this.compressor.attack.value = 0.003;
+        this.compressor.release.value = 0.25;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = appState.masterVolume;
+
+        // Algorithmic Bronze Hall Impulse Reverb
+        this.reverbNode = this.createBronzeReverb(2.1, 2.8);
+        const reverbGain = this.ctx.createGain();
+        reverbGain.gain.value = 0.22;
+
+        this.compressor.connect(this.masterGain);
+        this.compressor.connect(this.reverbNode);
+        this.reverbNode.connect(reverbGain);
+        reverbGain.connect(this.masterGain);
+        this.masterGain.connect(this.ctx.destination);
+      }
+
+      createBronzeReverb(duration, decay) {
+        const rate = this.ctx.sampleRate;
+        const length = Math.floor(rate * duration);
+        const impulse = this.ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay);
+          }
+        }
+        const convolver = this.ctx.createConvolver();
+        convolver.buffer = impulse;
+        return convolver;
+      }
+
+      setMasterVolume(vol) {
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.02);
+        }
+      }
+
+      /**
+       * Creates a PeriodicWave with an exact starting phase φ0 (in radians)
+       * so that the oscillator begins at exact excitation phase cos(2πft + φ0).
+       */
+      createPhaseLockedWave(phaseRad, harmonicWeights = [1.0]) {
+        const n = harmonicWeights.length + 1;
+        const real = new Float32Array(n);
+        const imag = new Float32Array(n);
+        for (let h = 1; h < n; h++) {
+          const w = harmonicWeights[h - 1];
+          // Web Audio PeriodicWave uses: sum(real[k]*cos(k*w*t) + imag[k]*sin(k*w*t))
+          // Since cos(wt + φ) = cos(φ)cos(wt) - sin(φ)sin(wt):
+          real[h] = w * Math.cos(phaseRad * h);
+          imag[h] = -w * Math.sin(phaseRad * h);
+        }
+        return this.ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+      }
+
+      /**
+       * Strikes a complete Gamelan chord with paired Pengumbang/Pengisep ombak voices,
+       * inharmonic bronze metallophone overtones (2.76x, 5.40x), and mallet transient.
+       */
+      strikeChord(chord) {
+        this.init();
+        const now = this.ctx.currentTime + 0.015;
+        const decay = appState.decaySec;
+        const malletAmt = appState.malletStrike;
+        const ombakDetune = appState.ombakPairOffset;
+        const shimmerAmt = appState.partialShimmer;
+
+        const voiceCount = Math.max(1, chord.voices.length);
+        const perVoiceScale = 0.42 / Math.sqrt(voiceCount);
+
+        chord.voices.forEach((v, idx) => {
+          // 1. Primary Pengumbang voice with exact excitation phase φ0
+          this.triggerBronzePartial(
+            now,
+            v.freq,
+            v.phase,
+            v.amp * perVoiceScale,
+            decay,
+            malletAmt,
+            shimmerAmt,
+            idx % 2 === 0 ? -0.22 : 0.22
+          );
+
+          // 2. Paired Pengisep voice if global Ombak Pair Offset > 0
+          if (ombakDetune > 0.05) {
+            this.triggerBronzePartial(
+              now,
+              v.freq + ombakDetune,
+              v.phase + 0.15,
+              v.amp * perVoiceScale * 0.85,
+              decay * 0.96,
+              malletAmt * 0.7,
+              shimmerAmt * 0.9,
+              idx % 2 === 0 ? 0.25 : -0.25
+            );
+          }
+        });
+      }
+
+      triggerBronzePartial(startTime, freq, phaseRad, gainAmt, decaySec, malletAmt, shimmerAmt, panVal = 0) {
+        const oscMain = this.ctx.createOscillator();
+        const waveMain = this.createPhaseLockedWave(phaseRad, [1.0, 0.16 * shimmerAmt, 0.08 * shimmerAmt]);
+        oscMain.setPeriodicWave(waveMain);
+        oscMain.frequency.setValueAtTime(freq, startTime);
+
+        const envMain = this.ctx.createGain();
+        envMain.gain.setValueAtTime(0.0001, startTime);
+        envMain.gain.linearRampToValueAtTime(gainAmt, startTime + 0.006);
+        envMain.gain.exponentialRampToValueAtTime(0.0001, startTime + decaySec);
+
+        const panner = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
+        if (panner) panner.pan.setValueAtTime(panVal, startTime);
+
+        oscMain.connect(envMain);
+        if (panner) {
+          envMain.connect(panner);
+          panner.connect(this.compressor);
+        } else {
+          envMain.connect(this.compressor);
+        }
+
+        oscMain.start(startTime);
+        oscMain.stop(startTime + decaySec + 0.05);
+
+        // Inharmonic Metallophone Overtones (Gamalan bronze bar modes ~2.756x and ~5.40x)
+        if (shimmerAmt > 0.05) {
+          const oscMode2 = this.ctx.createOscillator();
+          oscMode2.type = "sine";
+          oscMode2.frequency.setValueAtTime(freq * 2.756, startTime);
+
+          const envMode2 = this.ctx.createGain();
+          const mode2Gain = gainAmt * 0.28 * shimmerAmt;
+          envMode2.gain.setValueAtTime(0.0001, startTime);
+          envMode2.gain.linearRampToValueAtTime(mode2Gain, startTime + 0.003);
+          envMode2.gain.exponentialRampToValueAtTime(0.0001, startTime + decaySec * 0.42);
+
+          oscMode2.connect(envMode2);
+          envMode2.connect(this.compressor);
+          oscMode2.start(startTime);
+          oscMode2.stop(startTime + decaySec * 0.45);
+        }
+
+        // Mallet strike transient ping
+        if (malletAmt > 0.05) {
+          const oscPing = this.ctx.createOscillator();
+          oscPing.type = "triangle";
+          oscPing.frequency.setValueAtTime(freq * 5.404, startTime);
+          oscPing.frequency.exponentialRampToValueAtTime(freq * 5.32, startTime + 0.06);
+
+          const envPing = this.ctx.createGain();
+          envPing.gain.setValueAtTime(0.0001, startTime);
+          envPing.gain.linearRampToValueAtTime(gainAmt * 0.35 * malletAmt, startTime + 0.0015);
+          envPing.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.075);
+
+          oscPing.connect(envPing);
+          envPing.connect(this.compressor);
+          oscPing.start(startTime);
+          oscPing.stop(startTime + 0.09);
+        }
+      }
+
+      /**
+       * Plays a crisp, bright Kotekan / Reyong arpeggio note triggered by a beating peak/valley.
+       */
+      triggerArpNote(freq, extremaType) {
+        if (!appState.arpEnabled) return;
+        this.init();
+        const now = this.ctx.currentTime + 0.005;
+        const vol = appState.arpVolume * 0.24;
+
+        const osc = this.ctx.createOscillator();
+        const oscOver = this.ctx.createOscillator();
+        // Peaks trigger slightly brighter metallic fifth/octave shimmer; valleys trigger warmer bell
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        oscOver.type = "triangle";
+        oscOver.frequency.setValueAtTime(extremaType === "peak" ? freq * 2.0 : freq * 1.5, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+        const overGain = this.ctx.createGain();
+        overGain.gain.setValueAtTime(vol * (extremaType === "peak" ? 0.28 : 0.14), now);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+
+        osc.connect(gain);
+        oscOver.connect(overGain);
+        gain.connect(this.compressor);
+        overGain.connect(this.compressor);
+
+        osc.start(now);
+        oscOver.start(now);
+        osc.stop(now + 0.6);
+        oscOver.stop(now + 0.3);
+      }
+    }
+
+    const audioEngine = new GamelanAudioEngine();
+
+    // ---------------------------------------------------------------------------
+    // 4. WEBGL ACOUSTIC INTERFERENCE FIELD SHADER
+    // ---------------------------------------------------------------------------
+    class WebGLInterferenceRenderer {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+        this.program = null;
+        this.uniforms = {};
+        if (this.gl) {
+          this.initShaders();
+        }
+      }
+
+      initShaders() {
+        const gl = this.gl;
+        const vsSource = `
+          attribute vec2 a_pos;
+          varying vec2 v_uv;
+          void main() {
+            v_uv = a_pos * 0.5 + 0.5;
+            gl_Position = vec4(a_pos, 0.0, 1.0);
+          }
+        `;
+
+        // Fragment shader simulating spatial acoustic interference rings + standing wave beating ripples
+        const fsSource = `
+          precision highp float;
+          varying vec2 v_uv;
+          uniform float u_time;
+          uniform vec2 u_resolution;
+          uniform int u_voiceCount;
+          uniform vec4 u_voices[8]; // x: normX (0..1), y: normY (0..1), z: freqHz, w: phaseRad
+          uniform float u_envAmp;
+
+          void main() {
+            vec2 aspect = vec2(u_resolution.x / max(1.0, u_resolution.y), 1.0);
+            vec2 p = v_uv * aspect;
+
+            float waveSum = 0.0;
+            float intensity = 0.0;
+
+            for (int i = 0; i < 8; i++) {
+              if (i >= u_voiceCount) break;
+              vec2 src = vec2(u_voices[i].x, u_voices[i].y) * aspect;
+              float freq = u_voices[i].z;
+              float phase = u_voices[i].w;
+
+              float dist = distance(p, src);
+              // Spatial wavenumber scaled for visual clarity of interference fringes
+              float k = 18.0 + (freq - 120.0) * 0.065;
+              // Temporal angular velocity proportional to frequency deviation so beating is clearly visible
+              float omega = (freq - 250.0) * 0.14;
+              float w = sin(dist * k - u_time * omega + phase) * exp(-dist * 1.35);
+              waveSum += w;
+              intensity += exp(-dist * 5.5);
+            }
+
+            float normCount = max(1.0, float(u_voiceCount));
+            float interference = waveSum / sqrt(normCount);
+            float constructive = clamp(interference * 0.5 + 0.5, 0.0, 1.0);
+
+            // Deep obsidian base
+            vec3 colObsidian = vec3(0.038, 0.044, 0.058);
+            // Warm bronze/gold constructive interference ridges
+            vec3 colBronze = vec3(0.85, 0.60, 0.25);
+            vec3 colGold   = vec3(0.98, 0.80, 0.42);
+            // Jade/cyan nodal interference valleys
+            vec3 colJade   = vec3(0.14, 0.68, 0.64);
+
+            float ridge = pow(abs(interference), 1.6);
+            vec3 waveColor = mix(colJade * 0.35, colBronze, smoothstep(-0.4, 0.65, interference));
+            waveColor = mix(waveColor, colGold, smoothstep(0.55, 1.15, interference));
+
+            vec3 finalCol = colObsidian + waveColor * ridge * (0.45 + 0.45 * u_envAmp);
+            // Subtle radial node glow around each voice emitter
+            finalCol += colGold * clamp(intensity * 0.22, 0.0, 0.45);
+
+            // Subtle frequency grid lines
+            vec2 grid = abs(fract(v_uv * vec2(12.0, 6.0) - 0.5) - 0.5) / fwidth(v_uv * vec2(12.0, 6.0));
+            float line = min(grid.x, grid.y);
+            finalCol += vec3(0.14, 0.16, 0.20) * (1.0 - min(line, 1.0)) * 0.35;
+
+            gl_FragColor = vec4(finalCol, 1.0);
+          }
+        `;
+
+        const vs = this.compileShader(gl.VERTEX_SHADER, vsSource);
+        const fs = this.compileShader(gl.FRAGMENT_SHADER, fsSource);
+        if (!vs || !fs) return;
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+
+        this.program = prog;
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+          gl.STATIC_DRAW
+        );
+
+        const posLoc = gl.getAttribLocation(prog, "a_pos");
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        this.uniforms = {
+          u_time: gl.getUniformLocation(prog, "u_time"),
+          u_resolution: gl.getUniformLocation(prog, "u_resolution"),
+          u_voiceCount: gl.getUniformLocation(prog, "u_voiceCount"),
+          u_voices: gl.getUniformLocation(prog, "u_voices"),
+          u_envAmp: gl.getUniformLocation(prog, "u_envAmp")
+        };
+      }
+
+      compileShader(type, src) {
+        const gl = this.gl;
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.warn(gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      }
+
+      render(elapsedSec, voices, envAmp) {
+        const gl = this.gl;
+        if (!gl || !this.program) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.floor(this.canvas.clientWidth * dpr);
+        const h = Math.floor(this.canvas.clientHeight * dpr);
+        if (this.canvas.width !== w || this.canvas.height !== h) {
+          this.canvas.width = w;
+          this.canvas.height = h;
+        }
+
+        gl.viewport(0, 0, w, h);
+        gl.useProgram(this.program);
+
+        gl.uniform1f(this.uniforms.u_time, elapsedSec);
+        gl.uniform2f(this.uniforms.u_resolution, w, h);
+        gl.uniform1f(this.uniforms.u_envAmp, envAmp);
+
+        const count = Math.min(8, voices.length);
+        gl.uniform1i(this.uniforms.u_voiceCount, count);
+
+        const packed = new Float32Array(8 * 4);
+        for (let i = 0; i < count; i++) {
+          const v = voices[i];
+          const nx = freqToNormX(v.freq);
+          const ny = 1.0 - phaseToNormY(v.phase); // WebGL UV Y is bottom-up
+          packed[i * 4 + 0] = nx;
+          packed[i * 4 + 1] = ny;
+          packed[i * 4 + 2] = v.freq;
+          packed[i * 4 + 3] = v.phase;
+        }
+        gl.uniform4fv(this.uniforms.u_voices, packed);
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // 5. COORDINATE MAPPINGS FOR INTERACTIVE VOICE TUNER & ENVELOPE CANVAS
+    // ---------------------------------------------------------------------------
+    const MIN_FREQ = 110.0;
+    const MAX_FREQ = 960.0;
+
+    function freqToNormX(freq) {
+      const clamped = Math.max(MIN_FREQ, Math.min(MAX_FREQ, freq));
+      return Math.log2(clamped / MIN_FREQ) / Math.log2(MAX_FREQ / MIN_FREQ);
+    }
+
+    function normXToFreq(nx) {
+      const clamped = Math.max(0.0, Math.min(1.0, nx));
+      return MIN_FREQ * Math.pow(MAX_FREQ / MIN_FREQ, clamped);
+    }
+
+    function phaseToNormY(phaseRad) {
+      let p = phaseRad % (Math.PI * 2);
+      if (p < 0) p += Math.PI * 2;
+      // Leave 16% top/bottom padding
+      return 0.16 + (p / (Math.PI * 2)) * 0.68;
+    }
+
+    function normYToPhase(ny) {
+      const norm = Math.max(0.0, Math.min(1.0, (ny - 0.16) / 0.68));
+      return norm * Math.PI * 2;
+    }
+
+    // ---------------------------------------------------------------------------
+    // 6. 2D INTERACTIVE OVERLAY & ENVELOPE TIMELINE RENDERERS
+    // ---------------------------------------------------------------------------
+    const glCanvas = document.getElementById("gl-canvas");
+    const overlayCanvas = document.getElementById("overlay-canvas");
+    const envCanvas = document.getElementById("envelope-canvas");
+    const glRenderer = new WebGLInterferenceRenderer(glCanvas);
+
+    let pairHitboxes = [];
+    let envelopeMarkerHitboxes = [];
+
+    function drawInteractiveOverlay(elapsedSinceStrike) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = overlayCanvas.clientWidth;
+      const h = overlayCanvas.clientHeight;
+      if (overlayCanvas.width !== Math.floor(w * dpr) || overlayCanvas.height !== Math.floor(h * dpr)) {
+        overlayCanvas.width = Math.floor(w * dpr);
+        overlayCanvas.height = Math.floor(h * dpr);
+      }
+
+      const ctx = overlayCanvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const chord = appState.chords[appState.selectedChordIndex];
+      if (!chord) {
+        ctx.restore();
+        return;
+      }
+
+      // Draw logarithmic frequency axis markers at bottom
+      const tickFreqs = [130.8, 164.8, 220, 293.7, 392, 523.3, 698.5, 880];
+      ctx.font = "10px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      for (const tf of tickFreqs) {
+        const tx = freqToNormX(tf) * w;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+        ctx.beginPath();
+        ctx.moveTo(tx, 0);
+        ctx.lineTo(tx, h - 20);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
+        ctx.fillText(`${Math.round(tf)}Hz`, tx, h - 7);
+      }
+
+      // Draw left axis phase labels
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.5)";
+      ctx.fillText("φ₀ = 0 rad", 10, phaseToNormY(0) * h - 6);
+      ctx.fillText("φ₀ = π rad", 10, phaseToNormY(Math.PI) * h - 4);
+      ctx.fillText("φ₀ = 2π rad", 10, phaseToNormY(Math.PI * 2) * h + 12);
+
+      // Draw pairwise beating coupling arcs & clickable Δf pills
+      pairHitboxes = [];
+      const pairs = appState.computedPairs;
+      pairs.forEach((pair, idx) => {
+        if (idx > 5) return; // Keep visual clean for top 6 pairs
+        const x1 = freqToNormX(pair.voiceLow.freq) * w;
+        const y1 = phaseToNormY(pair.voiceLow.phase) * h;
+        const x2 = freqToNormX(pair.voiceHigh.freq) * w;
+        const y2 = phaseToNormY(pair.voiceHigh.phase) * h;
+
+        const midX = (x1 + x2) * 0.5;
+        const arcLift = 22 + (idx % 3) * 16;
+        const midY = Math.min(y1, y2) - arcLift;
+
+        // Animated pulse along the beating link
+        const beatPhase = elapsedSinceStrike * pair.deltaF * Math.PI * 2 + pair.deltaPhi;
+        const beatPulse = 0.5 + 0.5 * Math.cos(beatPhase);
+
+        ctx.strokeStyle = `rgba(217, 155, 67, ${0.25 + 0.55 * beatPulse})`;
+        ctx.lineWidth = 1.5 + beatPulse * 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(midX, midY, x2, y2);
+        ctx.stroke();
+
+        // Clickable pill on the arc midpoint for Reverse Beating Adjustment
+        const label = `Δf ${pair.deltaF.toFixed(2)}Hz`;
+        ctx.font = "600 10px 'JetBrains Mono', monospace";
+        const textW = ctx.measureText(label).width;
+        const pillW = textW + 12;
+        const pillH = 18;
+        const px = Math.max(6, Math.min(w - pillW - 6, midX - pillW * 0.5));
+        const py = Math.max(8, Math.min(h - 36, midY - pillH * 0.5));
+
+        ctx.fillStyle = "rgba(18, 20, 24, 0.9)";
+        ctx.strokeStyle = pair.dirCode === "rising" ? "#2dd4bf" : "#d99b43";
+        ctx.lineWidth = 1;
+        roundRect(ctx, px, py, pillW, pillH, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = pair.dirCode === "rising" ? "#5eead4" : "#f5c36b";
+        ctx.textAlign = "center";
+        ctx.fillText(label, px + pillW * 0.5, py + 12.5);
+
+        pairHitboxes.push({
+          x: px,
+          y: py,
+          w: pillW,
+          h: pillH,
+          pair
+        });
+      });
+
+      // Draw Draggable Voice Nodes
+      chord.voices.forEach((v, idx) => {
+        const vx = freqToNormX(v.freq) * w;
+        const vy = phaseToNormY(v.phase) * h;
+        const isDragging = appState.draggingVoiceIndex === idx;
+
+        // Instantaneous oscillation halo
+        const oscGlow = 0.5 + 0.5 * Math.cos(elapsedSinceStrike * 18.0 + v.phase);
+        ctx.beginPath();
+        ctx.arc(vx, vy, isDragging ? 22 : 15 + oscGlow * 4, 0, Math.PI * 2);
+        ctx.fillStyle = isDragging ? "rgba(245, 195, 107, 0.28)" : "rgba(217, 155, 67, 0.16)";
+        ctx.fill();
+
+        // Core bronze node
+        ctx.beginPath();
+        ctx.arc(vx, vy, isDragging ? 11 : 9, 0, Math.PI * 2);
+        ctx.fillStyle = isDragging ? "#f5c36b" : "#d99b43";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#0a0b0d";
+        ctx.stroke();
+
+        // Phase vector indicator needle inside node
+        ctx.beginPath();
+        ctx.moveTo(vx, vy);
+        ctx.lineTo(vx + Math.cos(v.phase) * 9, vy - Math.sin(v.phase) * 9);
+        ctx.strokeStyle = "#0a0b0d";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Voice tag
+        ctx.font = "600 11px 'Inter', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(v.label, vx, vy + 22);
+
+        ctx.font = "10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#f5c36b";
+        ctx.fillText(`${v.freq.toFixed(2)} Hz`, vx, vy + 34);
+      });
+
+      ctx.restore();
+    }
+
+    function drawEnvelopeTimeline(elapsedSinceStrike) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = envCanvas.clientWidth;
+      const h = envCanvas.clientHeight;
+      if (envCanvas.width !== Math.floor(w * dpr) || envCanvas.height !== Math.floor(h * dpr)) {
+        envCanvas.width = Math.floor(w * dpr);
+        envCanvas.height = Math.floor(h * dpr);
+      }
+
+      const ctx = envCanvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const analysis = appState.computedEnvelope;
+      if (!analysis) {
+        ctx.restore();
+        return;
+      }
+
+      const padL = 36;
+      const padR = 14;
+      const padT = 22;
+      const padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const winSec = appState.timeWindowSec;
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(padL + plotW, gy);
+        ctx.stroke();
+      }
+
+      ctx.font = "9.5px 'JetBrains Mono', monospace";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.6)";
+      ctx.textAlign = "right";
+      ctx.fillText("1.0", padL - 6, padT + 4);
+      ctx.fillText("0.5", padL - 6, padT + plotH * 0.5 + 3);
+      ctx.fillText("0.0", padL - 6, padT + plotH + 3);
+
+      // Time axis ticks
+      ctx.textAlign = "center";
+      const numTicks = 5;
+      for (let tIdx = 0; tIdx <= numTicks; tIdx++) {
+        const tVal = (tIdx / numTicks) * winSec;
+        const tx = padL + (tIdx / numTicks) * plotW;
+        ctx.fillText(`${tVal.toFixed(1)}s`, tx, h - 6);
+      }
+
+      // Draw E(t) beating envelope curve with gradient fill
+      const { times, env } = analysis;
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, "rgba(245, 195, 107, 0.32)");
+      grad.addColorStop(1, "rgba(45, 212, 191, 0.03)");
+
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      for (let i = 0; i < times.length; i++) {
+        const px = padL + (times[i] / winSec) * plotW;
+        const py = padT + (1.0 - env[i]) * plotH;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Envelope stroke
+      ctx.beginPath();
+      for (let i = 0; i < times.length; i++) {
+        const px = padL + (times[i] / winSec) * plotW;
+        const py = padT + (1.0 - env[i]) * plotH;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "#f5c36b";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Highlight excitation start t=0 point and initial slope vector
+      const y0 = padT + (1.0 - env[0]) * plotH;
+      const ySlopeEnd = padT + (1.0 - Math.max(0, Math.min(1, env[0] + analysis.initialSlope * 0.08))) * plotH;
+      ctx.strokeStyle = analysis.initialSlope >= 0 ? "#2dd4bf" : "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, y0);
+      ctx.lineTo(padL + 18, ySlopeEnd);
+      ctx.stroke();
+
+      // Draw Peak & Valley Trigger Markers
+      envelopeMarkerHitboxes = [];
+      for (const ext of appState.computedExtrema) {
+        const isEligible =
+          ext.pinned ||
+          (ext.prominence >= appState.arpProminenceThresh &&
+            (appState.arpTriggerMode === "both" ||
+              (appState.arpTriggerMode === "peaks" && ext.type === "peak") ||
+              (appState.arpTriggerMode === "valleys" && ext.type === "valley")));
+
+        const mx = padL + (ext.time / winSec) * plotW;
+        const my = padT + (1.0 - ext.value) * plotH;
+
+        if (isEligible) {
+          ctx.strokeStyle = ext.type === "peak" ? "rgba(245, 195, 107, 0.35)" : "rgba(56, 189, 248, 0.35)";
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(mx, padT);
+          ctx.lineTo(mx, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Triangle marker
+        ctx.beginPath();
+        if (ext.type === "peak") {
+          ctx.moveTo(mx, my - 9);
+          ctx.lineTo(mx - 5, my - 2);
+          ctx.lineTo(mx + 5, my - 2);
+        } else {
+          ctx.moveTo(mx, my + 9);
+          ctx.lineTo(mx - 5, my + 2);
+          ctx.lineTo(mx + 5, my + 2);
+        }
+        ctx.closePath();
+
+        if (ext.pinned) {
+          ctx.fillStyle = "#2dd4bf";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.2;
+          ctx.fill();
+          ctx.stroke();
+        } else if (isEligible) {
+          ctx.fillStyle = ext.type === "peak" ? "#f5c36b" : "#38bdf8";
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "rgba(148, 163, 184, 0.3)";
+          ctx.fill();
+        }
+
+        envelopeMarkerHitboxes.push({
+          x: mx - 9,
+          y: my - 12,
+          w: 18,
+          h: 24,
+          ext
+        });
+      }
+
+      // Live Playhead Cursor & Beating-Triggered Arpeggiator Evaluation
+      const playheadSec = elapsedSinceStrike % winSec;
+      const playheadX = padL + (playheadSec / winSec) * plotW;
+
+      ctx.strokeStyle = "#2dd4bf";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(playheadX, padT - 4);
+      ctx.lineTo(playheadX, padT + plotH + 2);
+      ctx.stroke();
+
+      // Check if playhead crosses an active peak/valley trigger within 22ms
+      if (appState.arpEnabled && elapsedSinceStrike < appState.decaySec) {
+        for (const ext of appState.computedExtrema) {
+          const isEligible =
+            ext.pinned ||
+            (ext.prominence >= appState.arpProminenceThresh &&
+              (appState.arpTriggerMode === "both" ||
+                (appState.arpTriggerMode === "peaks" && ext.type === "peak") ||
+                (appState.arpTriggerMode === "valleys" && ext.type === "valley")));
+
+          if (!isEligible) continue;
+          const distSec = Math.abs(playheadSec - ext.time);
+          const uniqueCycleKey = `${Math.floor(elapsedSinceStrike / winSec)}_${ext.keyMs}`;
+          if (distSec < 0.018 && appState.arpLastFiredExtremaKey !== uniqueCycleKey) {
+            appState.arpLastFiredExtremaKey = uniqueCycleKey;
+            fireArpStep(ext);
+          }
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // ---------------------------------------------------------------------------
+    // 7. TRANSPOSITION, REVERSE BEATING TUNING & ARPEGGIATOR LOGIC
+    // ---------------------------------------------------------------------------
+    function transposeChord(chordIndex, semitoneDelta) {
+      const chord = appState.chords[chordIndex];
+      if (!chord || semitoneDelta === 0) return;
+
+      const ratio = Math.pow(2, semitoneDelta / 12);
+
+      if (appState.transposeMode === "proportional") {
+        // Logarithmic ratio scaling: preserves cents/intervals, scales Δf proportionally
+        chord.voices.forEach((v) => {
+          v.freq = clampFreq(v.freq * ratio);
+        });
+      } else {
+        // Constant Beat Rate (Ombak Beat Lock):
+        // Shifts the anchor lowest voice logarithmically by `ratio`, and preserves exact Δf (in Hz)
+        // of every voice relative to the anchor voice so inter-tone beating frequencies remain invariant!
+        let minFreq = Infinity;
+        for (const v of chord.voices) {
+          if (v.freq < minFreq) minFreq = v.freq;
+        }
+        const newMinFreq = clampFreq(minFreq * ratio);
+        const linearHzShift = newMinFreq - minFreq;
+
+        chord.voices.forEach((v) => {
+          v.freq = clampFreq(v.freq + linearHzShift);
+        });
+      }
+
+      chord.name = `${chord.name.split(" (")[0]} (${semitoneDelta > 0 ? "+" : ""}${semitoneDelta}st)`;
+    }
+
+    function clampFreq(f) {
+      return Math.max(MIN_FREQ, Math.min(MAX_FREQ, Number(f.toFixed(2))));
+    }
+
+    function applyReverseBeating(pair, targetBeatHz, anchorMode) {
+      const chord = appState.chords[appState.selectedChordIndex];
+      if (!chord || !pair) return;
+
+      const vLow = chord.voices[pair.i];
+      const vHigh = chord.voices[pair.j];
+      if (!vLow || !vHigh) return;
+
+      const safeDelta = Math.max(0.05, Math.min(250, targetBeatHz));
+
+      if (anchorMode === "upper") {
+        vHigh.freq = clampFreq(vLow.freq + safeDelta);
+      } else if (anchorMode === "lower") {
+        vLow.freq = clampFreq(vHigh.freq - safeDelta);
+      } else {
+        const center = (vLow.freq + vHigh.freq) * 0.5;
+        vLow.freq = clampFreq(center - safeDelta * 0.5);
+        vHigh.freq = clampFreq(center + safeDelta * 0.5);
+      }
+
+      refreshAcousticAnalysis();
+      renderVoiceList();
+      renderProgressionList();
+      strikeSelectedChord();
+      showToast(`Retuned pair to Δf = ${safeDelta.toFixed(2)} Hz (${(1000 / safeDelta).toFixed(0)} ms)`);
+    }
+
+    function fireArpStep(extrema) {
+      const scale = ARP_PROGRESSIONS[appState.arpScaleKey];
+      if (!scale || scale.length === 0) return;
+      const note = scale[appState.arpStepIndex % scale.length];
+      audioEngine.triggerArpNote(note.freq, extrema.type);
+      appState.arpStepIndex = (appState.arpStepIndex + 1) % scale.length;
+      renderArpStrip();
+    }
+
+    function strikeSelectedChord() {
+      const chord = appState.chords[appState.selectedChordIndex];
+      if (!chord) return;
+      appState.lastStrikePerfTime = performance.now();
+      appState.arpLastFiredExtremaKey = null;
+      audioEngine.strikeChord(chord);
+    }
+
+    // ---------------------------------------------------------------------------
+    // 8. UI RENDERING & EVENT HANDLERS
+    // ---------------------------------------------------------------------------
+    function renderProgressionList() {
+      const container = document.getElementById("progression-list");
+      container.innerHTML = "";
+
+      appState.chords.forEach((chord, idx) => {
+        const isSelected = idx === appState.selectedChordIndex;
+        const pairs = AcousticEngine.analyzePairs(chord.voices);
+        const primaryBeat = pairs[0] ? `${pairs[0].deltaF.toFixed(1)}Hz` : "—";
+
+        const card = document.createElement("div");
+        card.className = `rounded-lg p-2.5 border transition cursor-grab active:cursor-grabbing flex flex-col justify-between gap-1.5 relative ${
+          isSelected
+            ? "bg-[#1e222a] border-[#d99b43] shadow-md"
+            : "bg-[#171a20] border-[#262b34] hover:border-[#3b4250]"
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-mono-tech px-1.5 py-0.2 rounded ${
+              isSelected ? "bg-[#d99b43] text-[#0a0b0d] font-bold" : "bg-[#252a34] text-slate-400"
+            }">#${idx + 1}</span>
+            <span class="text-[10px] font-mono-tech text-[#2dd4bf]">${primaryBeat}</span>
+            ${
+              appState.chords.length > 1
+                ? `<button data-del-chord="${idx}" class="text-slate-500 hover:text-rose-400 text-xs px-1" title="Remove chord">&times;</button>`
+                : ""
+            }
+          </div>
+          <div class="text-xs font-semibold text-slate-100 truncate" title="${chord.name}">${chord.name}</div>
+          <div class="text-[10px] font-mono-tech text-slate-400 truncate">
+            ${chord.voices.map((v) => Math.round(v.freq)).join(" · ")} Hz
+          </div>
+          <div class="text-[9.5px] text-slate-500 flex items-center gap-1">
+            <span>↕ Drag to transpose</span>
+          </div>
+        `;
+
+        // Pointer down supports both selecting/striking AND vertical drag-to-transpose
+        card.addEventListener("pointerdown", (e) => {
+          if (e.target.dataset.delChord !== undefined) return;
+          appState.selectedChordIndex = idx;
+          appState.draggingChordIndex = idx;
+          appState.dragStartY = e.clientY;
+          appState.dragAccumSemitones = 0;
+
+          refreshAcousticAnalysis();
+          renderProgressionList();
+          renderVoiceList();
+          strikeSelectedChord();
+        });
+
+        const delBtn = card.querySelector("[data-del-chord]");
+        if (delBtn) {
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            appState.chords.splice(idx, 1);
+            if (appState.selectedChordIndex >= appState.chords.length) {
+              appState.selectedChordIndex = Math.max(0, appState.chords.length - 1);
+            }
+            refreshAcousticAnalysis();
+            renderProgressionList();
+            renderVoiceList();
+          });
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderVoiceList() {
+      const container = document.getElementById("voice-list");
+      container.innerHTML = "";
+      const chord = appState.chords[appState.selectedChordIndex];
+      if (!chord) return;
+
+      chord.voices.forEach((v, idx) => {
+        const row = document.createElement("div");
+        row.className = "bg-[#181b20] border border-[#272b33] rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs";
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#d99b43] shrink-0"></span>
+            <input data-voice-name="${idx}" type="text" value="${v.label}" class="bg-transparent text-slate-200 font-medium text-xs w-24 focus:outline-none focus:border-b focus:border-[#d99b43]">
+          </div>
+          <div class="flex items-center gap-1.5 font-mono-tech">
+            <input data-voice-freq="${idx}" type="number" step="0.1" min="${MIN_FREQ}" max="${MAX_FREQ}" value="${v.freq.toFixed(2)}" class="w-20 bg-[#101216] border border-[#2c313b] rounded px-1.5 py-0.5 text-[11px] text-[#f5c36b] text-right focus:outline-none focus:border-[#f5c36b]">
+            <span class="text-[10px] text-slate-500">Hz</span>
+            <input data-voice-phase="${idx}" type="number" step="0.1" min="0" max="6.28" value="${v.phase.toFixed(2)}" title="Initial excitation phase φ₀ (radians)" class="w-14 bg-[#101216] border border-[#2c313b] rounded px-1.5 py-0.5 text-[11px] text-[#2dd4bf] text-right focus:outline-none focus:border-[#2dd4bf]">
+            <span class="text-[10px] text-slate-500">φ</span>
+            ${
+              chord.voices.length > 2
+                ? `<button data-remove-voice="${idx}" class="text-slate-500 hover:text-rose-400 px-1" title="Remove voice">&times;</button>`
+                : ""
+            }
+          </div>
+        `;
+
+        row.querySelector(`[data-voice-name="${idx}"]`).addEventListener("change", (e) => {
+          v.label = e.target.value || `Voice ${idx + 1}`;
+        });
+
+        row.querySelector(`[data-voice-freq="${idx}"]`).addEventListener("input", (e) => {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val)) {
+            v.freq = clampFreq(val);
+            refreshAcousticAnalysis();
+            renderProgressionList();
+          }
+        });
+
+        row.querySelector(`[data-voice-phase="${idx}"]`).addEventListener("input", (e) => {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val)) {
+            v.phase = val;
+            refreshAcousticAnalysis();
+          }
+        });
+
+        const remBtn = row.querySelector(`[data-remove-voice="${idx}"]`);
+        if (remBtn) {
+          remBtn.addEventListener("click", () => {
+            chord.voices.splice(idx, 1);
+            refreshAcousticAnalysis();
+            renderVoiceList();
+            renderProgressionList();
+          });
+        }
+
+        container.appendChild(row);
+      });
+    }
+
+    function renderBeatingMatrix() {
+      const tbody = document.getElementById("beating-matrix-body");
+      tbody.innerHTML = "";
+      const pairs = appState.computedPairs;
+
+      pairs.forEach((pair) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-[#1a1e25] cursor-pointer transition group";
+
+        const dirBadge =
+          pair.dirCode === "rising"
+            ? `<span class="text-[#2dd4bf]">↗ ${pair.direction}</span>`
+            : pair.dirCode === "falling"
+            ? `<span class="text-[#38bdf8]">↘ ${pair.direction}</span>`
+            : `<span class="text-slate-400">→ ${pair.direction}</span>`;
+
+        tr.innerHTML = `
+          <td class="py-2 px-2 text-slate-200 font-semibold">${pair.voiceLow.label} ↔ ${pair.voiceHigh.label}</td>
+          <td class="py-2 px-2 text-slate-400">${pair.voiceLow.freq.toFixed(1)} / ${pair.voiceHigh.freq.toFixed(1)} Hz</td>
+          <td class="py-2 px-2 text-[#f5c36b] font-bold">${pair.deltaF.toFixed(2)} Hz</td>
+          <td class="py-2 px-2 text-slate-300">${isFinite(pair.periodMs) ? pair.periodMs.toFixed(0) + " ms" : "∞"}</td>
+          <td class="py-2 px-2 text-[11px]">${dirBadge}</td>
+          <td class="py-2 px-2 text-[11px] ${pair.regimeColor}">${pair.regime}</td>
+          <td class="py-2 px-2 text-right">
+            <button class="px-2 py-0.5 rounded bg-[#22262e] group-hover:bg-[#d99b43] group-hover:text-[#0a0b0d] text-[#f5c36b] text-[10.5px] font-semibold transition">
+              Tune Δf
+            </button>
+          </td>
+        `;
+
+        tr.addEventListener("click", () => {
+          openReverseBeatPopover(pair, 180, 90);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderExcitationSummary() {
+      const bar = document.getElementById("excitation-summary-bar");
+      const env = appState.computedEnvelope;
+      const extrema = appState.computedExtrema;
+      if (!env) return;
+
+      const peaksCount = extrema.filter((e) => e.type === "peak").length;
+      const valleysCount = extrema.filter((e) => e.type === "valley").length;
+      const slopeDir =
+        env.initialSlope > 0.05
+          ? "Constructive Surge (dE/dt > 0)"
+          : env.initialSlope < -0.05
+          ? "Destructive Dip (dE/dt < 0)"
+          : "Stationary Extremum (dE/dt ≈ 0)";
+
+      bar.innerHTML = `
+        <div class="bg-[#181b20] border border-[#272b33] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+          <span class="text-slate-400">Strike Amplitude E(0):</span>
+          <span class="font-mono-tech text-[#f5c36b] font-semibold">${(env.initialValue * 100).toFixed(1)}%</span>
+        </div>
+        <div class="bg-[#181b20] border border-[#272b33] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+          <span class="text-slate-400">Post-Strike Trajectory:</span>
+          <span class="font-mono-tech text-[#2dd4bf] font-semibold">${slopeDir}</span>
+        </div>
+        <div class="bg-[#181b20] border border-[#272b33] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+          <span class="text-slate-400">Extrema in Window:</span>
+          <span class="font-mono-tech text-slate-200">${peaksCount} Peaks ▲ / ${valleysCount} Valleys ▼</span>
+        </div>
+      `;
+    }
+
+    function renderArpStrip() {
+      const strip = document.getElementById("arp-notes-strip");
+      const scale = ARP_PROGRESSIONS[appState.arpScaleKey] || [];
+      strip.innerHTML = scale
+        .map((n, idx) => {
+          const active = idx === appState.arpStepIndex;
+          return `<span class="px-1.5 py-0.5 rounded ${
+            active
+              ? "bg-[#2dd4bf] text-[#0a0b0d] font-bold"
+              : "bg-[#121418] text-slate-400 border border-[#272b33]"
+          }">${n.name}</span>`;
+        })
+        .join("");
+    }
+
+    function updateTelemetryBadges() {
+      const chord = appState.chords[appState.selectedChordIndex];
+      const topPair = appState.computedPairs[0];
+      document.getElementById("telemetry-chord-name").textContent = chord ? chord.name : "—";
+      if (topPair) {
+        const periodText = isFinite(topPair.periodMs) ? `${Math.round(topPair.periodMs)} ms` : "∞";
+        document.getElementById("telemetry-dominant-beat").textContent = `Δf: ${topPair.deltaF.toFixed(2)} Hz (${periodText})`;
+      }
+    }
+
+    function openReverseBeatPopover(pair, x, y) {
+      appState.activeReversePair = pair;
+      const pop = document.getElementById("reverse-beat-popover");
+      document.getElementById("reverse-pair-label").textContent = `${pair.voiceLow.label} (${pair.voiceLow.freq.toFixed(1)}Hz) ↔ ${pair.voiceHigh.label} (${pair.voiceHigh.freq.toFixed(1)}Hz)`;
+      document.getElementById("input-target-beat-hz").value = pair.deltaF.toFixed(2);
+      document.getElementById("input-target-beat-ms").value = isFinite(pair.periodMs) ? Math.round(pair.periodMs) : 1000;
+
+      const stage = document.getElementById("stage-container");
+      const maxX = Math.max(10, stage.clientWidth - 296);
+      const maxY = Math.max(10, stage.clientHeight - 210);
+      pop.style.left = `${Math.max(10, Math.min(maxX, x))}px`;
+      pop.style.top = `${Math.max(10, Math.min(maxY, y))}px`;
+      pop.classList.remove("hidden");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-msg");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add("opacity-0");
+      }, 2400);
+    }
+
+    // ---------------------------------------------------------------------------
+    // 9. POINTER INTERACTIONS (DRAG-TO-TUNE VOICES & DRAG-TO-TRANSPOSE CHORDS)
+    // ---------------------------------------------------------------------------
+    overlayCanvas.addEventListener("pointerdown", (e) => {
+      const rect = overlayCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      // 1. Check if user clicked on a pairwise Δf pill to open Reverse Beating Tuner
+      for (const hb of pairHitboxes) {
+        if (mx >= hb.x && mx <= hb.x + hb.w && my >= hb.y && my <= hb.y + hb.h) {
+          openReverseBeatPopover(hb.pair, mx - 130, my + 14);
+          return;
+        }
+      }
+
+      // 2. Check if user grabbed a voice node to micro-tune frequency (X) and phase (Y)
+      const chord = appState.chords[appState.selectedChordIndex];
+      if (!chord) return;
+
+      for (let i = 0; i < chord.voices.length; i++) {
+        const v = chord.voices[i];
+        const vx = freqToNormX(v.freq) * rect.width;
+        const vy = phaseToNormY(v.phase) * rect.height;
+        if (Math.hypot(mx - vx, my - vy) <= 18) {
+          appState.draggingVoiceIndex = i;
+          overlayCanvas.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+    });
+
+    overlayCanvas.addEventListener("pointermove", (e) => {
+      if (appState.draggingVoiceIndex < 0) return;
+      const rect = overlayCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      const chord = appState.chords[appState.selectedChordIndex];
+      const v = chord.voices[appState.draggingVoiceIndex];
+      if (!v) return;
+
+      v.freq = clampFreq(normXToFreq(mx / rect.width));
+      v.phase = Number(normYToPhase(my / rect.height).toFixed(2));
+
+      refreshAcousticAnalysis();
+      renderVoiceList();
+      renderProgressionList();
+    });
+
+    overlayCanvas.addEventListener("pointerup", () => {
+      if (appState.draggingVoiceIndex >= 0) {
+        appState.draggingVoiceIndex = -1;
+        strikeSelectedChord();
+      }
+    });
+
+    // Global pointermove/up for Drag-to-Transpose Chord Cards
+    window.addEventListener("pointermove", (e) => {
+      if (appState.draggingChordIndex < 0) return;
+      const dy = appState.dragStartY - e.clientY; // Dragging UP raises pitch
+      const semitoneSteps = Math.trunc(dy / 16);
+      const diff = semitoneSteps - appState.dragAccumSemitones;
+      if (diff !== 0) {
+        appState.dragAccumSemitones = semitoneSteps;
+        transposeChord(appState.draggingChordIndex, diff);
+        refreshAcousticAnalysis();
+        renderProgressionList();
+        renderVoiceList();
+        strikeSelectedChord();
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (appState.draggingChordIndex >= 0) {
+        appState.draggingChordIndex = -1;
+      }
+    });
+
+    // Envelope Timeline click to pin/unpin individual peaks & valleys
+    envCanvas.addEventListener("click", (e) => {
+      const rect = envCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      for (const hb of envelopeMarkerHitboxes) {
+        if (mx >= hb.x && mx <= hb.x + hb.w && my >= hb.y && my <= hb.y + hb.h) {
+          const key = hb.ext.keyMs;
+          if (appState.pinnedExtremaTimes.has(key)) {
+            appState.pinnedExtremaTimes.delete(key);
+            showToast(`Unpinned ${hb.ext.type} trigger at ${hb.ext.time.toFixed(2)}s`);
+          } else {
+            appState.pinnedExtremaTimes.add(key);
+            showToast(`Pinned ${hb.ext.type} trigger at ${hb.ext.time.toFixed(2)}s`);
+          }
+          refreshAcousticAnalysis();
+          return;
+        }
+      }
+    });
+
+    // ---------------------------------------------------------------------------
+    // 10. UI CONTROL WIRING
+    // ---------------------------------------------------------------------------
+    document.getElementById("btn-strike-chord").addEventListener("click", () => {
+      strikeSelectedChord();
+    });
+
+    document.getElementById("btn-play-seq").addEventListener("click", () => {
+      appState.isPlaying = !appState.isPlaying;
+      const iconPlay = document.getElementById("icon-play");
+      const iconStop = document.getElementById("icon-stop");
+      const labelPlay = document.getElementById("label-play");
+
+      if (appState.isPlaying) {
+        iconPlay.classList.add("hidden");
+        iconStop.classList.remove("hidden");
+        labelPlay.textContent = "Stop Progression";
+        appState.playbackStartPerfTime = performance.now();
+        appState._lastSeqStep = -1;
+      } else {
+        iconPlay.classList.remove("hidden");
+        iconStop.classList.add("hidden");
+        labelPlay.textContent = "Play Progression";
+      }
+    });
+
+    document.getElementById("input-step-sec").addEventListener("input", (e) => {
+      appState.stepDurationSec = parseFloat(e.target.value);
+      document.getElementById("val-step-sec").textContent = `${appState.stepDurationSec.toFixed(1)}s`;
+    });
+
+    document.getElementById("input-master-vol").addEventListener("input", (e) => {
+      appState.masterVolume = parseFloat(e.target.value);
+      audioEngine.setMasterVolume(appState.masterVolume);
+    });
+
+    // Preset Selection
+    document.getElementById("select-preset").addEventListener("change", (e) => {
+      const key = e.target.value;
+      appState.presetKey = key;
+      appState.chords = JSON.parse(JSON.stringify(PRESETS[key].chords));
+      appState.selectedChordIndex = 0;
+      appState.pinnedExtremaTimes.clear();
+      refreshAcousticAnalysis();
+      renderProgressionList();
+      renderVoiceList();
+      strikeSelectedChord();
+    });
+
+    // Add Chord
+    document.getElementById("btn-add-chord").addEventListener("click", () => {
+      const current = appState.chords[appState.selectedChordIndex];
+      const clone = JSON.parse(JSON.stringify(current));
+      clone.id = "c_" + Date.now();
+      clone.name = `${current.name.split(" (")[0]} Var`;
+      appState.chords.push(clone);
+      appState.selectedChordIndex = appState.chords.length - 1;
+      refreshAcousticAnalysis();
+      renderProgressionList();
+      renderVoiceList();
+      strikeSelectedChord();
+    });
+
+    // Add Voice
+    document.getElementById("btn-add-voice").addEventListener("click", () => {
+      const chord = appState.chords[appState.selectedChordIndex];
+      if (!chord || chord.voices.length >= 8) {
+        showToast("Maximum 8 voices per chord");
+        return;
+      }
+      const base = chord.voices[chord.voices.length - 1];
+      chord.voices.push({
+        id: "v_" + Date.now(),
+        label: `Partial ${chord.voices.length + 1}`,
+        freq: clampFreq(base.freq + 5.5),
+        phase: 0.0,
+        amp: 0.85
+      });
+      refreshAcousticAnalysis();
+      renderVoiceList();
+      renderProgressionList();
+      strikeSelectedChord();
+    });
+
+    // Transposition Coupling Modes
+    document.getElementById("mode-constant-beat").addEventListener("click", () => {
+      appState.transposeMode = "constant_beat";
+      document.getElementById("mode-constant-beat").className = "py-1.5 px-2 rounded-md text-[11px] font-semibold bg-[#d99b43] text-[#0a0b0d] transition text-center";
+      document.getElementById("mode-proportional").className = "py-1.5 px-2 rounded-md text-[11px] font-semibold bg-[#22262e] text-slate-300 hover:bg-[#2a2f39] transition text-center";
+      document.getElementById("badge-transpose-mode").textContent = "CONSTANT BEAT (Δf Hz)";
+      document.getElementById("desc-transpose-mode").textContent =
+        "Preserves exact inter-tone beating frequencies (Δf in Hz) across registers—authentic Balinese Ombak tuning where shimmer speed remains invariant when transposed.";
+    });
+
+    document.getElementById("mode-proportional").addEventListener("click", () => {
+      appState.transposeMode = "proportional";
+      document.getElementById("mode-proportional").className = "py-1.5 px-2 rounded-md text-[11px] font-semibold bg-[#d99b43] text-[#0a0b0d] transition text-center";
+      document.getElementById("mode-constant-beat").className = "py-1.5 px-2 rounded-md text-[11px] font-semibold bg-[#22262e] text-slate-300 hover:bg-[#2a2f39] transition text-center";
+      document.getElementById("badge-transpose-mode").textContent = "PROPORTIONAL RATIO (CENTS)";
+      document.getElementById("desc-transpose-mode").textContent =
+        "Scales frequencies logarithmically by musical cents so harmonic intervals remain fixed while inter-tone beating rates scale proportionally with pitch.";
+    });
+
+    // Synthesis Sliders
+    document.getElementById("param-decay").addEventListener("input", (e) => {
+      appState.decaySec = parseFloat(e.target.value);
+      document.getElementById("val-decay").textContent = `${appState.decaySec.toFixed(1)}s`;
+    });
+
+    document.getElementById("param-mallet").addEventListener("input", (e) => {
+      appState.malletStrike = parseFloat(e.target.value);
+      document.getElementById("val-mallet").textContent = `${Math.round(appState.malletStrike * 100)}%`;
+    });
+
+    document.getElementById("param-ombak-offset").addEventListener("input", (e) => {
+      appState.ombakPairOffset = parseFloat(e.target.value);
+      document.getElementById("val-ombak-offset").textContent = `+${appState.ombakPairOffset.toFixed(1)} Hz`;
+    });
+
+    document.getElementById("param-shimmer").addEventListener("input", (e) => {
+      appState.partialShimmer = parseFloat(e.target.value);
+      document.getElementById("val-shimmer").textContent = `${Math.round(appState.partialShimmer * 100)}%`;
+    });
+
+    // Envelope Controls
+    document.getElementById("select-time-window").addEventListener("change", (e) => {
+      appState.timeWindowSec = parseFloat(e.target.value);
+      refreshAcousticAnalysis();
+    });
+
+    document.getElementById("btn-flip-all-phases").addEventListener("click", () => {
+      const chord = appState.chords[appState.selectedChordIndex];
+      if (!chord) return;
+      chord.voices.forEach((v, idx) => {
+        if (idx % 2 === 1) {
+          v.phase = Number(((v.phase + Math.PI) % (Math.PI * 2)).toFixed(2));
+        }
+      });
+      refreshAcousticAnalysis();
+      renderVoiceList();
+      strikeSelectedChord();
+      showToast("Inverted alternating voice excitation phases by π rad");
+    });
+
+    // Reverse Beating Popover Controls
+    const inputTargetHz = document.getElementById("input-target-beat-hz");
+    const inputTargetMs = document.getElementById("input-target-beat-ms");
+
+    inputTargetHz.addEventListener("input", () => {
+      const hz = parseFloat(inputTargetHz.value);
+      if (hz > 0.05) {
+        inputTargetMs.value = Math.round(1000 / hz);
+      }
+    });
+
+    inputTargetMs.addEventListener("input", () => {
+      const ms = parseFloat(inputTargetMs.value);
+      if (ms > 5) {
+        inputTargetHz.value = (1000 / ms).toFixed(2);
+      }
+    });
+
+    document.getElementById("btn-apply-reverse-beat").addEventListener("click", () => {
+      const hz = parseFloat(inputTargetHz.value);
+      const anchor = document.getElementById("select-reverse-anchor").value;
+      if (!isNaN(hz) && appState.activeReversePair) {
+        applyReverseBeating(appState.activeReversePair, hz, anchor);
+        document.getElementById("reverse-beat-popover").classList.add("hidden");
+      }
+    });
+
+    document.getElementById("close-reverse-popover").addEventListener("click", () => {
+      document.getElementById("reverse-beat-popover").classList.add("hidden");
+    });
+
+    // Arpeggiator Controls
+    document.getElementById("toggle-arp").addEventListener("change", (e) => {
+      appState.arpEnabled = e.target.checked;
+      document.getElementById("arp-status-dot").className = appState.arpEnabled
+        ? "w-2 h-2 rounded-full bg-[#2dd4bf]"
+        : "w-2 h-2 rounded-full bg-slate-600";
+    });
+
+    document.getElementById("select-arp-trigger").addEventListener("change", (e) => {
+      appState.arpTriggerMode = e.target.value;
+    });
+
+    document.getElementById("select-arp-scale").addEventListener("change", (e) => {
+      appState.arpScaleKey = e.target.value;
+      appState.arpStepIndex = 0;
+      renderArpStrip();
+    });
+
+    document.getElementById("param-arp-thresh").addEventListener("input", (e) => {
+      appState.arpProminenceThresh = parseFloat(e.target.value);
+      document.getElementById("val-arp-thresh").textContent = `${Math.round(appState.arpProminenceThresh * 100)}%`;
+    });
+
+    document.getElementById("param-arp-vol").addEventListener("input", (e) => {
+      appState.arpVolume = parseFloat(e.target.value);
+      document.getElementById("val-arp-vol").textContent = `${Math.round(appState.arpVolume * 100)}%`;
+    });
+
+    // ---------------------------------------------------------------------------
+    // 11. MAIN REAL-TIME ANIMATION & SEQUENCER CLOCK LOOP
+    // ---------------------------------------------------------------------------
+    function mainLoop(nowPerf) {
+      // Handle progression sequencer clock
+      if (appState.isPlaying && appState.chords.length > 0) {
+        const elapsedPlaySec = (nowPerf - appState.playbackStartPerfTime) / 1000;
+        const totalSteps = Math.floor(elapsedPlaySec / appState.stepDurationSec);
+        if (totalSteps !== appState._lastSeqStep) {
+          appState._lastSeqStep = totalSteps;
+          appState.selectedChordIndex = totalSteps % appState.chords.length;
+          refreshAcousticAnalysis();
+          renderProgressionList();
+          renderVoiceList();
+          strikeSelectedChord();
+        }
+      }
+
+      const elapsedSinceStrike = (nowPerf - appState.lastStrikePerfTime) / 1000;
+      const decayEnvelope = Math.exp(-elapsedSinceStrike / Math.max(0.5, appState.decaySec));
+
+      // Compute instantaneous envelope amplitude for WebGL shader modulation
+      let instantEnv = 0.35;
+      if (appState.computedEnvelope && appState.computedEnvelope.env.length > 0) {
+        const win = appState.timeWindowSec;
+        const normT = (elapsedSinceStrike % win) / win;
+        const idx = Math.min(
+          appState.computedEnvelope.env.length - 1,
+          Math.floor(normT * appState.computedEnvelope.env.length)
+        );
+        instantEnv = appState.computedEnvelope.env[idx] * (0.35 + 0.65 * decayEnvelope);
+      }
+
+      const chord = appState.chords[appState.selectedChordIndex];
+      if (chord) {
+        glRenderer.render(nowPerf / 1000, chord.voices, instantEnv);
+      }
+
+      drawInteractiveOverlay(elapsedSinceStrike);
+      drawEnvelopeTimeline(elapsedSinceStrike);
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // ---------------------------------------------------------------------------
+    // 12. BOOTSTRAP ON WINDOW LOAD
+    // ---------------------------------------------------------------------------
+    window.onload = function () {
+      refreshAcousticAnalysis();
+      renderProgressionList();
+      renderVoiceList();
+      renderArpStrip();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
