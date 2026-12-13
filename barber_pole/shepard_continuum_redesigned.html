@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d13">
+  <title>Shepard Continuum — Compatibility-First Barber Pole Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090c12;
+      --panel: #111722;
+      --panel2: #171f2d;
+      --line: #2a3548;
+      --text: #e7edf7;
+      --muted: #9aa8bb;
+      --cyan: #62c9ee;
+      --green: #63d6a5;
+      --amber: #f2c46d;
+      --red: #ff8291;
+      --violet: #b7a0ff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(1000px 600px at 85% -10%, #18243a 0%, transparent 58%), var(--bg); color: var(--text); }
+    button, input, select, textarea { font: inherit; }
+    button, select, input, textarea { accent-color: var(--cyan); }
+    button { cursor: pointer; }
+    button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: .48; cursor: not-allowed; }
+    header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: rgba(11,15,23,.92); backdrop-filter: blur(14px); }
+    .top { max-width: 1440px; margin: auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #07121a; font-weight: 900; font-size: 23px; background: linear-gradient(135deg,#62c9ee,#a69aff 60%,#63d6a5); box-shadow: 0 8px 28px #46bce62b; }
+    h1 { font-size: 16px; margin: 0; letter-spacing: .075em; font-weight: 800; }
+    .subtitle { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .transport { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .wrap { max-width: 1440px; margin: auto; padding: 18px 20px 34px; }
+    .layout { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(340px,.85fr); gap: 16px; align-items: start; }
+    .stack { display: grid; gap: 16px; }
+    .panel { background: linear-gradient(180deg,rgba(23,31,45,.96),rgba(15,21,31,.96)); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 14px 40px #00000020; }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    h2 { font-size: 13px; margin: 0; font-weight: 750; letter-spacing: .015em; }
+    h3 { font-size: 11px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; }
+    .hint { margin: 5px 0 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .grid { display: grid; gap: 11px; }
+    .g2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .g3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .field { min-width: 0; }
+    label { display: block; color: #b6c2d3; font-size: 11px; margin-bottom: 6px; }
+    input[type="text"], textarea, select { width: 100%; color: var(--text); background: #0c121c; border: 1px solid #334056; border-radius: 9px; padding: 9px 10px; outline: none; font-size: 12px; }
+    textarea { min-height: 58px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.5; }
+    input[type="range"] { width: 100%; margin: 7px 0 2px; }
+    .range-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
+    .value { color: var(--cyan); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+    .btn { border: 1px solid #39475d; color: var(--text); background: #1a2433; border-radius: 10px; padding: 9px 12px; font-size: 11px; font-weight: 700; transition: .15s ease; }
+    .btn:hover:not(:disabled) { background: #233148; border-color: #58708e; }
+    .btn.primary { color: #07151e; background: var(--cyan); border-color: var(--cyan); }
+    .btn.primary:hover:not(:disabled) { background: #8bdcf7; }
+    .btn.good { color: #081a13; background: var(--green); border-color: var(--green); }
+    .btn.danger { color: #fff; background: #9c3d50; border-color: #c35a6d; }
+    .btn.small { padding: 7px 10px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 8px; font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid var(--line); color: var(--muted); background: #0d141e; white-space: nowrap; }
+    .tag.good { color: var(--green); border-color: #2c7156; background: #143125; }
+    .tag.warn { color: var(--amber); border-color: #70582e; background: #332815; }
+    .tag.bad { color: var(--red); border-color: #713846; background: #351923; }
+    .cycle { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+    .chord { border: 1px solid #354258; background: #0e1520; color: var(--text); padding: 10px; border-radius: 11px; text-align: left; min-width: 0; }
+    .chord:hover { border-color: #6b819f; }
+    .chord.selected { border-color: var(--cyan); box-shadow: inset 0 0 0 1px #62c9ee55; background: #142333; }
+    .chord .name { font: 800 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .chord .notes { color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 5px; overflow-wrap: anywhere; }
+    .chord .idx { float: right; color: #728198; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .status { padding: 10px 11px; background: #0d141e; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .status.good { border-color: #2d7657; color: #9ee8c5; }
+    .status.warn { border-color: #806334; color: #f2d69a; }
+    .status.bad { border-color: #80404d; color: #ffb0ba; }
+    .inspector-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 9px; align-items: center; }
+    .chord-box { background: #0d141e; border: 1px solid #2e3b51; border-radius: 10px; padding: 10px; min-width: 0; }
+    .chord-box .big { font: 800 15px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 5px; }
+    .chord-box .smalltext { color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    .stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .rule { height: 1px; background: var(--line); margin: 13px 0; }
+    .active { color: var(--green); }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .footer-note { color: #8795a9; font-size: 10px; line-height: 1.5; margin-top: 12px; }
+    .toast { position: fixed; right: 16px; bottom: 16px; max-width: min(390px,calc(100vw - 32px)); padding: 11px 14px; border-radius: 11px; background: #172333; color: var(--text); border: 1px solid #526783; box-shadow: 0 12px 35px #0008; font-size: 12px; z-index: 20; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    fieldset:disabled { opacity: .72; }
+    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .wrap { padding: 12px; } .top { padding: 12px; } .cycle { grid-template-columns: repeat(2,minmax(0,1fr)); } .g3 { grid-template-columns: repeat(2,minmax(0,1fr)); } .g2 { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand">
+        <div class="mark">↗</div>
+        <div>
+          <h1>SHEPARD CONTINUUM</h1>
+          <div class="subtitle">Compatibility-first barber-pole progression studio · complete-chord overlap · MIDI</div>
+        </div>
+      </div>
+      <div class="transport">
+        <span id="transportState" class="tag">STOPPED</span>
+        <button id="playBtn" class="btn primary">▶ Start</button>
+        <button id="stopBtn" class="btn danger" disabled>■ Stop</button>
+        <button id="exportBtn" class="btn good">Export MIDI</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="layout">
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>1 · Compatibility-first progression search</h2>
+              <p class="hint">The generator searches a graph of complete chord structures. Every edge must satisfy the selected cross-chord interval policy, including the last-to-first transition.</p>
+            </div>
+            <span id="cycleValidity" class="tag">—</span>
+          </div>
+          <fieldset id="editControls">
+            <div class="grid g3">
+              <div class="field">
+                <label for="rootSelect">Starting root</label>
+                <select id="rootSelect">
+                  <option value="0">C</option><option value="1">Db</option><option value="2">D</option><option value="3">Eb</option>
+                  <option value="4">E</option><option value="5">F</option><option value="6">Gb</option><option value="7">G</option>
+                  <option value="8">Ab</option><option value="9">A</option><option value="10">Bb</option><option value="11">B</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lengthSelect">Cycle length</label>
+                <select id="lengthSelect"><option value="4">4 chords</option><option value="6" selected>6 chords</option><option value="8">8 chords</option></select>
+              </div>
+              <div class="field">
+                <label for="policySelect">Compatibility policy</label>
+                <select id="policySelect">
+                  <option value="strict" selected>Full consonance</option>
+                  <option value="consonant">Consonant · allow whole tones</option>
+                  <option value="open">Open · reject semitones</option>
+                  <option value="raw">Unrestricted</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sharedSelect">Minimum shared pivot tones</label>
+                <select id="sharedSelect"><option value="1" selected>At least 1</option><option value="2">At least 2</option></select>
+              </div>
+              <div class="field" style="grid-column:span 2">
+                <label>&nbsp;</label>
+                <button id="generateBtn" class="btn primary" style="width:100%">Generate compatible closed cycle</button>
+              </div>
+            </div>
+            <div class="rule"></div>
+            <div class="field">
+              <label for="customInput">Custom progression · comma-separated chord symbols</label>
+              <textarea id="customInput" spellcheck="false" placeholder="Cmaj9, Fadd9, Dm7, Bbmaj9, Gm9, ..."></textarea>
+            </div>
+            <div class="btn-row" style="margin-top:8px">
+              <button id="applyCustomBtn" class="btn small">Apply custom progression</button>
+              <span class="hint" style="margin:0;align-self:center">Custom chords are never filtered. Incompatible transitions are reported honestly.</span>
+            </div>
+          </fieldset>
+          <div class="rule"></div>
+          <div class="panel-head" style="margin-bottom:9px">
+            <div><h3 style="margin:0">Active closed sequence</h3></div>
+            <span id="chordCount" class="tag">0 chords</span>
+          </div>
+          <div id="cycle" class="cycle"></div>
+          <div id="cycleReport" class="status" style="margin-top:11px">Generate a cycle to inspect its complete-chord transitions.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>2 · Complete-chord transition inspector</h2>
+              <p class="hint">Only relationships newly created between exclusive tones are tested. Shared tones are pivots; no tone is removed to improve a score.</p>
+            </div>
+            <span id="transitionStatus" class="tag">—</span>
+          </div>
+          <div class="field" style="max-width:340px;margin-bottom:12px">
+            <label for="transitionSelect">Transition, including cycle closure</label>
+            <select id="transitionSelect"></select>
+          </div>
+          <div class="inspector-grid">
+            <div class="chord-box">
+              <div class="muted" style="font-size:10px;margin-bottom:5px">OUTGOING A</div>
+              <div id="inspectA" class="big">—</div>
+              <div id="notesA" class="smalltext">—</div>
+            </div>
+            <div class="mono" style="color:var(--amber);font-size:18px">⇄</div>
+            <div class="chord-box">
+              <div class="muted" style="font-size:10px;margin-bottom:5px">INCOMING B</div>
+              <div id="inspectB" class="big">—</div>
+              <div id="notesB" class="smalltext">—</div>
+            </div>
+          </div>
+          <div id="transitionStats" class="stats"></div>
+          <div id="transitionPairs" class="status" style="margin-top:10px">Select a transition.</div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>3 · Two-strand barber-pole engine</h2>
+              <p class="hint">The incoming strand is promoted to the outgoing role at the boundary. Its pitch trajectory and audio bus survive the handoff.</p>
+            </div>
+          </div>
+          <fieldset id="playbackControls">
+            <div class="field">
+              <div class="range-line"><label for="overlapSlider">Full-chord overlap</label><span id="overlapValue" class="value">40%</span></div>
+              <input id="overlapSlider" type="range" min="0" max="80" step="5" value="40">
+              <div class="range-line"><span>0% · hard cut</span><span>80% · long crossfade</span></div>
+            </div>
+            <div class="rule"></div>
+            <div class="grid g2">
+              <div class="field">
+                <div class="range-line"><label for="bpmSlider">Tempo</label><span id="bpmValue" class="value">118 BPM</span></div>
+                <input id="bpmSlider" type="range" min="50" max="200" value="118">
+              </div>
+              <div class="field">
+                <div class="range-line"><label for="beatsSlider">Beats per chord</label><span id="beatsValue" class="value">4</span></div>
+                <input id="beatsSlider" type="range" min="2" max="8" value="4">
+              </div>
+              <div class="field">
+                <div class="range-line"><label for="centerSlider">Shepard centre</label><span id="centerValue" class="value">C4 · 60</span></div>
+                <input id="centerSlider" type="range" min="48" max="72" value="60">
+              </div>
+              <div class="field">
+                <div class="range-line"><label for="widthSlider">Envelope width</label><span id="widthValue" class="value">5 oct</span></div>
+                <input id="widthSlider" type="range" min="3" max="6" value="5">
+              </div>
+              <div class="field">
+                <label for="subdivisionSelect">Arpeggio subdivision</label>
+                <select id="subdivisionSelect"><option value="2">8th notes</option><option value="3">8th triplets</option><option value="4" selected>16th notes</option><option value="6">16th sextuplets</option></select>
+              </div>
+              <div class="field">
+                <label for="directionSelect">Motion</label>
+                <select id="directionSelect"><option value="up" selected>Ascending</option><option value="down">Descending</option><option value="pendulum">Pendulum</option></select>
+              </div>
+              <div class="field" style="grid-column:span 2">
+                <label for="timbreSelect">Timbre</label>
+                <select id="timbreSelect"><option value="epiano" selected>Velvet electric piano</option><option value="bell">Glass bell</option><option value="pluck">Filtered pluck</option></select>
+              </div>
+            </div>
+          </fieldset>
+          <div class="rule"></div>
+          <div class="grid g2">
+            <div class="status"><div class="muted" style="font-size:10px;margin-bottom:5px">CURRENT CHORD</div><div id="currentChord" class="mono" style="font-size:17px;font-weight:800">—</div></div>
+            <div class="status"><div class="muted" style="font-size:10px;margin-bottom:5px">INCOMING CHORD</div><div id="incomingChord" class="mono" style="font-size:17px;font-weight:800">—</div></div>
+          </div>
+          <div id="playbackNote" class="footer-note">The two strand gain buses are crossfaded continuously, so notes already sounding follow the envelope. Playback settings are locked until Stop.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>4 · MIDI export</h2>
+              <p class="hint">Exports both persistent strands on separate MIDI channels, with channel-expression automation approximating the same equal-power crossfade.</p>
+            </div>
+          </div>
+          <fieldset id="midiControls">
+            <div class="grid g2">
+              <div class="field">
+                <label for="loopsSelect">Cycle repetitions</label>
+                <select id="loopsSelect"><option value="2">2 cycles</option><option value="4" selected>4 cycles</option><option value="8">8 cycles</option></select>
+              </div>
+              <div class="field">
+                <label for="midiVelocity">MIDI base velocity</label>
+                <select id="midiVelocity"><option value="80">80 · soft</option><option value="96" selected>96 · medium</option><option value="112">112 · strong</option></select>
+              </div>
+            </div>
+          </fieldset>
+          <div id="midiInfo" class="status" style="margin-top:11px">MIDI uses the same deterministic pitch and strand-state sequencer as live playback. The file contains two independently controlled channels.</div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+
+<script>
+'use strict';
+
+/* --------------------------------------------------------------------------
+   Harmonic vocabulary and notation
+   -------------------------------------------------------------------------- */
+const NOTE_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NOTE_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const FLAT_ROOTS = new Set([1,3,5,8,10]);
+const FORMULAS = {
+  maj:    [0,4,7],
+  min:    [0,3,7],
+  sus2:   [0,2,7],
+  sus4:   [0,5,7],
+  '6':    [0,4,7,9],
+  m6:     [0,3,7,9],
+  maj7:   [0,4,7,11],
+  m7:     [0,3,7,10],
+  maj9:   [0,2,4,7,11],
+  m9:    [0,2,3,7,10],
+  add9:  [0,2,4,7],
+  madd9: [0,2,3,7]
+};
+const TYPE_LABELS = {
+  maj:'', min:'m', sus2:'sus2', sus4:'sus4', '6':'6', m6:'m6',
+  maj7:'maj7', m7:'m7', maj9:'maj9', m9:'m9', add9:'add9', madd9:'m(add9)'
+};
+const POLICY = {
+  strict:    { label:'Full consonance', forbidden:[1,2,6] },
+  consonant: { label:'Consonant', forbidden:[1,6] },
+  open:      { label:'Open', forbidden:[1] },
+  raw:       { label:'Unrestricted', forbidden:[] }
+};
+
+function mod(n,m) { return ((n % m) + m) % m; }
+function pcName(pc, preferFlat = false) { return (preferFlat ? NOTE_FLAT : NOTE_SHARP)[mod(pc,12)]; }
+function midiName(midi) { return `${pcName(midi)}${Math.floor(midi / 12) - 1}`; }
+function intervalClass(a,b) { const d = mod(a-b,12); return Math.min(d,12-d); }
+function makeChord(rootPc, type) {
+  const intervals = FORMULAS[type];
+  if (!intervals) return null;
+  const preferFlat = FLAT_ROOTS.has(rootPc);
+  const pitchClasses = [...new Set(intervals.map(i => mod(rootPc+i,12)))].sort((a,b)=>a-b);
+  return {
+    rootPc, type, quality:TYPE_LABELS[type], preferFlat,
+    symbol:pcName(rootPc,preferFlat)+TYPE_LABELS[type],
+    pitchClasses
+  };
+}
+function parseChordSymbol(raw) {
+  const s = String(raw).trim();
+  const match = s.match(/^([A-Ga-g])([#b♯♭]?)(.*)$/);
+  if (!match) return null;
+  const letter = match[1].toUpperCase();
+  const accidental = match[2].replace('♯','#').replace('♭','b');
+  const rootToken = letter + accidental;
+  const ROOTS = {C:0,'B#':0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,'E#':5,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
+  const rootPc = ROOTS[rootToken];
+  if (rootPc === undefined) return null;
+  let q = match[3].trim().toLowerCase().replace(/\s+/g,'');
+  const aliases = {
+    '':'maj','major':'maj','maj':'maj','m':'min','min':'min','minor':'min','-':'min',
+    'sus2':'sus2','2':'sus2','sus4':'sus4','sus':'sus4',
+    '6':'6','maj6':'6','m6':'m6','min6':'m6',
+    'maj7':'maj7','ma7':'maj7','∆7':'maj7','m7':'m7','min7':'m7','-7':'m7',
+    'maj9':'maj9','ma9':'maj9','m9':'m9','min9':'m9','-9':'m9',
+    'add9':'add9','madd9':'madd9','m(add9)':'madd9'
+  };
+  let type = aliases[q];
+  if (!type) {
+    // Friendly fallback for common extensions and case variants.
+    if (q.startsWith('maj9') || q.startsWith('ma9')) type='maj9';
+    else if (q.startsWith('m9') || q.startsWith('min9') || q.startsWith('-9')) type='m9';
+    else if (q.startsWith('maj7') || q.startsWith('ma7')) type='maj7';
+    else if (q.startsWith('m7') || q.startsWith('min7') || q.startsWith('-7')) type='m7';
+    else if (q.includes('add9') && q.startsWith('m')) type='madd9';
+    else if (q.includes('add9')) type='add9';
+    else return null;
+  }
+  return makeChord(rootPc,type);
+}
+
+/* --------------------------------------------------------------------------
+   Complete-chord overlap evaluation
+
+   Shared tones are pivots. A new simultaneous interval can only be introduced
+   between a tone exclusive to A and a tone exclusive to B. Nothing is filtered.
+   -------------------------------------------------------------------------- */
+function evaluateFullChordOverlap(chordA, chordB, policyKey, minShared) {
+  const setA = new Set(chordA.pitchClasses);
+  const setB = new Set(chordB.pitchClasses);
+  const shared = [...setA].filter(pc => setB.has(pc)).sort((a,b)=>a-b);
+  const exclusiveA = [...setA].filter(pc => !setB.has(pc)).sort((a,b)=>a-b);
+  const exclusiveB = [...setB].filter(pc => !setA.has(pc)).sort((a,b)=>a-b);
+  const forbidden = new Set(POLICY[policyKey].forbidden);
+  const crossPairs = [];
+  const conflicts = [];
+  for (const a of exclusiveA) {
+    for (const b of exclusiveB) {
+      const ic = intervalClass(a,b);
+      const pair = {a,b,intervalClass:ic,allowed:!forbidden.has(ic)};
+      crossPairs.push(pair);
+      if (!pair.allowed) conflicts.push(pair);
+    }
+  }
+  const minPivotOK = shared.length >= minShared;
+  const compatible = minPivotOK && conflicts.length === 0;
+  const quality = crossPairs.length
+    ? crossPairs.reduce((sum,p) => sum + ({3:1.10,4:1.25,5:1.12,7:1.20,8:1.05,9:1.00}[p.intervalClass] || 0.5),0) / crossPairs.length
+    : 1;
+  const bidirectionalChange = exclusiveA.length > 0 && exclusiveB.length > 0;
+  const relation = !exclusiveA.length ? 'A contained in B'
+    : !exclusiveB.length ? 'B contained in A'
+    : 'Two-sided chord change';
+  const score = (shared.length * 18) + quality * 5 + (bidirectionalChange ? 5 : 0) - conflicts.length * 25;
+  return { compatible, shared, exclusiveA, exclusiveB, crossPairs, conflicts,
+    minPivotOK, minShared, relation, bidirectionalChange, score };
+}
+
+/* --------------------------------------------------------------------------
+   Compatibility graph and closed-cycle search
+   -------------------------------------------------------------------------- */
+function buildCandidates(startRoot) {
+  // Deduplicate pitch-class sets: e.g. C6 and Am7 are the same equal-tempered
+  // collection, and should not masquerade as two different harmonic nodes.
+  const seen = new Set();
+  const out = [];
+  for (let root=0; root<12; root++) {
+    for (const type of Object.keys(FORMULAS)) {
+      const chord = makeChord(root,type);
+      const key = chord.pitchClasses.join(',');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(chord);
+    }
+  }
+  // Keep the requested root's candidates first for deterministic beam ordering.
+  out.sort((a,b) => (a.rootPc===startRoot ? 0 : 1) - (b.rootPc===startRoot ? 0 : 1));
+  return out;
+}
+function buildCompatibilityGraph(candidates, policyKey, minShared) {
+  const adjacency = Array.from({length:candidates.length},()=>[]);
+  for (let i=0;i<candidates.length;i++) {
+    for (let j=0;j<candidates.length;j++) {
+      if (i===j) continue;
+      const test = evaluateFullChordOverlap(candidates[i],candidates[j],policyKey,minShared);
+      if (test.compatible) adjacency[i].push({to:j,score:test.score});
+    }
+  }
+  for (const edges of adjacency) edges.sort((a,b)=>b.score-a.score || a.to-b.to);
+  return adjacency;
+}
+function rootMotionBonus(from,to) {
+  const ic = mod(to-from,12);
+  if ([3,4,5,7,8,9].includes(ic)) return 3;
+  if ([1,2,6,11].includes(ic)) return -3;
+  return -5;
+}
+function findBestClosedCycle(startRoot, length, policyKey, minShared) {
+  const candidates = buildCandidates(startRoot);
+  const adjacency = buildCompatibilityGraph(candidates,policyKey,minShared);
+  const starts = candidates.map((c,i)=>c.rootPc===startRoot?i:-1).filter(i=>i>=0);
+  let beam = starts.map(i=>({path:[i],score:0}));
+  const beamWidth = 2800;
+
+  for (let depth=1; depth<length; depth++) {
+    const expanded = [];
+    for (const node of beam) {
+      const lastIndex = node.path[node.path.length-1];
+      const last = candidates[lastIndex];
+      const rootsUsed = new Set(node.path.map(i=>candidates[i].rootPc));
+      const typesUsed = new Set(node.path.map(i=>candidates[i].type));
+      for (const edge of adjacency[lastIndex]) {
+        if (node.path.includes(edge.to)) continue;
+        const next = candidates[edge.to];
+        if (next.rootPc===last.rootPc) continue;
+        const newRoot = !rootsUsed.has(next.rootPc);
+        const newType = !typesUsed.has(next.type);
+        const increment = edge.score
+          + (newRoot ? 10 : -8)
+          + (newType ? 2 : 0)
+          + (next.type===last.type ? -4 : 1)
+          + rootMotionBonus(last.rootPc,next.rootPc);
+        expanded.push({path:[...node.path,edge.to],score:node.score+increment});
+      }
+    }
+    if (!expanded.length) return null;
+    expanded.sort((a,b)=>b.score-a.score || a.path.join(',').localeCompare(b.path.join(',')));
+    beam = expanded.slice(0,beamWidth);
+  }
+
+  let best = null;
+  for (const node of beam) {
+    const first = candidates[node.path[0]];
+    const last = candidates[node.path[node.path.length-1]];
+    if (first.rootPc===last.rootPc) continue;
+    const closing = evaluateFullChordOverlap(last,first,policyKey,minShared);
+    if (!closing.compatible) continue;
+    const roots = node.path.map(i=>candidates[i].rootPc);
+    const types = node.path.map(i=>candidates[i].type);
+    const distinctRoots = new Set(roots).size;
+    const distinctTypes = new Set(types).size;
+    const total = node.score + closing.score + rootMotionBonus(last.rootPc,first.rootPc)
+      + distinctRoots*10 - (roots.length-distinctRoots)*8 + distinctTypes*2
+      - (last.type===first.type ? 4 : 0);
+    if (!best || total>best.score) best = {score:total,path:node.path.map(i=>candidates[i])};
+  }
+  return best;
+}
+
+/* --------------------------------------------------------------------------
+   Progression state and diagnostics
+   -------------------------------------------------------------------------- */
+const state = {
+  chords: [], selectedTransition: 0, selectedChord: 0,
+  policy: 'strict', minShared: 1,
+  overlap: 0.40, bpm:118, beatsPerChord:4, subdivision:4,
+  centerMidi:60, octaveSpan:5, direction:'up', timbre:'epiano',
+  playing:false
+};
+function validateCycle(chords, policyKey=state.policy, minShared=state.minShared) {
+  const transitions=[];
+  if (chords.length<2) return {valid:false,transitions,invalid:0};
+  for (let i=0;i<chords.length;i++) {
+    transitions.push(evaluateFullChordOverlap(chords[i],chords[(i+1)%chords.length],policyKey,minShared));
+  }
+  return {valid:transitions.every(t=>t.compatible),transitions,invalid:transitions.filter(t=>!t.compatible).length};
+}
+function noteList(chord) { return chord.pitchClasses.map(pc=>pcName(pc,chord.preferFlat)).join(' · '); }
+function setTag(el,text,kind='') { el.textContent=text; el.className='tag'+(kind?' '+kind:''); }
+function toast(message) {
+  const el=document.getElementById('toast');
+  el.textContent=message; el.hidden=false;
+  clearTimeout(toast.timer); toast.timer=setTimeout(()=>{el.hidden=true;},3000);
+}
+function renderProgression() {
+  const cycle=document.getElementById('cycle'); cycle.replaceChildren();
+  document.getElementById('chordCount').textContent=`${state.chords.length} chords`;
+  document.getElementById('customInput').value=state.chords.map(c=>c.symbol).join(', ');
+  state.chords.forEach((chord,i)=>{
+    const btn=document.createElement('button');
+    btn.className='chord'+(i===state.selectedChord?' selected':'');
+    const idx=document.createElement('span'); idx.className='idx'; idx.textContent=String(i+1).padStart(2,'0');
+    const name=document.createElement('div'); name.className='name'; name.textContent=chord.symbol;
+    const notes=document.createElement('div'); notes.className='notes'; notes.textContent=noteList(chord);
+    btn.append(idx,name,notes);
+    btn.addEventListener('click',()=>{
+      state.selectedChord=i; state.selectedTransition=i;
+      renderProgression(); renderInspector();
+    });
+    cycle.appendChild(btn);
+  });
+  const report=validateCycle(state.chords);
+  const validEl=document.getElementById('cycleValidity');
+  const reportEl=document.getElementById('cycleReport');
+  if (report.valid) {
+    setTag(validEl,'ALL TRANSITIONS PASS','good');
+    reportEl.className='status good';
+    reportEl.textContent=`All ${report.transitions.length} transitions, including ${state.chords[state.chords.length-1].symbol} → ${state.chords[0].symbol}, pass ${POLICY[state.policy].label.toLowerCase()} under the complete-chord rule. No chord tones are suppressed.`;
+  } else {
+    setTag(validEl,`${report.invalid} INCOMPATIBLE`,'bad');
+    reportEl.className='status bad';
+    reportEl.textContent=`${report.invalid} of ${report.transitions.length} transitions fail ${POLICY[state.policy].label.toLowerCase()}. Custom progressions remain unfiltered during playback; the clashes shown here will remain audible.`;
+  }
+  const select=document.getElementById('transitionSelect'); select.replaceChildren();
+  state.chords.forEach((c,i)=>{
+    const opt=document.createElement('option'); opt.value=String(i);
+    opt.textContent=`${c.symbol} → ${state.chords[(i+1)%state.chords.length].symbol}${i===state.chords.length-1?' · closure':''}`;
+    select.appendChild(opt);
+  });
+  if (state.chords.length) {
+    state.selectedTransition=mod(state.selectedTransition,state.chords.length);
+    state.selectedChord=mod(state.selectedChord,state.chords.length);
+    select.value=String(state.selectedTransition);
+  }
+  renderInspector();
+}
+function renderInspector() {
+  if (!state.chords.length) return;
+  const i=mod(state.selectedTransition,state.chords.length);
+  const a=state.chords[i], b=state.chords[(i+1)%state.chords.length];
+  const r=evaluateFullChordOverlap(a,b,state.policy,state.minShared);
+  document.getElementById('inspectA').textContent=a.symbol;
+  document.getElementById('inspectB').textContent=b.symbol;
+  document.getElementById('notesA').textContent=noteList(a);
+  document.getElementById('notesB').textContent=noteList(b);
+  setTag(document.getElementById('transitionStatus'),r.compatible?'COMPATIBLE':'CONFLICT',r.compatible?'good':'bad');
+  const stats=document.getElementById('transitionStats'); stats.replaceChildren();
+  const addStat=(text,kind='')=>{const el=document.createElement('span');el.className='tag'+(kind?' '+kind:'');el.textContent=text;stats.appendChild(el);};
+  addStat(`${r.shared.length} shared pivot${r.shared.length===1?'':'s'}`,'good');
+  addStat(`${r.crossPairs.length} new cross-pairs`);
+  addStat(`${r.conflicts.length} forbidden intervals`,r.conflicts.length?'bad':'good');
+  addStat(r.relation);
+  const box=document.getElementById('transitionPairs');
+  box.className='status'+(r.compatible?' good':' bad');
+  const sharedText=r.shared.length?r.shared.map(pc=>pcName(pc,a.preferFlat||b.preferFlat)).join(', '):'none';
+  const conflictText=r.conflicts.length?r.conflicts.map(p=>`${pcName(p.a)}–${pcName(p.b)} (${p.intervalClass} st)`).join('; '):'none';
+  const crossSummary=r.crossPairs.length
+    ? r.crossPairs.map(p=>`${pcName(p.a)}–${pcName(p.b)}:${p.intervalClass}`).join(' · ')
+    : 'No new cross-relations: one chord collection is contained in the other.';
+  box.textContent=`Shared pivots: ${sharedText}. Exclusive A: ${r.exclusiveA.map(pc=>pcName(pc)).join(', ')||'none'}; exclusive B: ${r.exclusiveB.map(pc=>pcName(pc)).join(', ')||'none'}. Cross-relations: ${crossSummary}. Forbidden: ${conflictText}.`;
+}
+function loadChords(chords, message) {
+  if (!Array.isArray(chords)||chords.length<2) { toast('A progression needs at least two valid chords.'); return false; }
+  state.chords=chords;
+  state.selectedChord=0; state.selectedTransition=0;
+  renderProgression();
+  if (message) toast(message);
+  return true;
+}
+
+/* --------------------------------------------------------------------------
+   Persistent two-role pitch sequencer
+
+   The role objects carry physical bus/channel identity. At a chord boundary,
+   B is promoted to A; the old A object becomes the next B. The pitch pointer is
+   never reconstructed at that handoff.
+   -------------------------------------------------------------------------- */
+function nextChordPitch(currentPitch, pitchClasses, direction) {
+  const set=new Set(pitchClasses);
+  for (let offset=1;offset<=12;offset++) {
+    const candidate=currentPitch+direction*offset;
+    if (set.has(mod(candidate,12))) return candidate;
+  }
+  return currentPitch+direction;
+}
+function nearestChordPitch(reference, pitchClasses, direction) {
+  let best=null, bestDistance=Infinity;
+  for (let m=reference-12;m<=reference+12;m++) {
+    if (!pitchClasses.includes(mod(m,12))) continue;
+    const d=Math.abs(m-reference);
+    if (d<bestDistance || (d===bestDistance && (direction>0?m>best:m<best))) { best=m; bestDistance=d; }
+  }
+  return best===null?reference:best;
+}
+function effectiveOverlap(raw, stepsPerChord) {
+  if (raw<=0) return 0;
+  // Guarantee at least one incoming-strand arpeggio event in short chord slots.
+  return Math.min(0.8,Math.max(raw,1/stepsPerChord));
+}
+class BarberPoleSequencer {
+  constructor(chords, config) {
+    this.chords=chords;
+    this.config=config;
+    this.stepsPerChord=config.beatsPerChord*config.subdivision;
+    this.overlap=effectiveOverlap(config.overlap,this.stepsPerChord);
+    this.slot=-1;
+    this.A=null;
+    this.B=null;
+  }
+  directionAt(stepIndex) {
+    if (this.config.direction==='down') return -1;
+    if (this.config.direction==='pendulum') {
+      const wave=this.stepsPerChord*2;
+      return Math.floor(stepIndex/wave)%2===0?1:-1;
+    }
+    return 1;
+  }
+  enterSlot(slot,chordIndex,direction) {
+    const nextIndex=(chordIndex+1)%this.chords.length;
+    if (slot===0 || !this.A) {
+      this.A={physical:0,chordIndex,pitch:nearestChordPitch(this.config.centerMidi,this.chords[chordIndex].pitchClasses,direction),pending:true,emitted:false};
+      this.B={physical:1,chordIndex:nextIndex,pitch:0,pending:false,emitted:false};
+    } else if (this.overlap>0 && this.B && this.B.chordIndex===chordIndex) {
+      const oldA=this.A;
+      this.A=this.B;                 // Promote incoming role without resetting it.
+      this.B=oldA;                   // Recycle outgoing bus/channel for next B.
+      this.B.chordIndex=nextIndex;
+      this.B.pending=false;
+      this.B.emitted=false;
+    } else {
+      // Explicit hard-cut mode: retain the primary physical strand and reseed
+      // its pitch pointer against the new chord. No fake overlap is implied.
+      const previous=this.A;
+      previous.chordIndex=chordIndex;
+      previous.pitch=nextChordPitch(previous.pitch,this.chords[chordIndex].pitchClasses,direction);
+      previous.pending=true;
+      previous.emitted=false;
+      this.A=previous;
+      this.B=this.B||{physical:1,chordIndex:nextIndex,pitch:0,pending:false,emitted:false};
+      this.B.chordIndex=nextIndex;
+      this.B.pending=false;
+      this.B.emitted=false;
+    }
+    this.B.chordIndex=nextIndex;
+    this.B.pending=false;
+    this.B.emitted=false;
+    this.slot=slot;
+  }
+  consume(role,chord,direction) {
+    if (!role.pending) role.pitch=nextChordPitch(role.pitch,chord.pitchClasses,direction);
+    role.pending=false;
+    role.emitted=true;
+    return role.pitch;
+  }
+  next(stepIndex) {
+    const stepInChord=stepIndex%this.stepsPerChord;
+    const slot=Math.floor(stepIndex/this.stepsPerChord);
+    const chordIndex=slot%this.chords.length;
+    const direction=this.directionAt(stepIndex);
+    const slotStarted=slot!==this.slot;
+    if (slotStarted) this.enterSlot(slot,chordIndex,direction);
+    const chordA=this.chords[chordIndex];
+    const chordB=this.chords[(chordIndex+1)%this.chords.length];
+    const progress=stepInChord/this.stepsPerChord;
+    const overlapStart=1-this.overlap;
+    const incomingActive=this.overlap>0 && progress+1e-10>=overlapStart;
+    const midiA=this.consume(this.A,chordA,direction);
+    let midiB=null;
+    if (incomingActive) {
+      if (!this.B.emitted && !this.B.pending) {
+        this.B.pitch=nextChordPitch(midiA,chordB.pitchClasses,direction);
+        this.B.pending=true;
+      }
+      midiB=this.consume(this.B,chordB,direction);
+    }
+    const blend=this.overlap>0?Math.max(0,Math.min(1,(progress-overlapStart)/this.overlap)):0;
+    return {
+      slotStarted,slot,stepInChord,chordIndex,chordA,chordB,
+      roleA:this.A,roleB:this.B,midiA,midiB,incomingActive,blend,
+      overlap:this.overlap,stepsPerChord:this.stepsPerChord
+    };
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Shepard spectral projection and Web Audio engine
+   -------------------------------------------------------------------------- */
+function shepardGain(midi,center,octaves) {
+  const distance=midi-center;
+  if (Math.abs(distance)>36) return 0;
+  const sigma=octaves*3.1;
+  const g=Math.exp(-0.5*(distance/sigma)*(distance/sigma));
+  return g<0.003?0:g;
+}
+class AudioEngine {
+  constructor() {
+    this.ctx=null; this.master=null; this.buses=[];
+    this.timer=null; this.nextTime=0; this.stepIndex=0;
+    this.lookaheadMs=25; this.ahead=0.16;
+    this.sequencer=null; this.runConfig=null; this.runChords=null;
+  }
+  init() {
+    if (this.ctx) return;
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if (!AudioContextClass) throw new Error('Web Audio is not supported by this browser.');
+    this.ctx=new AudioContextClass();
+    const comp=this.ctx.createDynamicsCompressor();
+    comp.threshold.value=-17; comp.knee.value=16; comp.ratio.value=3.2;
+    comp.attack.value=0.006; comp.release.value=0.18;
+    this.master=this.ctx.createGain();
+    this.master.gain.value=0.8;
+    this.master.connect(comp); comp.connect(this.ctx.destination);
+    this.buses=[0,1].map(()=>{
+      const gain=this.ctx.createGain(); gain.gain.value=0; gain.connect(this.master); return gain;
+    });
+  }
+  async start() {
+    this.init();
+    if (this.ctx.state==='suspended') await this.ctx.resume();
+    if (state.chords.length<2) throw new Error('Generate or apply a progression first.');
+    this.runChords=state.chords.map(c=>({...c,pitchClasses:[...c.pitchClasses]}));
+    this.runConfig={
+      bpm:state.bpm,beatsPerChord:state.beatsPerChord,subdivision:state.subdivision,
+      centerMidi:state.centerMidi,octaveSpan:state.octaveSpan,direction:state.direction,
+      timbre:state.timbre,overlap:state.overlap
+    };
+    this.sequencer=new BarberPoleSequencer(this.runChords,this.runConfig);
+    this.stepIndex=0;
+    const now=this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now); this.master.gain.setValueAtTime(0.8,now);
+    for (const bus of this.buses) { bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(0,now); }
+    this.nextTime=now+0.07;
+    state.playing=true;
+    this.timer=setInterval(()=>this.scheduler(),this.lookaheadMs);
+    document.getElementById('editControls').disabled=true;
+    document.getElementById('playbackControls').disabled=true;
+    document.getElementById('midiControls').disabled=true;
+    document.getElementById('playBtn').disabled=true;
+    document.getElementById('stopBtn').disabled=false;
+    setTag(document.getElementById('transportState'),'PLAYING','good');
+    document.getElementById('playbackNote').textContent='Playing from a fixed settings snapshot. Stop to edit the progression or parameters.';
+  }
+  stop() {
+    if (!this.ctx) return;
+    state.playing=false;
+    if (this.timer) clearInterval(this.timer);
+    this.timer=null;
+    const now=this.ctx.currentTime;
+    for (const bus of this.buses) {
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setTargetAtTime(0,now,0.012);
+    }
+    this.master.gain.setTargetAtTime(0,now,0.018);
+    document.getElementById('editControls').disabled=false;
+    document.getElementById('playbackControls').disabled=false;
+    document.getElementById('midiControls').disabled=false;
+    document.getElementById('playBtn').disabled=false;
+    document.getElementById('stopBtn').disabled=true;
+    setTag(document.getElementById('transportState'),'STOPPED');
+    document.getElementById('playbackNote').textContent='Stopped. Settings can be changed before the next start.';
+    document.getElementById('currentChord').textContent='—';
+    document.getElementById('incomingChord').textContent='—';
+  }
+  scheduler() {
+    if (!state.playing || !this.ctx || !this.sequencer) return;
+    while (this.nextTime < this.ctx.currentTime + this.ahead) {
+      const stepDuration=(60/this.runConfig.bpm)/this.runConfig.subdivision;
+      const result=this.sequencer.next(this.stepIndex);
+      if (result.slotStarted) this.scheduleSlotEnvelope(result,this.nextTime,stepDuration);
+      this.scheduleStep(result,this.nextTime,stepDuration);
+      document.getElementById('currentChord').textContent=result.chordA.symbol;
+      document.getElementById('incomingChord').textContent=result.overlap>0?result.chordB.symbol:'—';
+      this.nextTime+=stepDuration;
+      this.stepIndex++;
+    }
+  }
+  scheduleSlotEnvelope(result,stepTime,stepDuration) {
+    const slotStart=stepTime-result.stepInChord*stepDuration;
+    const slotDuration=result.stepsPerChord*stepDuration;
+    const busA=this.buses[result.roleA.physical];
+    const busB=this.buses[result.roleB.physical];
+    // At the boundary, the promoted B bus is already at unity and the old A
+    // bus is at zero. These anchors preserve that state instead of swapping it.
+    if (result.slot===0) {
+      busA.gain.setValueAtTime(1,slotStart);
+      busB.gain.setValueAtTime(0,slotStart);
+    }
+    // Later boundaries inherit the exact 1/0 endpoints of the preceding curves;
+    // adding another anchor at that same timestamp can create overlapping
+    // AudioParam automation events in some browser implementations.
+    if (result.overlap<=0) return;
+    const start=slotStart+slotDuration*(1-result.overlap);
+    const duration=slotDuration*result.overlap;
+    const count=96;
+    const fadeA=new Float32Array(count),fadeB=new Float32Array(count);
+    for (let i=0;i<count;i++) {
+      const x=i/(count-1);
+      fadeA[i]=i===count-1?0:Math.cos(x*Math.PI*0.5);
+      fadeB[i]=i===count-1?1:Math.sin(x*Math.PI*0.5);
+    }
+    // Curves modulate entire buses, including notes that were triggered earlier.
+    busA.gain.setValueCurveAtTime(fadeA,start,duration);
+    busB.gain.setValueCurveAtTime(fadeB,start,duration);
+  }
+  scheduleStep(result,time,stepDuration) {
+    const noteDuration=stepDuration*1.38;
+    this.emitShepard(result.midiA,result.roleA.physical,time,noteDuration);
+    if (result.midiB!==null) this.emitShepard(result.midiB,result.roleB.physical,time,noteDuration);
+  }
+  emitShepard(baseMidi,busIndex,startTime,duration) {
+    const pc=mod(baseMidi,12);
+    const lo=this.runConfig.centerMidi-36, hi=this.runConfig.centerMidi+36;
+    for (let midi=lo;midi<=hi;midi++) {
+      if (mod(midi,12)!==pc) continue;
+      const gain=shepardGain(midi,this.runConfig.centerMidi,this.runConfig.octaveSpan);
+      if (gain>0.004) this.triggerVoice(midi,gain*0.105,startTime,duration,this.runConfig.timbre,busIndex);
+    }
+  }
+  triggerVoice(midi,amplitude,startTime,duration,timbre,busIndex) {
+    const freq=440*Math.pow(2,(midi-69)/12);
+    const env=this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001,startTime);
+    const peak=Math.max(0.0002,amplitude);
+    const attack=timbre==='bell'?0.018:0.008;
+    env.gain.linearRampToValueAtTime(peak,startTime+attack);
+    env.gain.exponentialRampToValueAtTime(0.0001,startTime+duration+(timbre==='bell'?0.22:0.08));
+    env.connect(this.buses[busIndex]);
+
+    if (timbre==='pluck') {
+      const osc=this.ctx.createOscillator();
+      const filter=this.ctx.createBiquadFilter();
+      osc.type='sawtooth'; osc.frequency.setValueAtTime(freq,startTime);
+      filter.type='lowpass'; filter.frequency.setValueAtTime(Math.min(6200,freq*5),startTime);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(220,freq*1.25),startTime+duration);
+      filter.Q.value=1.1; osc.connect(filter); filter.connect(env);
+      osc.start(startTime); osc.stop(startTime+duration+0.1);
+    } else {
+      const fundamental=this.ctx.createOscillator();
+      fundamental.type=timbre==='bell'?'sine':'triangle';
+      fundamental.frequency.setValueAtTime(freq,startTime);
+      fundamental.connect(env); fundamental.start(startTime);
+      fundamental.stop(startTime+duration+(timbre==='bell'?0.24:0.1));
+      const partial=this.ctx.createOscillator();
+      const partialGain=this.ctx.createGain();
+      partial.type='sine'; partial.frequency.setValueAtTime(freq*(timbre==='bell'?2.76:2),startTime);
+      partialGain.gain.setValueAtTime(timbre==='bell'?0.20:0.13,startTime);
+      partialGain.gain.exponentialRampToValueAtTime(0.0001,startTime+Math.max(0.04,duration*(timbre==='bell'?0.65:0.8)));
+      partial.connect(partialGain); partialGain.connect(env);
+      partial.start(startTime); partial.stop(startTime+duration+(timbre==='bell'?0.24:0.1));
+    }
+  }
+}
+const audio=new AudioEngine();
+
+/* --------------------------------------------------------------------------
+   Standard MIDI File exporter — same progression sequencer and strand roles
+   -------------------------------------------------------------------------- */
+function writeVarLen(value) {
+  let buffer=value&0x7f; const bytes=[];
+  while ((value=Math.floor(value/128))>0) { buffer<<=8; buffer|=(value&0x7f)|0x80; }
+  while (true) { bytes.push(buffer&0xff); if (buffer&0x80) buffer>>=8; else break; }
+  return bytes;
+}
+function exportMidi() {
+  if (state.chords.length<2) { toast('Generate or apply a progression first.'); return; }
+  const config={
+    bpm:state.bpm,beatsPerChord:state.beatsPerChord,subdivision:state.subdivision,
+    centerMidi:state.centerMidi,octaveSpan:state.octaveSpan,direction:state.direction,
+    timbre:state.timbre,overlap:state.overlap
+  };
+  const chords=state.chords.map(c=>({...c,pitchClasses:[...c.pitchClasses]}));
+  const seq=new BarberPoleSequencer(chords,config);
+  const loops=Number(document.getElementById('loopsSelect').value)||4;
+  const baseVelocity=Number(document.getElementById('midiVelocity').value)||96;
+  const PPQ=480, ticksPerStep=PPQ/config.subdivision;
+  const stepsPerChord=config.beatsPerChord*config.subdivision;
+  const totalSteps=stepsPerChord*chords.length*loops;
+  const noteLength=Math.max(24,Math.round(ticksPerStep*1.38));
+  const events=[];
+  const add=(tick,order,bytes)=>events.push({tick,order,bytes});
+  const emitNote=(baseMidi,channel,tick)=>{
+    const pc=mod(baseMidi,12);
+    for (let midi=config.centerMidi-36;midi<=config.centerMidi+36;midi++) {
+      if (mod(midi,12)!==pc || midi<0 || midi>127) continue;
+      const g=shepardGain(midi,config.centerMidi,config.octaveSpan);
+      const velocity=Math.max(0,Math.min(127,Math.round(baseVelocity*g)));
+      if (velocity<3) continue;
+      add(tick,2,[0x90|channel,midi,velocity]);
+      add(tick+noteLength,0,[0x80|channel,midi,0]);
+    }
+  };
+  const expression=(gain)=>Math.max(0,Math.min(127,Math.round(gain*127)));
+  const overlap=effectiveOverlap(config.overlap,stepsPerChord);
+  const controlStep=60; // one eighth of a quarter-note at PPQ 480
+
+  for (let step=0;step<totalSteps;step++) {
+    const result=seq.next(step);
+    const tick=step*ticksPerStep;
+    if (result.slotStarted) {
+      const slotTicks=stepsPerChord*ticksPerStep;
+      for (let offset=0;offset<slotTicks;offset+=controlStep) {
+        const progress=offset/slotTicks;
+        let ga=1,gb=0;
+        if (overlap>0 && progress>=1-overlap) {
+          const x=Math.max(0,Math.min(1,(progress-(1-overlap))/overlap));
+          ga=Math.cos(x*Math.PI*0.5); gb=Math.sin(x*Math.PI*0.5);
+        }
+        add(tick+offset,1,[0xB0|result.roleA.physical,11,expression(ga)]);
+        add(tick+offset,1,[0xB0|result.roleB.physical,11,expression(gb)]);
+      }
+      // Write the exact end point. At the next slot the physical channels are
+      // promoted/swapped, so these values already match the new role identities.
+      add(tick+slotTicks,1,[0xB0|result.roleA.physical,11,overlap>0?0:127]);
+      add(tick+slotTicks,1,[0xB0|result.roleB.physical,11,overlap>0?127:0]);
+    }
+    emitNote(result.midiA,result.roleA.physical,tick);
+    if (result.midiB!==null) emitNote(result.midiB,result.roleB.physical,tick);
+  }
+  events.sort((a,b)=>a.tick-b.tick || a.order-b.order);
+
+  const tempo=Math.round(60000000/config.bpm);
+  const trackName='Shepard Continuum';
+  const track=[
+    0x00,0xff,0x51,0x03,(tempo>>16)&255,(tempo>>8)&255,tempo&255,
+    0x00,0xff,0x03,trackName.length,
+    ...Array.from(trackName).map(c=>c.charCodeAt(0)),
+    0x00,0xC0,0x04, // channel 1 program
+    0x00,0xC1,0x04  // channel 2 program
+  ];
+  let lastTick=0;
+  for (const ev of events) {
+    const delta=Math.max(0,ev.tick-lastTick); lastTick=ev.tick;
+    track.push(...writeVarLen(delta),...ev.bytes);
+  }
+  track.push(0x00,0xff,0x2f,0x00);
+  const header=[0x4d,0x54,0x68,0x64,0,0,0,6,0,0,0,1,(PPQ>>8)&255,PPQ&255];
+  const len=track.length;
+  const trackHeader=[0x4d,0x54,0x72,0x6b,(len>>>24)&255,(len>>>16)&255,(len>>>8)&255,len&255];
+  const blob=new Blob([new Uint8Array([...header,...trackHeader,...track])],{type:'audio/midi'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url;
+  a.download=`Shepard_Continuum_${config.direction}_${config.bpm}BPM_${loops}x.mid`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  document.getElementById('midiInfo').textContent=`Exported ${loops} cycles. ${events.length} MIDI events; two strand channels with CC11 expression automation. Custom chord tones are preserved exactly.`;
+  toast('MIDI exported.');
+}
+
+/* --------------------------------------------------------------------------
+   Controls and startup
+   -------------------------------------------------------------------------- */
+function syncControlLabels() {
+  const set=(id,value)=>document.getElementById(id).textContent=value;
+  const steps=Math.max(1,state.beatsPerChord*state.subdivision);
+  const effective=effectiveOverlap(state.overlap,steps);
+  set('overlapValue',state.overlap<=0?'0%':`${Math.round(state.overlap*100)}%${effective>state.overlap+1e-9?` · effective ${Math.round(effective*100)}%`:''}`);
+  set('bpmValue',`${state.bpm} BPM`);
+  set('beatsValue',String(state.beatsPerChord));
+  set('centerValue',`${midiName(state.centerMidi)} · ${state.centerMidi}`);
+  set('widthValue',`${state.octaveSpan} oct`);
+}
+function bindControls() {
+  document.getElementById('generateBtn').addEventListener('click',()=>{
+    const root=Number(document.getElementById('rootSelect').value);
+    const length=Number(document.getElementById('lengthSelect').value);
+    state.policy=document.getElementById('policySelect').value;
+    state.minShared=Number(document.getElementById('sharedSelect').value);
+    toast('Searching the complete-chord compatibility graph…');
+    // Defer the bounded search by one frame so the UI can paint its feedback.
+    requestAnimationFrame(()=>{
+      const result=findBestClosedCycle(root,length,state.policy,state.minShared);
+      if (!result) {
+        toast(`No ${length}-chord closed cycle found under ${POLICY[state.policy].label}. Try a longer cycle, one shared pivot, or a more permissive policy.`);
+        return;
+      }
+      loadChords(result.path,`Found a closed ${length}-chord cycle · score ${Math.round(result.score)} · all transitions verified.`);
+    });
+  });
+  document.getElementById('applyCustomBtn').addEventListener('click',()=>{
+    const tokens=document.getElementById('customInput').value.split(/[;,|\n]+/).map(s=>s.trim()).filter(Boolean);
+    const parsed=tokens.map(parseChordSymbol);
+    if (!tokens.length || parsed.some(c=>!c)) { toast('Could not parse every chord. Supported examples: C, Cm, Fsus4, Bbmaj7, Dm9, Gadd9.'); return; }
+    state.policy=document.getElementById('policySelect').value;
+    state.minShared=Number(document.getElementById('sharedSelect').value);
+    loadChords(parsed,'Custom progression applied without removing or weakening any chord tones.');
+  });
+  document.getElementById('transitionSelect').addEventListener('change',e=>{
+    state.selectedTransition=Number(e.target.value)||0; state.selectedChord=state.selectedTransition; renderProgression();
+  });
+  document.getElementById('policySelect').addEventListener('change',e=>{
+    state.policy=e.target.value; renderProgression();
+  });
+  document.getElementById('sharedSelect').addEventListener('change',e=>{
+    state.minShared=Number(e.target.value)||1; renderProgression();
+  });
+  const range=(id,fn)=>document.getElementById(id).addEventListener('input',e=>{fn(Number(e.target.value));syncControlLabels();});
+  range('overlapSlider',v=>state.overlap=v/100);
+  range('bpmSlider',v=>state.bpm=v);
+  range('beatsSlider',v=>state.beatsPerChord=v);
+  range('centerSlider',v=>state.centerMidi=v);
+  range('widthSlider',v=>state.octaveSpan=v);
+  document.getElementById('subdivisionSelect').addEventListener('change',e=>{state.subdivision=Number(e.target.value);syncControlLabels();});
+  document.getElementById('directionSelect').addEventListener('change',e=>state.direction=e.target.value);
+  document.getElementById('timbreSelect').addEventListener('change',e=>state.timbre=e.target.value);
+  document.getElementById('playBtn').addEventListener('click',async()=>{
+    try { await audio.start(); }
+    catch (err) { toast(err&&err.message?err.message:'Could not start audio.'); }
+  });
+  document.getElementById('stopBtn').addEventListener('click',()=>audio.stop());
+  document.getElementById('exportBtn').addEventListener('click',exportMidi);
+}
+
+bindControls();
+syncControlLabels();
+state.policy='strict'; state.minShared=1;
+const initial=findBestClosedCycle(0,6,'strict',1);
+if (initial) loadChords(initial.path,'Initial cycle generated by complete-chord search. Every edge, including closure, passes strict compatibility.');
+else loadChords([makeChord(0,'sus4'),makeChord(10,'add9'),makeChord(3,'maj9'),makeChord(0,'m9'),makeChord(3,'add9'),makeChord(5,'sus4')],'Fallback cycle loaded; review compatibility before playback.');
+</script>
+</body>
+</html>
