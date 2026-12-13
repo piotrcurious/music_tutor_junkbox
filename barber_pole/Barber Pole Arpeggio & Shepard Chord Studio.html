@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barber Pole Arpeggio & Shepard Chord Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090b10',
+            panel: '#111520',
+            surface: '#181e2e',
+            border: '#262f47',
+            accent: '#38bdf8',
+            indigoGlow: '#818cf8',
+            emeraldGlow: '#34d399',
+            amberGlow: '#fbbf24',
+            roseGlow: '#fb7185'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090b10;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    /* Custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e263b;
+      border: 1px solid #2e3a59;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #38bdf8;
+      height: 16px;
+      width: 16px;
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background-color: #7dd3fc;
+    }
+    .glass-card {
+      background: rgba(17, 21, 32, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 70, 107, 0.45);
+    }
+    canvas#glCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090b10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262f47;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Toast / Message Box (Replaces alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation & Transport Header -->
+  <header class="border-b border-border bg-panel/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2C7 5 7 9 12 12s5 7 0 10" stroke-linecap="round"/>
+            <path d="M17 4c-5 3-5 7 0 10s5 7 0 10" stroke-linecap="round" opacity="0.65"/>
+            <path d="M7 0c-5 3-5 7 0 10s5 7 0 10" stroke-linecap="round" opacity="0.65"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            SHEPARD HELIX
+            <span class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">WebGL 2 + SMF</span>
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Continuous Barber-Pole Chord Arpeggiator & Harmonic Overlap Engine</p>
+        </div>
+      </div>
+
+      <!-- Primary Transport & Export Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <button id="playStopBtn" class="px-4 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/25 transition active:scale-95">
+          <svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="stopIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          <span id="playBtnLabel">Start Illusion</span>
+        </button>
+
+        <!-- Direction Switcher -->
+        <div class="flex items-center bg-surface p-1 rounded-xl border border-border">
+          <button data-dir="up" class="dir-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-sky-500/20 text-sky-300 border border-sky-500/40" title="Endless Ascending Illusion">
+            ↑ Up
+          </button>
+          <button data-dir="down" class="dir-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition" title="Endless Descending Illusion">
+            ↓ Down
+          </button>
+          <button data-dir="pendulum" class="dir-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition" title="Alternating Up/Down Wave">
+            ⇅ Wave
+          </button>
+        </div>
+
+        <!-- MIDI Export Modal Trigger / Direct Download -->
+        <div class="flex items-center gap-1.5 bg-surface px-2.5 py-1.5 rounded-xl border border-border">
+          <label for="midiLoopsSelect" class="text-xs text-slate-400">Loops:</label>
+          <select id="midiLoopsSelect" class="bg-panel text-xs font-mono text-slate-200 rounded-lg px-1.5 py-1 border border-border focus:outline-none focus:border-sky-500">
+            <option value="2">2x</option>
+            <option value="4" selected>4x</option>
+            <option value="8">8x</option>
+          </select>
+          <button id="exportMidiBtn" class="ml-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Export .MID
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Grid -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left Column: WebGL 2 Helical Visualizer & Real-Time Telemetry (7 cols on lg) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+      <!-- WebGL Canvas Card -->
+      <div class="relative rounded-2xl overflow-hidden border border-border bg-obsidian shadow-2xl min-h-[380px] sm:min-h-[480px] flex-1 flex flex-col">
+        <canvas id="glCanvas" class="flex-1 w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- Top-Left HUD Overlay: Active Chord & Overlap Status -->
+        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+          <div class="glass-card rounded-xl px-3.5 py-2.5 shadow-lg">
+            <div class="flex items-center gap-2">
+              <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Active Harmony</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-2.5">
+              <span id="hudPrimaryChord" class="text-xl sm:text-2xl font-bold font-mono text-white">Cmaj7</span>
+              <span id="hudOverlapBadge" class="hidden text-xs font-mono px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                ⇄ Overlap: <strong id="hudSecondaryChord">Eb7</strong>
+              </span>
+            </div>
+            <div id="hudActiveNotes" class="mt-1 text-[11px] font-mono text-sky-300/90">
+              Ready — Press Start Illusion
+            </div>
+          </div>
+
+          <!-- Spectral Envelope Mini-Readout -->
+          <div class="glass-card rounded-xl px-3 py-2 text-right shadow-lg">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Shepard Bell Envelope</div>
+            <div class="text-xs font-mono text-slate-200 mt-0.5">
+              Center: <span id="hudCenterNote" class="text-sky-400 font-semibold">C4 (60)</span> · Span: <span id="hudOctaveSpan" class="text-indigo-400 font-semibold">4 Oct</span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-end gap-1" id="envelopeBars">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Left Camera & Pitch Class Legend -->
+        <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="glass-card rounded-lg px-2.5 py-1.5 text-[11px] text-slate-400 flex items-center gap-3">
+            <span>Drag to orbit helix</span>
+            <span class="text-slate-600">|</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400 inline-block"></span> Chord A</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Overlap Blend</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Shared Tone</span>
+          </div>
+          <button id="resetCameraBtn" class="pointer-events-auto glass-card hover:bg-surface text-xs text-slate-300 px-2.5 py-1.5 rounded-lg transition">
+            Reset View
+          </button>
+        </div>
+      </div>
+
+      <!-- Real-Time Harmonic Compatibility & Overlap Matrix Card -->
+      <div class="glass-card rounded-2xl p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              Harmonic Compatibility & Overlap Voice-Leading Engine
+              <span id="compatModeBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Smooth Voice-Leading</span>
+            </h2>
+            <p class="text-xs text-slate-400">Evaluates shared pitch classes, semitone/whole-tone resolutions, and interval consonance in the crossfade zone.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-panel px-3 py-1.5 rounded-xl border border-border">
+            <span class="text-xs text-slate-400">Pair Compatibility:</span>
+            <span id="compatScoreDisplay" class="text-sm font-mono font-bold text-emerald-400">92%</span>
+          </div>
+        </div>
+
+        <!-- Transition Pair Selector & Visual Analysis -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <!-- Chord Transition Cards -->
+          <div class="md:col-span-5 bg-panel/90 rounded-xl p-3 border border-border">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span>Transition Window</span>
+              <select id="transitionPairSelect" class="bg-surface text-slate-200 font-mono text-xs rounded-lg px-2 py-1 border border-border focus:outline-none">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex-1 bg-surface rounded-lg p-2 border border-sky-500/30 text-center">
+                <div class="text-[10px] font-mono text-sky-400 uppercase">Outgoing (A)</div>
+                <div id="pairChordAName" class="text-base font-bold font-mono text-white">Cmaj7</div>
+                <div id="pairChordANotes" class="text-[11px] font-mono text-slate-400 mt-0.5">C E G B</div>
+              </div>
+              <div class="flex flex-col items-center">
+                <span class="text-xs font-mono text-amber-400 font-semibold" id="pairOverlapPct">35%</span>
+                <span class="text-slate-500 text-sm">⇄</span>
+              </div>
+              <div class="flex-1 bg-surface rounded-lg p-2 border border-fuchsia-500/30 text-center">
+                <div class="text-[10px] font-mono text-fuchsia-400 uppercase">Incoming (B)</div>
+                <div id="pairChordBName" class="text-base font-bold font-mono text-white">Eb7</div>
+                <div id="pairChordBNotes" class="text-[11px] font-mono text-slate-400 mt-0.5">Eb G Bb Db</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice-Leading & Interval Breakdown -->
+          <div class="md:col-span-7 bg-panel/90 rounded-xl p-3 border border-border">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+              <span>Permitted Overlap Pitch Classes & Voice-Leading Paths</span>
+              <span id="overlapStatsText" class="text-sky-400">6/8 tones active</span>
+            </div>
+            <div id="compatibilityBreakdown" class="flex flex-wrap gap-1.5 min-h-[54px] items-center">
+              <!-- Populated dynamically with interval pills -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Synthesis, Barber-Pole & Progression Controls (5 cols on lg) -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- Card 1: Progression Selector & Custom Chord Editor -->
+      <div class="glass-card rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-white">1. Circular & Barber-Pole Progressions</h2>
+          <span class="text-[11px] font-mono text-slate-400" id="chordCountLabel">6 Chords</span>
+        </div>
+
+        <!-- Preset Dropdown -->
+        <div class="mb-3">
+          <label for="presetSelect" class="block text-xs text-slate-400 mb-1">Illusion Cycle Preset</label>
+          <select id="presetSelect" class="w-full bg-surface text-sm text-white rounded-xl px-3 py-2 border border-border focus:outline-none focus:border-sky-500">
+            <option value="coltrane">Coltrane Changes (Giant Steps Major-Thirds Cycle)</option>
+            <option value="chromatic_mediants">Ascending Chromatic Mediants (Infinite Lift)</option>
+            <option value="whole_tone_aug">Whole-Tone & Augmented Shepard Escalator</option>
+            <option value="circle_fifths">Circle of Fifths Continuous Ladder</option>
+            <option value="tritone_sub">Chromatic ii–V7–bII7 Endless Jazz Descent</option>
+            <option value="minor_thirds">Diminished Axis (Minor-Thirds Symmetry)</option>
+          </select>
+        </div>
+
+        <!-- Interactive Chord Timeline Pills -->
+        <div class="mb-3">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+            <span>Progression Sequence (Click step to inspect overlap)</span>
+            <span class="text-[11px] text-sky-400 font-mono">Loops seamlessly</span>
+          </div>
+          <div id="chordSequencePills" class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-panel border border-border min-h-[48px]">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Custom Chord Input & Quick Builder -->
+        <div class="space-y-2 pt-2 border-t border-border/70">
+          <label for="customProgressionInput" class="block text-xs text-slate-400">
+            Custom Progression (comma or space separated, e.g. <code class="text-sky-300">Cmaj7, Eb7, Abmaj7, B7, Emaj7, G7</code>)
+          </label>
+          <div class="flex gap-2">
+            <input id="customProgressionInput" type="text" placeholder="Cmaj7, Eb7, Abmaj7, B7, Emaj7, G7"
+              class="flex-1 bg-surface text-xs sm:text-sm font-mono text-white rounded-xl px-3 py-2 border border-border focus:outline-none focus:border-sky-500" />
+            <button id="applyCustomBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition">
+              Apply
+            </button>
+          </div>
+
+          <!-- Quick Append Chord Builder -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <span class="text-[11px] text-slate-400 mr-1">Quick Add:</span>
+            <select id="builderRoot" class="bg-surface text-xs font-mono text-white rounded-lg px-2 py-1 border border-border">
+              <option>C</option><option>C#</option><option>Db</option><option>D</option><option>Eb</option>
+              <option>E</option><option>F</option><option>F#</option><option>Gb</option><option>G</option>
+              <option>Ab</option><option>A</option><option>Bb</option><option>B</option>
+            </select>
+            <select id="builderQuality" class="bg-surface text-xs font-mono text-white rounded-lg px-2 py-1 border border-border">
+              <option value="maj7">maj7</option>
+              <option value="7">7 (Dom7)</option>
+              <option value="m7">m7</option>
+              <option value="m7b5">m7b5</option>
+              <option value="dim7">dim7</option>
+              <option value="aug">aug (+)</option>
+              <option value="maj9">maj9</option>
+              <option value="9">9</option>
+              <option value="m9">m9</option>
+              <option value="sus4">7sus4</option>
+            </select>
+            <button id="appendChordBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-surface hover:bg-border text-slate-200 border border-border transition">
+              + Append
+            </button>
+            <button id="clearChordsBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition ml-auto">
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Overlap & Harmonic Filter Parameters -->
+      <div class="glass-card rounded-2xl p-4 shadow-xl">
+        <h2 class="text-sm font-semibold text-white mb-3">2. Chord Overlap & Compatibility Rules</h2>
+
+        <div class="space-y-4">
+          <!-- Overlap Ratio Slider -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">Chord Overlap Ratio</span>
+              <span id="overlapRatioVal" class="font-mono font-semibold text-amber-400">35%</span>
+            </div>
+            <input id="overlapRatioSlider" type="range" min="0" max="75" step="5" value="35" class="w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+              <span>0% (Hard Cut)</span>
+              <span>25%</span>
+              <span>50% (Half Blend)</span>
+              <span>75% (Dense Crossfade)</span>
+            </div>
+          </div>
+
+          <!-- Harmonic Filter Mode -->
+          <div>
+            <label class="block text-xs text-slate-300 font-medium mb-1.5">Overlap Harmonic Compatibility Filter</label>
+            <div class="grid grid-cols-3 gap-1.5 bg-panel p-1 rounded-xl border border-border">
+              <button data-filter="strict" class="filter-btn py-1.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
+                Strict Consonance
+              </button>
+              <button data-filter="smooth" class="filter-btn py-1.5 px-2 rounded-lg text-xs font-medium bg-indigo-500/25 text-indigo-200 border border-indigo-500/40 transition">
+                Smooth Leading
+              </button>
+              <button data-filter="all" class="filter-btn py-1.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">
+                All Notes (Raw)
+              </button>
+            </div>
+            <p id="filterDescription" class="text-[11px] text-slate-400 mt-1.5">
+              Prioritizes shared chord tones & 1–2 semitone voice-leading steps while filtering harsh minor-2nd clashes.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Shepard Spectral Envelope, Tempo & Synth Engine -->
+      <div class="glass-card rounded-2xl p-4 shadow-xl">
+        <h2 class="text-sm font-semibold text-white mb-3">3. Shepard Spectral Envelope & Synth</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Tempo BPM -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">Tempo (BPM)</span>
+              <span id="bpmVal" class="font-mono text-sky-400 font-semibold">116 BPM</span>
+            </div>
+            <input id="bpmSlider" type="range" min="50" max="200" step="1" value="116" class="w-full" />
+          </div>
+
+          <!-- Chord Duration (Beats per Chord) -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">Chord Length</span>
+              <span id="beatsPerChordVal" class="font-mono text-sky-400 font-semibold">4 Beats</span>
+            </div>
+            <input id="beatsPerChordSlider" type="range" min="2" max="8" step="1" value="4" class="w-full" />
+          </div>
+
+          <!-- Center Register (MIDI Note) -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">Bell Center Pitch</span>
+              <span id="centerNoteVal" class="font-mono text-indigo-400 font-semibold">C4 (60)</span>
+            </div>
+            <input id="centerNoteSlider" type="range" min="48" max="72" step="1" value="60" class="w-full" />
+          </div>
+
+          <!-- Octave Span -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300">Octave Span</span>
+              <span id="octaveSpanVal" class="font-mono text-indigo-400 font-semibold">4 Octaves</span>
+            </div>
+            <input id="octaveSpanSlider" type="range" min="3" max="5" step="1" value="4" class="w-full" />
+          </div>
+
+          <!-- Arpeggio Subdivision -->
+          <div>
+            <label for="subdivisionSelect" class="block text-xs text-slate-300 mb-1">Arpeggio Rate</label>
+            <select id="subdivisionSelect" class="w-full bg-surface text-xs text-white rounded-xl px-2.5 py-2 border border-border focus:outline-none">
+              <option value="2">8th Notes (2 / beat)</option>
+              <option value="3">8th Triplets (3 / beat)</option>
+              <option value="4" selected>16th Notes (4 / beat)</option>
+              <option value="6">16th Sextuplets (6 / beat)</option>
+            </select>
+          </div>
+
+          <!-- Synth Timbre -->
+          <div>
+            <label for="timbreSelect" class="block text-xs text-slate-300 mb-1">Synth Timbre</label>
+            <select id="timbreSelect" class="w-full bg-surface text-xs text-white rounded-xl px-2.5 py-2 border border-border focus:outline-none">
+              <option value="epiano" selected>Velvet Electric Piano</option>
+              <option value="bell">Glass Shepard Bell</option>
+              <option value="pluck">Analog Modular Pluck</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * BARBER POLE / SHEPARD-RISSET CHORD ARPEGGIATOR & WEBGL 2 STUDIO
+     * ============================================================================
+     * Architecture:
+     * 1. MusicTheoryEngine: Chord parser, pitch-class math, Shepard Gaussian velocity
+     *    envelope, and Overlap Harmonic Compatibility / Voice-Leading scorer.
+     * 2. ArpeggioSequencerEngine: Generates continuous ascending/descending/pendulum
+     *    arpeggio steps across multiple octaves with seamless octave wrap-around and
+     *    overlap blending between Chord A and Chord B.
+     * 3. WebAudioSynthEngine: Polyphonic Web Audio API synthesizer with lookahead
+     *    scheduling, stereo delay/reverb space, and zero external audio assets.
+     * 4. MidiFileExporter: Pure JS Standard MIDI File (SMF Format 0) binary writer
+     *    with accurate delta-times and Shepard velocity scaling.
+     * 5. WebGLHelixRenderer: Hardware-accelerated WebGL 2 3D helical barber-pole
+     *    cylinder, spectral envelope aura, and real-time note pulse shader.
+     */
+
+    // --------------------------------------------------------------------------
+    // 1. MUSIC THEORY & HARMONIC COMPATIBILITY ENGINE
+    // --------------------------------------------------------------------------
+    const NOTE_NAMES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const NOTE_NAMES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+    const ROOT_TO_PC = {
+      'C': 0, 'B#': 0,
+      'C#': 1, 'DB': 1,
+      'D': 2,
+      'D#': 3, 'EB': 3,
+      'E': 4, 'FB': 4,
+      'F': 5, 'E#': 5,
+      'F#': 6, 'GB': 6,
+      'G': 7,
+      'G#': 8, 'AB': 8,
+      'A': 9,
+      'A#': 10, 'BB': 10,
+      'B': 11, 'CB': 11
+    };
+
+    const CHORD_FORMULAS = {
+      'maj':   [0, 4, 7],
+      '':      [0, 4, 7],
+      'M':     [0, 4, 7],
+      'maj7':  [0, 4, 7, 11],
+      'M7':    [0, 4, 7, 11],
+      'Δ7':    [0, 4, 7, 11],
+      'maj9':  [0, 4, 7, 11, 14],
+      '6':     [0, 4, 7, 9],
+      '69':    [0, 4, 7, 9, 14],
+      '7':     [0, 4, 7, 10],
+      'dom7':  [0, 4, 7, 10],
+      '9':     [0, 4, 7, 10, 14],
+      '13':    [0, 4, 7, 10, 14, 21],
+      '7b9':   [0, 4, 7, 10, 13],
+      '7#9':   [0, 4, 7, 10, 15],
+      '7#11':  [0, 4, 7, 10, 18],
+      '7alt':  [0, 4, 8, 10, 13],
+      'm':     [0, 3, 7],
+      'min':   [0, 3, 7],
+      '-':     [0, 3, 7],
+      'm7':    [0, 3, 7, 10],
+      'min7':  [0, 3, 7, 10],
+      '-7':    [0, 3, 7, 10],
+      'm9':    [0, 3, 7, 10, 14],
+      'm11':   [0, 3, 7, 10, 14, 17],
+      'mmaj7': [0, 3, 7, 11],
+      'm7b5':  [0, 3, 6, 10],
+      'ø7':    [0, 3, 6, 10],
+      'ø':     [0, 3, 6, 10],
+      'dim':   [0, 3, 6],
+      'dim7':  [0, 3, 6, 9],
+      'o7':    [0, 3, 6, 9],
+      'aug':   [0, 4, 8],
+      '+':     [0, 4, 8],
+      'aug7':  [0, 4, 8, 10],
+      '+7':    [0, 4, 8, 10],
+      'sus4':  [0, 5, 7],
+      '7sus4': [0, 5, 7, 10],
+      'sus2':  [0, 2, 7]
+    };
+
+    const PRESET_PROGRESSIONS = {
+      coltrane: {
+        name: 'Coltrane Changes (Giant Steps Cycle)',
+        chords: ['Bmaj7', 'D7', 'Gmaj7', 'Bb7', 'Ebmaj7', 'Am7', 'D7', 'Gmaj7', 'Bb7', 'Ebmaj7', 'F#7', 'Bmaj7', 'Fm7', 'Bb7', 'Ebmaj7', 'C#m7', 'F#7']
+      },
+      chromatic_mediants: {
+        name: 'Ascending Chromatic Mediants',
+        chords: ['Cmaj7', 'Emaj7', 'Abmaj7', 'Bmaj7', 'Ebmaj7', 'Gmaj7']
+      },
+      whole_tone_aug: {
+        name: 'Whole-Tone & Augmented Shepard Escalator',
+        chords: ['Caug7', 'D9', 'Eaug7', 'F#9', 'Abaug7', 'Bb9']
+      },
+      circle_fifths: {
+        name: 'Circle of Fifths Continuous Ladder',
+        chords: ['Cmaj7', 'Fmaj7', 'Bm7b5', 'Em7', 'Am7', 'Dm7', 'G7']
+      },
+      tritone_sub: {
+        name: 'Chromatic ii–V7–bII7 Endless Descent',
+        chords: ['Dm9', 'Db7#11', 'Cmaj9', 'B7#11', 'Bbm9', 'A7#11', 'Abmaj9', 'G7#11']
+      },
+      minor_thirds: {
+        name: 'Diminished Axis (Minor-Thirds Symmetry)',
+        chords: ['C7', 'Eb7', 'F#7', 'A7']
+      }
+    };
+
+    function pcToName(pc, preferFlat = false) {
+      const idx = ((pc % 12) + 12) % 12;
+      return preferFlat ? NOTE_NAMES_FLAT[idx] : NOTE_NAMES_SHARP[idx];
+    }
+
+    function midiToNoteName(midi) {
+      const pc = ((midi % 12) + 12) % 12;
+      const octave = Math.floor(midi / 12) - 1;
+      return `${NOTE_NAMES_SHARP[pc]}${octave}`;
+    }
+
+    function parseChordSymbol(rawSymbol) {
+      const cleaned = rawSymbol.trim();
+      if (!cleaned) return null;
+      const match = cleaned.match(/^([A-Ga-g][#b♯♭]?)(.*)$/);
+      if (!match) return null;
+
+      let rootStr = match[1].replace('♯', '#').replace('♭', 'b');
+      rootStr = rootStr.charAt(0).toUpperCase() + rootStr.slice(1).toLowerCase();
+      const rootPc = ROOT_TO_PC[rootStr.toUpperCase()];
+      if (rootPc === undefined) return null;
+
+      const qualityRaw = match[2].trim();
+      let intervals = CHORD_FORMULAS[qualityRaw];
+      if (!intervals) {
+        // Fallback matching
+        const lowerQ = qualityRaw.toLowerCase();
+        if (lowerQ.startsWith('maj9')) intervals = CHORD_FORMULAS['maj9'];
+        else if (lowerQ.startsWith('maj7') || lowerQ.startsWith('maj')) intervals = CHORD_FORMULAS['maj7'];
+        else if (lowerQ.startsWith('m7b5') || lowerQ.startsWith('ø')) intervals = CHORD_FORMULAS['m7b5'];
+        else if (lowerQ.startsWith('m9')) intervals = CHORD_FORMULAS['m9'];
+        else if (lowerQ.startsWith('m7') || lowerQ.startsWith('min7')) intervals = CHORD_FORMULAS['m7'];
+        else if (lowerQ.startsWith('m') || lowerQ.startsWith('min')) intervals = CHORD_FORMULAS['m'];
+        else if (lowerQ.startsWith('dim')) intervals = CHORD_FORMULAS['dim7'];
+        else if (lowerQ.startsWith('aug') || lowerQ.startsWith('+')) intervals = CHORD_FORMULAS['aug'];
+        else if (lowerQ.startsWith('sus')) intervals = CHORD_FORMULAS['7sus4'];
+        else if (lowerQ.includes('7')) intervals = CHORD_FORMULAS['7'];
+        else intervals = CHORD_FORMULAS['maj7'];
+      }
+
+      const preferFlat = rootStr.includes('b') || ['F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb'].includes(rootStr);
+      const pitchClasses = [...new Set(intervals.map(iv => (rootPc + iv) % 12))];
+
+      return {
+        symbol: rootStr + qualityRaw,
+        rootPc,
+        preferFlat,
+        intervals,
+        pitchClasses
+      };
+    }
+
+    /**
+     * Harmonic Compatibility Calculator between Chord A (outgoing) and Chord B (incoming).
+     * Evaluates each candidate pitch class in Chord A U Chord B based on:
+     * 1. Common Tone status (present in both chords -> maximum consonance).
+     * 2. Voice-leading proximity (1 or 2 semitone resolution to/from the other chord).
+     * 3. Interval consonance against the other chord's tones (avoiding minor 2nd clashes
+     *    unless raw mode is active).
+     */
+    function evaluateOverlapCompatibility(chordA, chordB, filterMode = 'smooth') {
+      const setA = new Set(chordA.pitchClasses);
+      const setB = new Set(chordB.pitchClasses);
+      const unionPcs = [...new Set([...chordA.pitchClasses, ...chordB.pitchClasses])].sort((a, b) => a - b);
+
+      const evaluatedTones = unionPcs.map(pc => {
+        const inA = setA.has(pc);
+        const inB = setB.has(pc);
+        const isShared = inA && inB;
+
+        // Calculate minimum semitone distance to the opposite chord
+        const targetSet = inA ? chordB.pitchClasses : chordA.pitchClasses;
+        let minDist = 12;
+        let closestTargetPc = targetSet[0];
+        for (const tPc of targetSet) {
+          const diff = Math.abs(pc - tPc);
+          const wrapDist = Math.min(diff, 12 - diff);
+          if (wrapDist < minDist) {
+            minDist = wrapDist;
+            closestTargetPc = tPc;
+          }
+        }
+
+        // Consonance & voice-leading score (0 - 100)
+        let score = 50;
+        let role = 'Bridge Tone';
+        let relationText = '';
+
+        if (isShared) {
+          score = 100;
+          role = 'Common Tone';
+          relationText = 'Shared pivot';
+        } else if (minDist === 1) {
+          // Half-step voice-leading resolution (e.g., 7th -> 3rd)
+          // In Strict Consonance mode, simultaneous minor 2nd friction is penalized;
+          // in Smooth Voice-Leading mode, semitone leading tones are prized!
+          score = filterMode === 'strict' ? 35 : 88;
+          role = 'Leading Step';
+          relationText = `1st → ${pcToName(closestTargetPc, chordB.preferFlat)}`;
+        } else if (minDist === 2) {
+          score = 82;
+          role = 'Stepwise';
+          relationText = `2nd → ${pcToName(closestTargetPc, chordB.preferFlat)}`;
+        } else if (minDist === 3 || minDist === 4) {
+          score = 76;
+          role = 'Thirds';
+          relationText = `3rd ↔ ${pcToName(closestTargetPc, chordB.preferFlat)}`;
+        } else if (minDist === 5) {
+          score = 72;
+          role = 'Fourth/Fifth';
+          relationText = `4th/5th ↔ ${pcToName(closestTargetPc, chordB.preferFlat)}`;
+        } else {
+          // Tritone distance (6 semitones)
+          score = 45;
+          role = 'Tritone Tension';
+          relationText = `TT ↔ ${pcToName(closestTargetPc, chordB.preferFlat)}`;
+        }
+
+        // Determine if permitted under current filterMode
+        let allowed = true;
+        if (filterMode === 'strict') {
+          allowed = isShared || minDist >= 2;
+        } else if (filterMode === 'smooth') {
+          // Allow shared tones, 1-2 semitone voice leading, and consonant 3rds/4ths; prune isolated tritones if enough notes exist
+          allowed = score >= 60;
+        } else {
+          allowed = true;
+        }
+
+        return {
+          pc,
+          name: pcToName(pc, chordA.preferFlat || chordB.preferFlat),
+          inA,
+          inB,
+          isShared,
+          minDist,
+          score,
+          role,
+          relationText,
+          allowed
+        };
+      });
+
+      // Guarantee at least 3 active pitch classes so the arpeggio never starves
+      const allowedCount = evaluatedTones.filter(t => t.allowed).length;
+      if (allowedCount < 3) {
+        const sortedByScore = [...evaluatedTones].sort((a, b) => b.score - a.score);
+        for (let i = 0; i < Math.min(3, sortedByScore.length); i++) {
+          sortedByScore[i].allowed = true;
+        }
+      }
+
+      const activeTones = evaluatedTones.filter(t => t.allowed);
+      const avgScore = Math.round(
+        activeTones.reduce((acc, t) => acc + t.score, 0) / Math.max(1, activeTones.length)
+      );
+
+      return {
+        evaluatedTones,
+        activePitchClasses: activeTones.map(t => t.pc),
+        sharedPitchClasses: evaluatedTones.filter(t => t.isShared).map(t => t.pc),
+        compatibilityScore: avgScore
+      };
+    }
+
+    /**
+     * Shepard-Risset Gaussian Spectral Envelope:
+     * Computes amplitude/velocity weight [0.0 .. 1.0] based on distance in semitones
+     * from centerMidi. Notes fade smoothly to 0 at +/- (octaveSpan * 6) semitones,
+     * making octave wrap-arounds completely imperceptible to the human ear.
+     */
+    function computeShepardGain(midiNote, centerMidi, octaveSpan) {
+      const halfSpanSemitones = (octaveSpan * 12) / 2;
+      const dist = midiNote - centerMidi;
+      const normDist = dist / halfSpanSemitones; // -1.0 at bottom boundary, +1.0 at top boundary
+      if (Math.abs(normDist) >= 1.08) return 0.0;
+
+      // Raised cosine + Gaussian hybrid for ultra-smooth zero-crossing at boundaries
+      const clamped = Math.max(-1, Math.min(1, normDist));
+      const raisedCosine = 0.5 * (1.0 + Math.cos(Math.PI * clamped));
+      const gaussian = Math.exp(-2.2 * clamped * clamped);
+      return Math.pow(raisedCosine * 0.65 + gaussian * 0.35, 1.15);
+    }
+
+    // --------------------------------------------------------------------------
+    // 2. APPLICATION STATE & CONTINUOUS BARBER-POLE SEQUENCER
+    // --------------------------------------------------------------------------
+    const state = {
+      isPlaying: false,
+      direction: 'up', // 'up' | 'down' | 'pendulum'
+      bpm: 116,
+      beatsPerChord: 4,
+      subdivision: 4, // steps per beat (2=8th, 3=triplet, 4=16th, 6=sextuplet)
+      centerMidi: 60,
+      octaveSpan: 4,
+      overlapRatio: 0.35, // 0.0 to 0.75
+      filterMode: 'smooth', // 'strict' | 'smooth' | 'all'
+      timbre: 'epiano',
+      chords: [],
+      selectedTransitionIdx: 0,
+
+      // Sequencer runtime counters
+      globalStep: 0,
+      currentMidiPitch: 60,
+      pendulumDir: 1,
+      activeNotesVisual: [] // Active note flashes for WebGL shader
+    };
+
+    function loadProgressionFromSymbols(symbols) {
+      const parsed = symbols.map(parseChordSymbol).filter(Boolean);
+      if (parsed.length === 0) {
+        showToast('No valid chord symbols found. Try e.g. Cmaj7, Eb7, Abmaj7', 'error');
+        return;
+      }
+      state.chords = parsed;
+      if (state.selectedTransitionIdx >= state.chords.length) {
+        state.selectedTransitionIdx = 0;
+      }
+      renderProgressionUI();
+      updateCompatibilityInspector();
+    }
+
+    /**
+     * Resolves what chord(s) and harmonic pool are active at any fractional chord position.
+     * `chordFloatIdx` ranges from 0 to state.chords.length.
+     */
+    function getHarmonicContextAtStep(stepIndex) {
+      const numChords = state.chords.length;
+      const stepsPerChord = state.beatsPerChord * state.subdivision;
+      const totalCycleSteps = numChords * stepsPerChord;
+      const cycleStep = ((stepIndex % totalCycleSteps) + totalCycleSteps) % totalCycleSteps;
+
+      const chordIdxA = Math.floor(cycleStep / stepsPerChord);
+      const stepInChord = cycleStep % stepsPerChord;
+      const progressInChord = stepInChord / stepsPerChord; // 0.0 to <1.0
+
+      const chordA = state.chords[chordIdxA];
+      const chordIdxB = (chordIdxA + 1) % numChords;
+      const chordB = state.chords[chordIdxB];
+
+      // Overlap window occurs at the tail end of Chord A (e.g., last 35% of Chord A's duration)
+      const overlapStart = 1.0 - state.overlapRatio;
+      const isOverlapping = state.overlapRatio > 0 && progressInChord >= overlapStart && numChords > 1;
+
+      if (!isOverlapping) {
+        return {
+          chordIdxA,
+          chordIdxB,
+          chordA,
+          chordB,
+          isOverlapping: false,
+          blendFactor: 0,
+          activePitchClasses: chordA.pitchClasses,
+          sharedPitchClasses: [],
+          compatibilityScore: 100
+        };
+      }
+
+      // Inside overlap region: blend factor goes 0.0 -> 1.0 across the overlap tail
+      const blendFactor = (progressInChord - overlapStart) / state.overlapRatio;
+      const compat = evaluateOverlapCompatibility(chordA, chordB, state.filterMode);
+
+      return {
+        chordIdxA,
+        chordIdxB,
+        chordA,
+        chordB,
+        isOverlapping: true,
+        blendFactor,
+        activePitchClasses: compat.activePitchClasses,
+        sharedPitchClasses: compat.sharedPitchClasses,
+        compatibilityScore: compat.compatibilityScore
+      };
+    }
+
+    /**
+     * Given the current MIDI pitch and allowed pitch classes in the active harmonic window,
+     * finds the next strictly ascending or descending chord tone, wrapping seamlessly
+     * across the multi-octave Shepard window!
+     */
+    function computeNextArpeggioNote(prevMidi, activePitchClasses, effectiveDir, centerMidi, octaveSpan) {
+      const halfSpan = Math.floor((octaveSpan * 12) / 2);
+      const minMidi = centerMidi - halfSpan;
+      const maxMidi = centerMidi + halfSpan;
+      const allowedSet = new Set(activePitchClasses);
+
+      // Search up to 14 semitones in the chosen direction for the closest valid pitch class
+      let candidateMidi = prevMidi;
+      for (let offset = 1; offset <= 14; offset++) {
+        const testMidi = prevMidi + (effectiveDir * offset);
+        const pc = ((testMidi % 12) + 12) % 12;
+        if (allowedSet.has(pc)) {
+          candidateMidi = testMidi;
+          break;
+        }
+      }
+
+      // Seamless Shepard Octave Wrap-Around:
+      // When the arpeggio crosses the top or bottom boundary (where gain is ~0),
+      // fold it back by an exact multiple of 12 semitones to the opposite silent tail.
+      const totalSpanSemitones = octaveSpan * 12;
+      while (candidateMidi > maxMidi) {
+        candidateMidi -= totalSpanSemitones;
+      }
+      while (candidateMidi < minMidi) {
+        candidateMidi += totalSpanSemitones;
+      }
+
+      return candidateMidi;
+    }
+
+    // --------------------------------------------------------------------------
+    // 3. WEB AUDIO API SYNTHESIZER & REAL-TIME LOOKAHEAD SCHEDULER
+    // --------------------------------------------------------------------------
+    class BarberPoleAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.delayNode = null;
+        this.feedbackGain = null;
+        this.schedulerTimer = null;
+        this.nextNoteTime = 0;
+        this.lookaheadMs = 25;
+        this.scheduleAheadSec = 0.12;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        // Master bus with gentle limiter/compressor
+        const compressor = this.ctx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 4;
+        compressor.attack.value = 0.005;
+        compressor.release.value = 0.15;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.72;
+
+        // Lush Stereo-like Ambient Delay for smooth Shepard tail blending
+        this.delayNode = this.ctx.createDelay(1.0);
+        this.delayNode.delayTime.value = 0.28;
+        this.feedbackGain = this.ctx.createGain();
+        this.feedbackGain.gain.value = 0.26;
+        const delayFilter = this.ctx.createBiquadFilter();
+        delayFilter.type = 'lowpass';
+        delayFilter.frequency.value = 2400;
+
+        this.delayNode.connect(delayFilter);
+        delayFilter.connect(this.feedbackGain);
+        this.feedbackGain.connect(this.delayNode);
+
+        const wetGain = this.ctx.createGain();
+        wetGain.gain.value = 0.28;
+        delayFilter.connect(wetGain);
+
+        this.masterGain.connect(compressor);
+        this.masterGain.connect(this.delayNode);
+        wetGain.connect(compressor);
+        compressor.connect(this.ctx.destination);
+      }
+
+      start() {
+        this.init();
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        state.isPlaying = true;
+        state.currentMidiPitch = state.centerMidi - 7;
+        state.pendulumDir = state.direction === 'down' ? -1 : 1;
+        this.nextNoteTime = this.ctx.currentTime + 0.04;
+
+        this.schedulerTimer = setInterval(() => this.scheduler(), this.lookaheadMs);
+      }
+
+      stop() {
+        state.isPlaying = false;
+        if (this.schedulerTimer) {
+          clearInterval(this.schedulerTimer);
+          this.schedulerTimer = null;
+        }
+      }
+
+      scheduler() {
+        if (!state.isPlaying || !this.ctx) return;
+
+        while (this.nextNoteTime < this.ctx.currentTime + this.scheduleAheadSec) {
+          this.scheduleStep(state.globalStep, this.nextNoteTime);
+
+          const secondsPerBeat = 60.0 / state.bpm;
+          const stepDuration = secondsPerBeat / state.subdivision;
+          this.nextNoteTime += stepDuration;
+          state.globalStep++;
+        }
+      }
+
+      scheduleStep(stepIndex, time) {
+        const context = getHarmonicContextAtStep(stepIndex);
+
+        // Determine step direction
+        let effectiveDir = 1;
+        if (state.direction === 'up') {
+          effectiveDir = 1;
+        } else if (state.direction === 'down') {
+          effectiveDir = -1;
+        } else {
+          // Pendulum wave reverses every 2 chords
+          const wavePeriod = state.beatsPerChord * state.subdivision * 2;
+          effectiveDir = Math.floor(stepIndex / wavePeriod) % 2 === 0 ? 1 : -1;
+        }
+
+        const primaryMidi = computeNextArpeggioNote(
+          state.currentMidiPitch,
+          context.activePitchClasses,
+          effectiveDir,
+          state.centerMidi,
+          state.octaveSpan
+        );
+        state.currentMidiPitch = primaryMidi;
+
+        // Shepard illusion relies on sounding octave-spaced partials simultaneously
+        // across the Gaussian spectral envelope so the pitch class rises/falls endlessly!
+        const halfSpan = Math.floor((state.octaveSpan * 12) / 2);
+        const minMidi = state.centerMidi - halfSpan;
+        const maxMidi = state.centerMidi + halfSpan;
+        const basePc = ((primaryMidi % 12) + 12) % 12;
+
+        const secondsPerBeat = 60.0 / state.bpm;
+        const stepDur = secondsPerBeat / state.subdivision;
+
+        const triggeredVoices = [];
+
+        // Trigger all octave duplicates of the current arpeggio pitch class within the bell curve
+        for (let m = minMidi; m <= maxMidi; m++) {
+          if (((m % 12) + 12) % 12 === basePc) {
+            const gainWeight = computeShepardGain(m, state.centerMidi, state.octaveSpan);
+            if (gainWeight > 0.02) {
+              this.triggerSynthVoice(m, gainWeight, time, stepDur * 1.45, state.timbre);
+              triggeredVoices.push({
+                midi: m,
+                pc: basePc,
+                gain: gainWeight,
+                isOverlap: context.isOverlapping,
+                isShared: context.sharedPitchClasses.includes(basePc),
+                chordIdxA: context.chordIdxA,
+                chordIdxB: context.chordIdxB,
+                blendFactor: context.blendFactor,
+                time
+              });
+            }
+          }
+        }
+
+        // Schedule UI & WebGL visual sync right when the audio note fires
+        const delayMs = Math.max(0, (time - this.ctx.currentTime) * 1000);
+        setTimeout(() => {
+          if (!state.isPlaying) return;
+          updatePlaybackHUD(context, primaryMidi, triggeredVoices);
+          for (const v of triggeredVoices) {
+            state.activeNotesVisual.push({
+              ...v,
+              bornAt: performance.now()
+            });
+          }
+          // Keep visual buffer bounded
+          if (state.activeNotesVisual.length > 90) {
+            state.activeNotesVisual.splice(0, state.activeNotesVisual.length - 90);
+          }
+        }, delayMs);
+      }
+
+      triggerSynthVoice(midi, shepardGain, startTime, duration, timbre) {
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+        const peakGain = shepardGain * 0.22;
+
+        const env = this.ctx.createGain();
+        env.gain.setValueAtTime(0.0001, startTime);
+
+        if (timbre === 'epiano') {
+          // Velvet Electric Piano (Warm fundamental + subtle FM tine overtone)
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const modGain = this.ctx.createGain();
+
+          osc1.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, startTime);
+
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 2, startTime);
+          modGain.gain.setValueAtTime(peakGain * 0.28, startTime);
+          modGain.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(0.18, duration * 0.6));
+
+          env.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
+          env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.18);
+
+          osc1.connect(env);
+          osc2.connect(modGain);
+          modGain.connect(env);
+          env.connect(this.masterGain);
+
+          osc1.start(startTime);
+          osc2.start(startTime);
+          osc1.stop(startTime + duration + 0.2);
+          osc2.stop(startTime + duration + 0.2);
+
+        } else if (timbre === 'bell') {
+          // Glass Shepard Bell (Pure sine + shimmering 3rd harmonic)
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const harmGain = this.ctx.createGain();
+
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, startTime);
+
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 3.0, startTime);
+          harmGain.gain.setValueAtTime(peakGain * 0.14, startTime);
+          harmGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.7);
+
+          env.gain.linearRampToValueAtTime(peakGain * 0.95, startTime + 0.02);
+          env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.35);
+
+          osc1.connect(env);
+          osc2.connect(harmGain);
+          harmGain.connect(env);
+          env.connect(this.masterGain);
+
+          osc1.start(startTime);
+          osc2.start(startTime);
+          osc1.stop(startTime + duration + 0.38);
+          osc2.stop(startTime + duration + 0.38);
+
+        } else {
+          // Analog Modular Pluck (Filtered sawtooth)
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(Math.min(6000, freq * 5.5), startTime);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(180, freq * 1.2), startTime + duration);
+          filter.Q.value = 2.5;
+
+          env.gain.linearRampToValueAtTime(peakGain * 0.75, startTime + 0.008);
+          env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.08);
+
+          osc.connect(filter);
+          filter.connect(env);
+          env.connect(this.masterGain);
+
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.1);
+        }
+      }
+    }
+
+    const audioEngine = new BarberPoleAudioEngine();
+
+    // --------------------------------------------------------------------------
+    // 4. STANDARD MIDI FILE (.MID) BINARY EXPORTER (SMF FORMAT 0)
+    // --------------------------------------------------------------------------
+    function writeVarLen(value) {
+      let buffer = value & 0x7F;
+      const bytes = [];
+      while ((value >>= 7)) {
+        buffer <<= 8;
+        buffer |= ((value & 0x7F) | 0x80);
+      }
+      while (true) {
+        bytes.push(buffer & 0xFF);
+        if (buffer & 0x80) buffer >>= 8;
+        else break;
+      }
+      return bytes;
+    }
+
+    function exportBarberPoleMidi(loopCount = 4) {
+      if (!state.chords || state.chords.length === 0) {
+        showToast('Add at least one chord before exporting MIDI.', 'error');
+        return;
+      }
+
+      const PPQ = 480; // Ticks per quarter note
+      const ticksPerStep = Math.round(PPQ / state.subdivision);
+      const noteLengthTicks = Math.max(10, Math.round(ticksPerStep * 0.88));
+      const stepsPerChord = state.beatsPerChord * state.subdivision;
+      const totalSteps = state.chords.length * stepsPerChord * loopCount;
+
+      const events = []; // { tick, type: 'on'|'off', note, velocity }
+
+      // Add Tempo Meta Event at tick 0
+      const microsecondsPerBeat = Math.round(60000000 / state.bpm);
+
+      let simMidiPitch = state.centerMidi - 7;
+      const halfSpan = Math.floor((state.octaveSpan * 12) / 2);
+      const minMidi = state.centerMidi - halfSpan;
+      const maxMidi = state.centerMidi + halfSpan;
+
+      for (let step = 0; step < totalSteps; step++) {
+        const context = getHarmonicContextAtStep(step);
+        let effectiveDir = 1;
+        if (state.direction === 'up') effectiveDir = 1;
+        else if (state.direction === 'down') effectiveDir = -1;
+        else {
+          const wavePeriod = stepsPerChord * 2;
+          effectiveDir = Math.floor(step / wavePeriod) % 2 === 0 ? 1 : -1;
+        }
+
+        const primaryMidi = computeNextArpeggioNote(
+          simMidiPitch,
+          context.activePitchClasses,
+          effectiveDir,
+          state.centerMidi,
+          state.octaveSpan
+        );
+        simMidiPitch = primaryMidi;
+
+        const basePc = ((primaryMidi % 12) + 12) % 12;
+        const stepTick = step * ticksPerStep;
+
+        // Emit all Shepard octave duplicates with Gaussian MIDI velocities!
+        for (let m = minMidi; m <= maxMidi; m++) {
+          if (((m % 12) + 12) % 12 === basePc) {
+            const gain = computeShepardGain(m, state.centerMidi, state.octaveSpan);
+            const velocity = Math.round(gain * 118);
+            if (velocity >= 4 && m >= 0 && m <= 127) {
+              events.push({ tick: stepTick, order: 1, status: 0x90, data1: m, data2: velocity });
+              events.push({ tick: stepTick + noteLengthTicks, order: 0, status: 0x80, data1: m, data2: 0 });
+            }
+          }
+        }
+      }
+
+      // Sort chronologically; Note-Offs before Note-Ons at identical ticks
+      events.sort((a, b) => (a.tick - b.tick) || (a.order - b.order));
+
+      const trackBytes = [];
+      // Meta Event: Set Tempo (FF 51 03 tt tt tt)
+      trackBytes.push(
+        0x00, 0xFF, 0x51, 0x03,
+        (microsecondsPerBeat >> 16) & 0xFF,
+        (microsecondsPerBeat >> 8) & 0xFF,
+        microsecondsPerBeat & 0xFF
+      );
+
+      // Meta Event: Track Name
+      const trackName = 'Shepard Helix Barber-Pole Arpeggio';
+      trackBytes.push(0x00, 0xFF, 0x03, trackName.length, ...[...trackName].map(c => c.charCodeAt(0)));
+
+      // Program Change: Electric Piano 1 (Patch 4)
+      trackBytes.push(0x00, 0xC0, 0x04);
+
+      let lastTick = 0;
+      for (const ev of events) {
+        const delta = Math.max(0, ev.tick - lastTick);
+        lastTick = ev.tick;
+        trackBytes.push(...writeVarLen(delta), ev.status, ev.data1, ev.data2);
+      }
+
+      // End of Track Meta Event (FF 2F 00)
+      trackBytes.push(0x00, 0xFF, 0x2F, 0x00);
+
+      // SMF Header Chunk: MThd (14 bytes)
+      const headerBytes = [
+        0x4D, 0x54, 0x68, 0x64, // "MThd"
+        0x00, 0x00, 0x00, 0x06, // Header length = 6
+        0x00, 0x00,             // Format 0 (single multi-note track)
+        0x00, 0x01,             // 1 track
+        (PPQ >> 8) & 0xFF, PPQ & 0xFF // Division (480 PPQ)
+      ];
+
+      // MTrk Header (8 bytes)
+      const trackLen = trackBytes.length;
+      const trackHeaderBytes = [
+        0x4D, 0x54, 0x72, 0x6B, // "MTrk"
+        (trackLen >> 24) & 0xFF,
+        (trackLen >> 16) & 0xFF,
+        (trackLen >> 8) & 0xFF,
+        trackLen & 0xFF
+      ];
+
+      const midiUint8 = new Uint8Array([...headerBytes, ...trackHeaderBytes, ...trackBytes]);
+      const blob = new Blob([midiUint8], { type: 'audio/midi' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      const dirTag = state.direction.toUpperCase();
+      link.href = url;
+      link.download = `Shepard_BarberPole_${dirTag}_${state.bpm}BPM_${loopCount}x.mid`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+      showToast(`Exported ${loopCount}x loops (${events.length / 2} notes) to .MID!`, 'success');
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. WEBGL 2 HELICAL BARBER-POLE & SHEPARD VISUALIZER
+    // --------------------------------------------------------------------------
+    class WebGLHelixVisualizer {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+        this.rotY = 0.4;
+        this.rotX = 0.22;
+        this.isDragging = false;
+        this.lastMouse = { x: 0, y: 0 };
+        this.scrollPhase = 0;
+        this.lastFrameTime = performance.now();
+
+        if (!this.gl) {
+          console.warn('WebGL 2 unavailable; falling back gracefully.');
+          return;
+        }
+
+        this.initShaders();
+        this.initGeometry();
+        this.bindInteraction();
+      }
+
+      initShaders() {
+        const gl = this.gl;
+
+        // 1) Background Shader: Deep Obsidian Radial Aura + Shepard Gaussian Bell Horizon
+        const bgVs = `#version 300 es
+          in vec2 aPos;
+          out vec2 vUv;
+          void main() {
+            vUv = aPos * 0.5 + 0.5;
+            gl_Position = vec4(aPos, 0.0, 1.0);
+          }
+        `;
+        const bgFs = `#version 300 es
+          precision highp float;
+          in vec2 vUv;
+          out vec4 fragColor;
+          uniform float uTime;
+          uniform float uOverlapActive;
+          uniform float uDirection;
+
+          void main() {
+            vec2 p = vUv * 2.0 - 1.0;
+            float dist = length(p * vec2(0.85, 1.0));
+            // Gaussian bell-curve brightness band across the vertical center register
+            float bell = exp(-4.2 * p.y * p.y);
+            vec3 baseCol = vec3(0.035, 0.043, 0.067);
+            vec3 midGlow = mix(vec3(0.06, 0.16, 0.28), vec3(0.22, 0.14, 0.06), uOverlapActive * 0.55);
+            vec3 col = mix(baseCol, midGlow, bell * 0.85 * (1.0 - dist * 0.45));
+
+            // Subtle barber-pole diagonal interference shimmer
+            float wave = sin((vUv.y * 18.0 - uTime * uDirection * 2.2) + sin(vUv.x * 6.0));
+            col += vec3(0.02, 0.045, 0.07) * smoothstep(0.6, 1.0, wave) * bell;
+
+            fragColor = vec4(col, 1.0);
+          }
+        `;
+        this.bgProgram = this.createProgram(bgVs, bgFs);
+
+        // 2) 3D Helical Barber-Pole & Active Note Node Shader
+        const helixVs = `#version 300 es
+          in vec3 aPos;
+          in vec4 aColor;
+          in float aSize;
+          uniform mat4 uProj;
+          uniform mat4 uView;
+          out vec4 vColor;
+          void main() {
+            vColor = aColor;
+            vec4 viewPos = uView * vec4(aPos, 1.0);
+            gl_Position = uProj * viewPos;
+            gl_PointSize = clamp(aSize / max(0.5, -viewPos.z), 2.0, 46.0);
+          }
+        `;
+        const helixFs = `#version 300 es
+          precision highp float;
+          in vec4 vColor;
+          uniform float uIsPoint;
+          out vec4 fragColor;
+          void main() {
+            if (uIsPoint > 0.5) {
+              vec2 coord = gl_PointCoord * 2.0 - 1.0;
+              float r2 = dot(coord, coord);
+              if (r2 > 1.0) discard;
+              float core = exp(-3.5 * r2);
+              float halo = pow(1.0 - r2, 1.8);
+              fragColor = vec4(vColor.rgb * (1.0 + core * 0.8), vColor.a * halo);
+            } else {
+              fragColor = vColor;
+            }
+          }
+        `;
+        this.helixProgram = this.createProgram(helixVs, helixFs);
+      }
+
+      createProgram(vsSrc, fsSrc) {
+        const gl = this.gl;
+        const vs = gl.createShader(gl.VERTEX_SHADER);
+        gl.shaderSource(vs, vsSrc);
+        gl.compileShader(vs);
+
+        const fs = gl.createShader(gl.FRAGMENT_SHADER);
+        gl.shaderSource(fs, fsSrc);
+        gl.compileShader(fs);
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        return prog;
+      }
+
+      initGeometry() {
+        const gl = this.gl;
+        // Fullscreen quad for background shader
+        this.quadBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+          -1, -1,  1, -1, -1,  1,
+          -1,  1,  1, -1,  1,  1
+        ]), gl.STATIC_DRAW);
+
+        // Dynamic vertex buffer for helical ribbons + glowing arpeggio nodes
+        this.dynamicBuffer = gl.createBuffer();
+      }
+
+      bindInteraction() {
+        const onDown = (x, y) => {
+          this.isDragging = true;
+          this.lastMouse = { x, y };
+        };
+        const onMove = (x, y) => {
+          if (!this.isDragging) return;
+          const dx = x - this.lastMouse.x;
+          const dy = y - this.lastMouse.y;
+          this.rotY += dx * 0.008;
+          this.rotX = Math.max(-0.85, Math.min(0.85, this.rotX + dy * 0.006));
+          this.lastMouse = { x, y };
+        };
+        const onUp = () => { this.isDragging = false; };
+
+        this.canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', onUp);
+
+        this.canvas.addEventListener('touchstart', e => {
+          if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', e => {
+          if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', onUp);
+      }
+
+      resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = this.canvas.getBoundingClientRect();
+        const w = Math.max(1, Math.floor(rect.width * dpr));
+        const h = Math.max(1, Math.floor(rect.height * dpr));
+        if (this.canvas.width !== w || this.canvas.height !== h) {
+          this.canvas.width = w;
+          this.canvas.height = h;
+        }
+      }
+
+      render(now) {
+        if (!this.gl) return;
+        const gl = this.gl;
+        this.resize();
+
+        const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
+        this.lastFrameTime = now;
+
+        const dirSign = state.direction === 'down' ? -1 : 1;
+        const speed = state.isPlaying ? (state.bpm / 120) * 1.45 : 0.25;
+        this.scrollPhase += dt * speed * dirSign;
+
+        if (!this.isDragging) {
+          this.rotY += dt * 0.18 * dirSign;
+        }
+
+        gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        // 1. Draw Background Shader
+        gl.useProgram(this.bgProgram);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuffer);
+        const bgPosLoc = gl.getAttribLocation(this.bgProgram, 'aPos');
+        gl.enableVertexAttribArray(bgPosLoc);
+        gl.vertexAttribPointer(bgPosLoc, 2, gl.FLOAT, false, 0, 0);
+
+        const recentOverlap = state.activeNotesVisual.length > 0 &&
+          state.activeNotesVisual[state.activeNotesVisual.length - 1].isOverlap ? 1.0 : 0.0;
+
+        gl.uniform1f(gl.getUniformLocation(this.bgProgram, 'uTime'), now * 0.001);
+        gl.uniform1f(gl.getUniformLocation(this.bgProgram, 'uOverlapActive'), recentOverlap);
+        gl.uniform1f(gl.getUniformLocation(this.bgProgram, 'uDirection'), dirSign);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        // 2. Build 3D Barber-Pole Helical Ribbons (3 intertwined strands across octaves)
+        const aspect = this.canvas.width / Math.max(1, this.canvas.height);
+        const proj = perspectiveMatrix(45 * Math.PI / 180, aspect, 0.1, 100.0);
+        const view = viewMatrix(this.rotX, this.rotY, 5.2);
+
+        gl.useProgram(this.helixProgram);
+        gl.uniformMatrix4fv(gl.getUniformLocation(this.helixProgram, 'uProj'), false, proj);
+        gl.uniformMatrix4fv(gl.getUniformLocation(this.helixProgram, 'uView'), false, view);
+
+        const stride = 8 * 4; // x, y, z, r, g, b, a, size
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.dynamicBuffer);
+        const posLoc = gl.getAttribLocation(this.helixProgram, 'aPos');
+        const colLoc = gl.getAttribLocation(this.helixProgram, 'aColor');
+        const sizeLoc = gl.getAttribLocation(this.helixProgram, 'aSize');
+
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, stride, 0);
+        gl.enableVertexAttribArray(colLoc);
+        gl.vertexAttribPointer(colLoc, 4, gl.FLOAT, false, stride, 3 * 4);
+        gl.enableVertexAttribArray(sizeLoc);
+        gl.vertexAttribPointer(sizeLoc, 1, gl.FLOAT, false, stride, 7 * 4);
+
+        // Draw 3 intertwined helical barber-pole stripes
+        gl.uniform1f(gl.getUniformLocation(this.helixProgram, 'uIsPoint'), 0.0);
+        const strands = [
+          { phase: 0, color: [0.22, 0.74, 0.97] },               // Sky blue (Chord A)
+          { phase: (Math.PI * 2) / 3, color: [0.98, 0.75, 0.14] }, // Amber (Overlap blend)
+          { phase: (Math.PI * 4) / 3, color: [0.51, 0.55, 0.97] }  // Indigo (Harmonic trail)
+        ];
+
+        const segments = 140;
+        const heightSpan = 4.2;
+        const radius = 1.18;
+
+        for (const strand of strands) {
+          const verts = [];
+          for (let i = 0; i <= segments; i++) {
+            const t = i / segments; // 0 (bottom) to 1 (top)
+            const y = (t - 0.5) * heightSpan;
+            // Shepard bell fade at top & bottom of cylinder so stripes endlessly emerge & vanish
+            const bellAlpha = Math.pow(Math.sin(t * Math.PI), 1.6) * 0.55;
+            const angle = t * Math.PI * 6.0 - this.scrollPhase * 2.2 + strand.phase;
+            const x = Math.cos(angle) * radius;
+            const z = Math.sin(angle) * radius;
+
+            verts.push(x, y, z, strand.color[0], strand.color[1], strand.color[2], bellAlpha, 4.0);
+          }
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
+          gl.drawArrays(gl.LINE_STRIP, 0, segments + 1);
+        }
+
+        // Draw subtle pitch-class ring guides (12 semitone steps per octave)
+        const ringVerts = [];
+        const numRings = state.octaveSpan + 1;
+        for (let r = 0; r < numRings; r++) {
+          const t = r / (numRings - 1);
+          const y = (t - 0.5) * heightSpan;
+          const alpha = Math.pow(Math.sin(t * Math.PI), 1.2) * 0.16;
+          for (let s = 0; s <= 48; s++) {
+            const a = (s / 48) * Math.PI * 2;
+            ringVerts.push(Math.cos(a) * radius, y, Math.sin(a) * radius, 0.6, 0.7, 0.9, alpha, 1.0);
+          }
+        }
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ringVerts), gl.DYNAMIC_DRAW);
+        for (let r = 0; r < numRings; r++) {
+          gl.drawArrays(gl.LINE_STRIP, r * 49, 49);
+        }
+
+        // 3. Draw Glowing Arpeggio Note Orbs along the Helix
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // Additive glow for active notes
+        gl.uniform1f(gl.getUniformLocation(this.helixProgram, 'uIsPoint'), 1.0);
+
+        const halfSpan = (state.octaveSpan * 12) / 2;
+        const pointVerts = [];
+        const aliveVisuals = [];
+
+        for (const note of state.activeNotesVisual) {
+          const age = (now - note.bornAt) / 1000;
+          if (age > 1.35) continue;
+          aliveVisuals.push(note);
+
+          const life = 1.0 - (age / 1.35);
+          // Normalize MIDI pitch onto vertical cylinder axis [-0.5 .. +0.5]
+          const normY = (note.midi - state.centerMidi) / (halfSpan * 2);
+          const y = normY * heightSpan + age * 0.22 * dirSign;
+          const pitchAngle = (note.pc / 12) * Math.PI * 2 - this.scrollPhase * 2.2;
+          const r = radius * 1.03;
+          const x = Math.cos(pitchAngle) * r;
+          const z = Math.sin(pitchAngle) * r;
+
+          // Color code: Emerald for shared pivot tones, Amber for overlap blend, Sky blue for primary chord
+          let col = [0.22, 0.78, 0.99];
+          if (note.isShared) col = [0.20, 0.85, 0.60];
+          else if (note.isOverlap) col = [0.98, 0.72, 0.18];
+
+          const alpha = Math.min(1.0, note.gain * 1.45) * life;
+          const ptSize = (95 + note.gain * 160) * (0.65 + 0.35 * life);
+
+          pointVerts.push(x, y, z, col[0], col[1], col[2], alpha, ptSize);
+        }
+        state.activeNotesVisual = aliveVisuals;
+
+        if (pointVerts.length > 0) {
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pointVerts), gl.DYNAMIC_DRAW);
+          gl.drawArrays(gl.POINTS, 0, pointVerts.length / 8);
+        }
+      }
+    }
+
+    function perspectiveMatrix(fov, aspect, near, far) {
+      const f = 1.0 / Math.tan(fov / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ]);
+    }
+
+    function viewMatrix(rotX, rotY, dist) {
+      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const cy = Math.cos(rotY), sy = Math.sin(rotY);
+      return new Float32Array([
+        cy, sx * sy, -cx * sy, 0,
+        0, cx, sx, 0,
+        sy, -sx * cy, cx * cy, 0,
+        0, 0, -dist, 1
+      ]);
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. UI BINDINGS, HUD UPDATES & COMPATIBILITY INSPECTOR
+    // --------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+        : type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+        : 'bg-panel/95 border-sky-500/50 text-sky-200';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${colors}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function renderProgressionUI() {
+      const pillsContainer = document.getElementById('chordSequencePills');
+      const pairSelect = document.getElementById('transitionPairSelect');
+      const customInput = document.getElementById('customProgressionInput');
+
+      pillsContainer.innerHTML = '';
+      pairSelect.innerHTML = '';
+
+      document.getElementById('chordCountLabel').textContent = `${state.chords.length} Chords`;
+      customInput.value = state.chords.map(c => c.symbol).join(', ');
+
+      state.chords.forEach((chord, idx) => {
+        const nextIdx = (idx + 1) % state.chords.length;
+        const nextChord = state.chords[nextIdx];
+
+        // Sequence Pill
+        const btn = document.createElement('button');
+        const isSelected = idx === state.selectedTransitionIdx;
+        btn.dataset.chordIdx = idx;
+        btn.className = `chord-pill px-2.5 py-1.5 rounded-lg font-mono text-xs font-semibold border transition flex items-center gap-1.5 ${
+          isSelected
+            ? 'bg-sky-500/25 border-sky-400 text-white shadow-sm shadow-sky-500/20'
+            : 'bg-surface border-border text-slate-300 hover:border-slate-500'
+        }`;
+        btn.innerHTML = `<span>${chord.symbol}</span>`;
+        btn.addEventListener('click', () => {
+          state.selectedTransitionIdx = idx;
+          renderProgressionUI();
+          updateCompatibilityInspector();
+        });
+        pillsContainer.appendChild(btn);
+
+        // Transition Pair Option
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${chord.symbol} → ${nextChord.symbol}`;
+        if (idx === state.selectedTransitionIdx) opt.selected = true;
+        pairSelect.appendChild(opt);
+      });
+    }
+
+    function updateCompatibilityInspector() {
+      if (state.chords.length === 0) return;
+      const idxA = state.selectedTransitionIdx % state.chords.length;
+      const idxB = (idxA + 1) % state.chords.length;
+      const chordA = state.chords[idxA];
+      const chordB = state.chords[idxB];
+
+      document.getElementById('pairChordAName').textContent = chordA.symbol;
+      document.getElementById('pairChordANotes').textContent = chordA.pitchClasses.map(pc => pcToName(pc, chordA.preferFlat)).join(' ');
+
+      document.getElementById('pairChordBName').textContent = chordB.symbol;
+      document.getElementById('pairChordBNotes').textContent = chordB.pitchClasses.map(pc => pcToName(pc, chordB.preferFlat)).join(' ');
+
+      const pct = Math.round(state.overlapRatio * 100);
+      document.getElementById('pairOverlapPct').textContent = `${pct}%`;
+
+      const analysis = evaluateOverlapCompatibility(chordA, chordB, state.filterMode);
+      const scoreEl = document.getElementById('compatScoreDisplay');
+      scoreEl.textContent = `${analysis.compatibilityScore}%`;
+      scoreEl.className = `text-sm font-mono font-bold ${
+        analysis.compatibilityScore >= 80 ? 'text-emerald-400' :
+        analysis.compatibilityScore >= 60 ? 'text-amber-400' : 'text-rose-400'
+      }`;
+
+      document.getElementById('overlapStatsText').textContent =
+        `${analysis.activePitchClasses.length}/${analysis.evaluatedTones.length} tones permitted`;
+
+      const breakdownEl = document.getElementById('compatibilityBreakdown');
+      breakdownEl.innerHTML = '';
+
+      analysis.evaluatedTones.forEach(tone => {
+        const pill = document.createElement('div');
+        let styleClass = '';
+        if (!tone.allowed) {
+          styleClass = 'bg-slate-900/60 border-slate-800 text-slate-500 line-through opacity-60';
+        } else if (tone.isShared) {
+          styleClass = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200';
+        } else if (tone.score >= 80) {
+          styleClass = 'bg-sky-500/15 border-sky-500/40 text-sky-200';
+        } else {
+          styleClass = 'bg-amber-500/15 border-amber-500/40 text-amber-200';
+        }
+
+        pill.className = `px-2 py-1 rounded-lg border text-[11px] font-mono flex items-center gap-1.5 ${styleClass}`;
+        pill.innerHTML = `
+          <span class="font-bold">${tone.name}</span>
+          <span class="text-[10px] opacity-80">${tone.relationText}</span>
+        `;
+        breakdownEl.appendChild(pill);
+      });
+    }
+
+    function updateEnvelopeBarsUI() {
+      const container = document.getElementById('envelopeBars');
+      container.innerHTML = '';
+      const numBars = 13;
+      const halfSpan = (state.octaveSpan * 12) / 2;
+      for (let i = 0; i < numBars; i++) {
+        const norm = (i / (numBars - 1)) * 2 - 1; // -1 to +1
+        const midi = state.centerMidi + norm * halfSpan;
+        const g = computeShepardGain(midi, state.centerMidi, state.octaveSpan);
+        const h = Math.max(3, Math.round(g * 22));
+        const bar = document.createElement('div');
+        bar.className = 'w-1.5 rounded-full bg-gradient-to-t from-indigo-500 to-sky-300 transition-all';
+        bar.style.height = `${h}px`;
+        bar.style.opacity = `${0.25 + g * 0.75}`;
+        container.appendChild(bar);
+      }
+      document.getElementById('hudCenterNote').textContent = `${midiToNoteName(state.centerMidi)} (${state.centerMidi})`;
+      document.getElementById('hudOctaveSpan').textContent = `${state.octaveSpan} Oct`;
+    }
+
+    function updatePlaybackHUD(context, primaryMidi, triggeredVoices) {
+      document.getElementById('hudPrimaryChord').textContent = context.chordA.symbol;
+      const overlapBadge = document.getElementById('hudOverlapBadge');
+      if (context.isOverlapping) {
+        overlapBadge.classList.remove('hidden');
+        document.getElementById('hudSecondaryChord').textContent =
+          `${context.chordB.symbol} (${Math.round(context.blendFactor * 100)}%)`;
+      } else {
+        overlapBadge.classList.add('hidden');
+      }
+
+      const activeNames = triggeredVoices.map(v => midiToNoteName(v.midi)).join(' · ');
+      document.getElementById('hudActiveNotes').textContent =
+        `Octave Stack: ${activeNames}`;
+
+      // Highlight currently playing chord pill in sequence
+      document.querySelectorAll('.chord-pill').forEach((el, idx) => {
+        if (idx === context.chordIdxA) {
+          el.classList.add('ring-2', 'ring-emerald-400');
+        } else if (context.isOverlapping && idx === context.chordIdxB) {
+          el.classList.add('ring-2', 'ring-amber-400');
+        } else {
+          el.classList.remove('ring-2', 'ring-emerald-400', 'ring-amber-400');
+        }
+      });
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. INITIALIZATION ON WINDOW LOAD
+    // --------------------------------------------------------------------------
+    window.addEventListener('load', () => {
+      const glCanvas = document.getElementById('glCanvas');
+      const visualizer = new WebGLHelixVisualizer(glCanvas);
+
+      function animationLoop(now) {
+        visualizer.render(now);
+        requestAnimationFrame(animationLoop);
+      }
+      requestAnimationFrame(animationLoop);
+
+      // Load default Coltrane Changes progression
+      loadProgressionFromSymbols(PRESET_PROGRESSIONS.coltrane.chords);
+      updateEnvelopeBarsUI();
+
+      // Play / Stop Button
+      const playStopBtn = document.getElementById('playStopBtn');
+      const playIcon = document.getElementById('playIcon');
+      const stopIcon = document.getElementById('stopIcon');
+      const playBtnLabel = document.getElementById('playBtnLabel');
+      const statusDot = document.getElementById('statusDot');
+
+      playStopBtn.addEventListener('click', () => {
+        if (!state.isPlaying) {
+          if (state.chords.length === 0) {
+            showToast('Please add at least one chord first.', 'error');
+            return;
+          }
+          audioEngine.start();
+          playIcon.classList.add('hidden');
+          stopIcon.classList.remove('hidden');
+          playBtnLabel.textContent = 'Stop';
+          playStopBtn.classList.replace('bg-sky-500', 'bg-rose-500');
+          playStopBtn.classList.replace('hover:bg-sky-400', 'hover:bg-rose-400');
+          statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        } else {
+          audioEngine.stop();
+          playIcon.classList.remove('hidden');
+          stopIcon.classList.add('hidden');
+          playBtnLabel.textContent = 'Start Illusion';
+          playStopBtn.classList.replace('bg-rose-500', 'bg-sky-500');
+          playStopBtn.classList.replace('hover:bg-rose-400', 'hover:bg-sky-400');
+          statusDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          document.getElementById('hudActiveNotes').textContent = 'Paused';
+        }
+      });
+
+      // Direction Buttons
+      document.querySelectorAll('.dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.direction = btn.dataset.dir;
+          document.querySelectorAll('.dir-btn').forEach(b => {
+            b.className = 'dir-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
+          });
+          btn.className = 'dir-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        });
+      });
+
+      // Preset Selector
+      document.getElementById('presetSelect').addEventListener('change', e => {
+        const preset = PRESET_PROGRESSIONS[e.target.value];
+        if (preset) {
+          state.selectedTransitionIdx = 0;
+          loadProgressionFromSymbols(preset.chords);
+          showToast(`Loaded: ${preset.name}`);
+        }
+      });
+
+      // Custom Progression Apply
+      document.getElementById('applyCustomBtn').addEventListener('click', () => {
+        const raw = document.getElementById('customProgressionInput').value;
+        const tokens = raw.split(/[\s,|]+/).filter(Boolean);
+        loadProgressionFromSymbols(tokens);
+      });
+
+      // Quick Chord Append & Clear
+      document.getElementById('appendChordBtn').addEventListener('click', () => {
+        const root = document.getElementById('builderRoot').value;
+        const qual = document.getElementById('builderQuality').value;
+        const parsed = parseChordSymbol(root + qual);
+        if (parsed) {
+          state.chords.push(parsed);
+          renderProgressionUI();
+          updateCompatibilityInspector();
+        }
+      });
+
+      document.getElementById('clearChordsBtn').addEventListener('click', () => {
+        state.chords = [];
+        state.selectedTransitionIdx = 0;
+        renderProgressionUI();
+        showToast('Progression cleared. Add chords or pick a preset.');
+      });
+
+      // Transition Pair Dropdown
+      document.getElementById('transitionPairSelect').addEventListener('change', e => {
+        state.selectedTransitionIdx = parseInt(e.target.value, 10) || 0;
+        renderProgressionUI();
+        updateCompatibilityInspector();
+      });
+
+      // Overlap Ratio Slider
+      document.getElementById('overlapRatioSlider').addEventListener('input', e => {
+        const pct = parseInt(e.target.value, 10);
+        state.overlapRatio = pct / 100;
+        document.getElementById('overlapRatioVal').textContent = `${pct}%`;
+        updateCompatibilityInspector();
+      });
+
+      // Harmonic Filter Mode Buttons
+      const filterDescriptions = {
+        strict: 'Permits only shared pivot tones & whole-step+ resolutions; blocks all minor-2nd dissonance.',
+        smooth: 'Prioritizes shared chord tones & 1–2 semitone voice-leading steps while filtering harsh minor-2nd clashes.',
+        all: 'Allows every note of both overlapping chords simultaneously for dense polytonal washes.'
+      };
+      const filterLabels = {
+        strict: 'Strict Consonance',
+        smooth: 'Smooth Voice-Leading',
+        all: 'All Notes (Polytonal)'
+      };
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterMode = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = 'filter-btn py-1.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition';
+          });
+          btn.className = 'filter-btn py-1.5 px-2 rounded-lg text-xs font-medium bg-indigo-500/25 text-indigo-200 border border-indigo-500/40 transition';
+          document.getElementById('filterDescription').textContent = filterDescriptions[state.filterMode];
+          document.getElementById('compatModeBadge').textContent = filterLabels[state.filterMode];
+          updateCompatibilityInspector();
+        });
+      });
+
+      // Synth & Envelope Sliders
+      document.getElementById('bpmSlider').addEventListener('input', e => {
+        state.bpm = parseInt(e.target.value, 10);
+        document.getElementById('bpmVal').textContent = `${state.bpm} BPM`;
+      });
+
+      document.getElementById('beatsPerChordSlider').addEventListener('input', e => {
+        state.beatsPerChord = parseInt(e.target.value, 10);
+        document.getElementById('beatsPerChordVal').textContent = `${state.beatsPerChord} Beats`;
+      });
+
+      document.getElementById('centerNoteSlider').addEventListener('input', e => {
+        state.centerMidi = parseInt(e.target.value, 10);
+        document.getElementById('centerNoteVal').textContent = `${midiToNoteName(state.centerMidi)} (${state.centerMidi})`;
+        updateEnvelopeBarsUI();
+      });
+
+      document.getElementById('octaveSpanSlider').addEventListener('input', e => {
+        state.octaveSpan = parseInt(e.target.value, 10);
+        document.getElementById('octaveSpanVal').textContent = `${state.octaveSpan} Octaves`;
+        updateEnvelopeBarsUI();
+      });
+
+      document.getElementById('subdivisionSelect').addEventListener('change', e => {
+        state.subdivision = parseInt(e.target.value, 10);
+      });
+
+      document.getElementById('timbreSelect').addEventListener('change', e => {
+        state.timbre = e.target.value;
+      });
+
+      // Reset WebGL Camera
+      document.getElementById('resetCameraBtn').addEventListener('click', () => {
+        visualizer.rotX = 0.22;
+        visualizer.rotY = 0.4;
+      });
+
+      // Export MIDI Button
+      document.getElementById('exportMidiBtn').addEventListener('click', () => {
+        const loops = parseInt(document.getElementById('midiLoopsSelect').value, 10) || 4;
+        exportBarberPoleMidi(loops);
+      });
+    });
+  </script>
+</body>
+</html>
