@@ -1,0 +1,2023 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0d13">
+  <title>Shepard Continuum — Compatibility-First Barber Pole Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090c12;
+      --panel: #111722;
+      --panel2: #171f2d;
+      --line: #2a3548;
+      --text: #e7edf7;
+      --muted: #9aa8bb;
+      --cyan: #62c9ee;
+      --green: #63d6a5;
+      --amber: #f2c46d;
+      --red: #ff8291;
+      --violet: #b7a0ff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(1000px 600px at 85% -10%, #18243a 0%, transparent 58%), var(--bg); color: var(--text); }
+    button, input, select, textarea { font: inherit; }
+    button, select, input, textarea { accent-color: var(--cyan); }
+    button { cursor: pointer; }
+    button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: .48; cursor: not-allowed; }
+    header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: rgba(11,15,23,.92); backdrop-filter: blur(14px); }
+    .top { max-width: 1440px; margin: auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #07121a; font-weight: 900; font-size: 23px; background: linear-gradient(135deg,#62c9ee,#a69aff 60%,#63d6a5); box-shadow: 0 8px 28px #46bce62b; }
+    h1 { font-size: 16px; margin: 0; letter-spacing: .075em; font-weight: 800; }
+    .subtitle { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .transport { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .wrap { max-width: 1440px; margin: auto; padding: 18px 20px 34px; }
+    .layout { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(340px,.85fr); gap: 16px; align-items: start; }
+    .stack { display: grid; gap: 16px; }
+    .panel { background: linear-gradient(180deg,rgba(23,31,45,.96),rgba(15,21,31,.96)); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 14px 40px #00000020; }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    h2 { font-size: 13px; margin: 0; font-weight: 750; letter-spacing: .015em; }
+    h3 { font-size: 11px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; }
+    .hint { margin: 5px 0 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .grid { display: grid; gap: 11px; }
+    .g2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .g3 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .field { min-width: 0; }
+    label { display: block; color: #b6c2d3; font-size: 11px; margin-bottom: 6px; }
+    input[type="text"], textarea, select { width: 100%; color: var(--text); background: #0c121c; border: 1px solid #334056; border-radius: 9px; padding: 9px 10px; outline: none; font-size: 12px; }
+    textarea { min-height: 58px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.5; }
+    input[type="range"] { width: 100%; margin: 7px 0 2px; }
+    .range-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
+    .value { color: var(--cyan); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+    .btn { border: 1px solid #39475d; color: var(--text); background: #1a2433; border-radius: 10px; padding: 9px 12px; font-size: 11px; font-weight: 700; transition: .15s ease; }
+    .btn:hover:not(:disabled) { background: #233148; border-color: #58708e; }
+    .btn.primary { color: #07151e; background: var(--cyan); border-color: var(--cyan); }
+    .btn.primary:hover:not(:disabled) { background: #8bdcf7; }
+    .btn.good { color: #081a13; background: var(--green); border-color: var(--green); }
+    .btn.danger { color: #fff; background: #9c3d50; border-color: #c35a6d; }
+    .btn.small { padding: 7px 10px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 8px; font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid var(--line); color: var(--muted); background: #0d141e; white-space: nowrap; }
+    .tag.good { color: var(--green); border-color: #2c7156; background: #143125; }
+    .tag.warn { color: var(--amber); border-color: #70582e; background: #332815; }
+    .tag.bad { color: var(--red); border-color: #713846; background: #351923; }
+    .cycle { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+    .chord { border: 1px solid #354258; background: #0e1520; color: var(--text); padding: 10px; border-radius: 11px; text-align: left; min-width: 0; }
+    .chord:hover { border-color: #6b819f; }
+    .chord.selected { border-color: var(--cyan); box-shadow: inset 0 0 0 1px #62c9ee55; background: #142333; }
+    .chord .name { font: 800 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .chord .notes { color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 5px; overflow-wrap: anywhere; }
+    .chord .idx { float: right; color: #728198; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .status { padding: 10px 11px; background: #0d141e; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .status.good { border-color: #2d7657; color: #9ee8c5; }
+    .status.warn { border-color: #806334; color: #f2d69a; }
+    .status.bad { border-color: #80404d; color: #ffb0ba; }
+    .inspector-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 9px; align-items: center; }
+    .chord-box { background: #0d141e; border: 1px solid #2e3b51; border-radius: 10px; padding: 10px; min-width: 0; }
+    .chord-box .big { font: 800 15px ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 5px; }
+    .chord-box .smalltext { color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    .stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .rule { height: 1px; background: var(--line); margin: 13px 0; }
+    .active { color: var(--green); }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .footer-note { color: #8795a9; font-size: 10px; line-height: 1.5; margin-top: 12px; }
+    .toast { position: fixed; right: 16px; bottom: 16px; max-width: min(390px,calc(100vw - 32px)); padding: 11px 14px; border-radius: 11px; background: #172333; color: var(--text); border: 1px solid #526783; box-shadow: 0 12px 35px #0008; font-size: 12px; z-index: 20; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    fieldset:disabled { opacity: .72; }
+    .planner-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr); gap:14px; align-items:start; }
+    .map-viewport { max-height:430px; overflow:auto; border:1px solid var(--line); border-radius:12px; background:#0b111a; }
+    #candidateMap { display:block; min-width:850px; width:100%; }
+    #voicingMap { display:block; min-width:760px; width:100%; }
+    .voice-note { stroke:#081019; stroke-width:1.4; }
+    .voice-link { fill:none; stroke-width:2; opacity:.72; }
+    .voice-axis { fill:#8190a5; font:10px ui-monospace,monospace; }
+    .map-node { cursor:pointer; stroke:#081019; stroke-width:1.2; transition:r .12s,stroke-width .12s; }
+    .map-node:hover { r:7; stroke:#fff; stroke-width:2; }
+    .map-node.anchor { r:8; stroke:#fff; stroke-width:2.5; }
+    .map-node.target { stroke:#fff; stroke-width:1.8; }
+    .map-edge { fill:none; stroke:var(--cyan); stroke-width:1.2; pointer-events:none; }
+    .route-list { display:grid; gap:8px; max-height:430px; overflow:auto; }
+    .route-card { border:1px solid #354258; background:#0e1520; color:var(--text); border-radius:11px; padding:10px; text-align:left; }
+    .route-card:hover { border-color:var(--cyan); background:#142333; }
+    .route-card .route-title { font:800 12px ui-monospace,monospace; line-height:1.6; }
+    .route-card .route-meta { color:var(--muted); font:10px ui-monospace,monospace; margin-top:5px; line-height:1.5; }
+    .weight-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .map-legend { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+    .map-legend span { display:inline-flex; gap:5px; align-items:center; font-size:10px; color:var(--muted); }
+    .map-legend i { width:8px; height:8px; border-radius:50%; display:inline-block; }
+    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } .planner-grid { grid-template-columns:1fr; } }
+    @media (max-width: 650px) { .weight-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 560px) { .generator-action { grid-column: 1 / -1 !important; } .wrap { padding: 12px; } .top { padding: 12px; } .cycle { grid-template-columns: repeat(2,minmax(0,1fr)); } .g3 { grid-template-columns: repeat(2,minmax(0,1fr)); } .g2 { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand">
+        <div class="mark">↗</div>
+        <div>
+          <h1>SHEPARD CONTINUUM</h1>
+          <div class="subtitle">Compatibility-first barber-pole progression studio · complete-chord overlap · MIDI</div>
+        </div>
+      </div>
+      <div class="transport">
+        <span id="transportState" class="tag">STOPPED</span>
+        <button id="playBtn" class="btn primary">▶ Start</button>
+        <button id="stopBtn" class="btn danger" disabled>■ Stop</button>
+        <button id="exportBtn" class="btn good">Export MIDI</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="layout">
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>1 · Compatibility-first progression search</h2>
+              <p class="hint">The generator searches complete chord structures and optimizes a closed cycle using pivots, root travel, chord-family variety and changed-tone motion. Strict mode blocks interval classes 1, 2 and 6 between newly introduced tones from opposite chords. Shared pivots and intentional tensions inside each individual chord are preserved; this is cross-chord compatibility, not a blanket ban on altered chord tones.</p>
+            </div>
+            <span id="cycleValidity" class="tag">—</span>
+          </div>
+          <fieldset id="editControls">
+            <div class="grid g3">
+              <div class="field">
+                <label for="rootSelect">Starting root</label>
+                <select id="rootSelect">
+                  <option value="0">C</option><option value="1">Db</option><option value="2">D</option><option value="3">Eb</option>
+                  <option value="4">E</option><option value="5">F</option><option value="6">Gb</option><option value="7">G</option>
+                  <option value="8">Ab</option><option value="9">A</option><option value="10">Bb</option><option value="11">B</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lengthSelect">Cycle length</label>
+                <select id="lengthSelect"><option value="4">4 chords</option><option value="6" selected>6 chords</option><option value="8">8 chords</option></select>
+              </div>
+              <div class="field">
+                <label for="policySelect">Compatibility policy</label>
+                <select id="policySelect">
+                  <option value="strict" selected>Strict · no new cross-clashes</option>
+                  <option value="consonant">Consonant · allow class 2</option>
+                  <option value="open">Open · reject class 1</option>
+                  <option value="raw">Unrestricted</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sharedSelect">Minimum shared pivot tones</label>
+                <select id="sharedSelect"><option value="1" selected>At least 1</option><option value="2">At least 2</option></select>
+              </div>
+              <div class="field">
+                <label for="characterSelect">Progression character</label>
+                <select id="characterSelect">
+                  <option value="balanced" selected>Balanced harmonic</option>
+                  <option value="flowing">Common-tone & voice flow</option>
+                  <option value="wide">Wide root travel</option>
+                  <option value="colourful">Colour & variety</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="vocabularySelect">Chord vocabulary</label>
+                <select id="vocabularySelect">
+                  <option value="triads">Triads & suspensions</option>
+                  <option value="sevenths">Sixths & sevenths</option>
+                  <option value="extended" selected>Extended & quartal</option>
+                  <option value="all">All available structures</option>
+                </select>
+              </div>
+              <div class="field generator-action" style="grid-column:1/-1">
+                <label>&nbsp;</label>
+                <button id="generateBtn" class="btn primary" style="width:100%">Generate compatible closed cycle</button>
+              </div>
+            </div>
+            <div class="rule"></div>
+            <div class="field">
+              <label for="customInput">Custom progression · comma-separated chord symbols</label>
+              <textarea id="customInput" spellcheck="false" placeholder="Cmaj9, Fadd9, Dm7, Bbmaj9, Gm9, ..."></textarea>
+            </div>
+            <div class="btn-row" style="margin-top:8px">
+              <button id="applyCustomBtn" class="btn small">Apply custom progression</button>
+              <span class="hint" style="margin:0;align-self:center">Custom chords are never filtered. Incompatible transitions are reported honestly.</span>
+            </div>
+          </fieldset>
+          <div class="rule"></div>
+          <div class="panel-head" style="margin-bottom:9px">
+            <div><h3 style="margin:0">Active closed sequence</h3></div>
+            <span id="chordCount" class="tag">0 chords</span>
+          </div>
+          <div id="cycle" class="cycle"></div>
+          <div id="cycleReport" class="status" style="margin-top:11px">Generate a cycle to inspect its complete-chord transitions.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>2 · Complete-chord transition inspector</h2>
+              <p class="hint">Only new exclusive-A × exclusive-B relationships are tested. Interval classes are inversion-symmetric: class 1 includes semitones/major sevenths, class 2 whole tones/minor sevenths, and class 6 tritones. Register and partial beating are not modelled.</p>
+            </div>
+            <span id="transitionStatus" class="tag">—</span>
+          </div>
+          <div class="field" style="max-width:340px;margin-bottom:12px">
+            <label for="transitionSelect">Transition, including cycle closure</label>
+            <select id="transitionSelect"></select>
+          </div>
+          <div class="inspector-grid">
+            <div class="chord-box">
+              <div class="muted" style="font-size:10px;margin-bottom:5px">OUTGOING A</div>
+              <div id="inspectA" class="big">—</div>
+              <div id="notesA" class="smalltext">—</div>
+            </div>
+            <div class="mono" style="color:var(--amber);font-size:18px">⇄</div>
+            <div class="chord-box">
+              <div class="muted" style="font-size:10px;margin-bottom:5px">INCOMING B</div>
+              <div id="inspectB" class="big">—</div>
+              <div id="notesB" class="smalltext">—</div>
+            </div>
+          </div>
+          <div id="transitionStats" class="stats"></div>
+          <div id="transitionPairs" class="status" style="margin-top:10px">Select a transition.</div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>3 · Two-strand barber-pole engine</h2>
+              <p class="hint">The incoming strand is promoted to the outgoing role at the boundary. Its pitch trajectory and audio bus survive the handoff.</p>
+            </div>
+          </div>
+          <fieldset id="playbackControls">
+            <div class="field">
+              <div class="range-line"><label for="overlapSlider">Full-chord overlap</label><span id="overlapValue" class="value">40%</span></div>
+              <input id="overlapSlider" type="range" min="0" max="80" step="5" value="40">
+              <div class="range-line"><span>0% · hard cut</span><span>80% · long crossfade</span></div>
+            </div>
+            <div class="rule"></div>
+            <div class="grid g2">
+              <div class="field">
+                <div class="range-line"><label for="bpmSlider">Tempo</label><span id="bpmValue" class="value">118 BPM</span></div>
+                <input id="bpmSlider" type="range" min="50" max="200" value="118">
+              </div>
+              <div class="field">
+                <div class="range-line"><label for="beatsSlider">Beats per chord</label><span id="beatsValue" class="value">4</span></div>
+                <input id="beatsSlider" type="range" min="2" max="8" value="4">
+              </div>
+              <div class="field">
+                <div class="range-line"><label for="centerSlider">Shepard centre</label><span id="centerValue" class="value">C4 · 60</span></div>
+                <input id="centerSlider" type="range" min="48" max="72" value="60">
+              </div>
+              <div class="field">
+                <div class="range-line"><label for="widthSlider">Envelope width</label><span id="widthValue" class="value">5 oct</span></div>
+                <input id="widthSlider" type="range" min="3" max="6" value="5">
+              </div>
+              <div class="field">
+                <label for="subdivisionSelect">Arpeggio subdivision</label>
+                <select id="subdivisionSelect"><option value="2">8th notes</option><option value="3">8th triplets</option><option value="4" selected>16th notes</option><option value="6">16th sextuplets</option></select>
+              </div>
+              <div class="field">
+                <label for="directionSelect">Motion</label>
+                <select id="directionSelect"><option value="up" selected>Ascending</option><option value="down">Descending</option><option value="pendulum">Pendulum</option></select>
+              </div>
+              <div class="field" style="grid-column:span 2">
+                <label for="timbreSelect">Timbre</label>
+                <select id="timbreSelect"><option value="epiano" selected>Velvet electric piano</option><option value="bell">Glass bell</option><option value="pluck">Filtered pluck</option></select>
+              </div>
+              <div class="field">
+                <label for="performanceModeSelect">Performance engine</label>
+                <select id="performanceModeSelect"><option value="shepard" selected>Shepard octave lattice</option><option value="register">Selected register route · polyphonic</option></select>
+              </div>
+              <div class="field">
+                <label for="registerPatternSelect">Register performance texture</label>
+                <select id="registerPatternSelect"><option value="arp" selected>Voice-led arpeggio</option><option value="block">Full-chord pulses · once per beat</option></select>
+              </div>
+            </div>
+          </fieldset>
+          <div class="rule"></div>
+          <div class="grid g2">
+            <div class="status"><div class="muted" style="font-size:10px;margin-bottom:5px">CURRENT CHORD</div><div id="currentChord" class="mono" style="font-size:17px;font-weight:800">—</div></div>
+            <div class="status"><div class="muted" style="font-size:10px;margin-bottom:5px">INCOMING CHORD</div><div id="incomingChord" class="mono" style="font-size:17px;font-weight:800">—</div></div>
+          </div>
+          <div id="playbackNote" class="footer-note">Shepard mode projects each strand across the octave lattice. Select a route in the planner to enable register-aware polyphonic playback; its actual MIDI voicings then drive the two crossfaded chord strands. Playback settings are locked until Stop.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>4 · MIDI export</h2>
+              <p class="hint">Exports Shepard lattice or the selected register voicings. Outgoing and incoming strands use separate channels; exact-register shared tones use a third pivot channel.</p>
+            </div>
+          </div>
+          <fieldset id="midiControls">
+            <div class="grid g2">
+              <div class="field">
+                <label for="loopsSelect">Cycle repetitions</label>
+                <select id="loopsSelect"><option value="2">2 cycles</option><option value="4" selected>4 cycles</option><option value="8">8 cycles</option></select>
+              </div>
+              <div class="field">
+                <label for="midiVelocity">MIDI base velocity</label>
+                <select id="midiVelocity"><option value="80">80 · soft</option><option value="96" selected>96 · medium</option><option value="112">112 · strong</option></select>
+              </div>
+            </div>
+          </fieldset>
+          <div id="midiInfo" class="status" style="margin-top:11px">MIDI follows the selected performance engine. Shepard mode exports octave-lattice notes; register mode exports the selected planner voicings, including polyphonic chord pulses or the voice-led arpeggio. Strand expression and shared-pivot ownership are exported on separate channels.</div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel" style="margin-top:16px">
+      <div class="panel-head">
+        <div>
+          <h2>5 · Candidate map & multidimensional route planner</h2>
+          <p class="hint">Every dot is a complete chord candidate (root × chord structure). The map shows the compatibility graph from the selected anchor. The planner searches closed routes, then exposes non-dominated alternatives rather than pretending one scalar score is universally best.</p>
+        </div>
+        <span id="plannerStatus" class="tag">MAP NOT BUILT</span>
+      </div>
+      <div class="grid g3" style="margin-bottom:12px">
+        <div class="field">
+          <label for="routeRootMode">Root trajectory objective</label>
+          <select id="routeRootMode"><option value="compact">Compact / nearby roots</option><option value="mixed" selected>Mixed / varied intervals</option><option value="wide">Wide / distant roots</option><option value="fifths">Fifths and fourths</option></select>
+        </div>
+        <div class="field">
+          <label for="routeBeamWidth">Search beam width</label>
+          <select id="routeBeamWidth"><option value="120">120 · fast</option><option value="260" selected>260 · balanced</option><option value="480">480 · exploratory</option><option value="760">760 · deep</option></select>
+        </div>
+        <div class="field">
+          <label for="routeAnchorLabel">Selected route origin</label>
+          <div id="routeAnchorLabel" class="status" style="padding:9px">No anchor selected</div>
+        </div>
+      </div>
+      <div class="weight-grid" style="margin-bottom:14px">
+        <div class="field"><div class="range-line"><label for="weightPivot">Pivot continuity</label><span id="weightPivotValue" class="value">75</span></div><input id="weightPivot" type="range" min="0" max="100" value="75"></div>
+        <div class="field"><div class="range-line"><label for="weightVoice">Voice economy</label><span id="weightVoiceValue" class="value">70</span></div><input id="weightVoice" type="range" min="0" max="100" value="70"></div>
+        <div class="field"><div class="range-line"><label for="weightRoot">Root trajectory</label><span id="weightRootValue" class="value">55</span></div><input id="weightRoot" type="range" min="0" max="100" value="55"></div>
+        <div class="field"><div class="range-line"><label for="weightFamily">Family diversity</label><span id="weightFamilyValue" class="value">55</span></div><input id="weightFamily" type="range" min="0" max="100" value="55"></div>
+        <div class="field"><div class="range-line"><label for="weightQuality">Cross-interval quality</label><span id="weightQualityValue" class="value">65</span></div><input id="weightQuality" type="range" min="0" max="100" value="65"></div>
+        <div class="field"><div class="range-line"><label for="weightDensity">Chord density (triad ↔ rich)</label><span id="weightDensityValue" class="value">45</span></div><input id="weightDensity" type="range" min="0" max="100" value="45"></div>
+      </div>
+      <div class="rule"></div>
+      <div class="grid g3" style="margin-bottom:12px">
+        <div class="field">
+          <label for="voicingRangeSelect">Register available to voices</label>
+          <select id="voicingRangeSelect">
+            <option value="36:72">C2–C5 · compact</option><option value="36:84" selected>C2–C6 · broad</option>
+            <option value="40:76">E2–E5 · centred</option><option value="43:79">G2–G5 · upper</option>
+            <option value="48:84">C3–C6 · high</option><option value="36:96">C2–C7 · extended</option>
+          </select>
+        </div>
+        <div class="field"><div class="range-line"><label for="maxVoicingSpan">Maximum chord span</label><span id="maxVoicingSpanValue" class="value">24 st</span></div><input id="maxVoicingSpan" type="range" min="12" max="48" step="3" value="24"></div>
+        <div class="field"><label for="voicingTimbreSelect">Spectrum used by planner</label><select id="voicingTimbreSelect"><option value="epiano" selected>Electric piano · triangle + 2nd</option><option value="bell">Bell · inharmonic partial</option><option value="pluck">Pluck · saw spectrum</option></select></div>
+      </div>
+      <div class="weight-grid" style="margin-bottom:14px">
+        <div class="field"><div class="range-line"><label for="weightRegister">Register continuity</label><span id="weightRegisterValue" class="value">72</span></div><input id="weightRegister" type="range" min="0" max="100" value="72"></div>
+        <div class="field"><div class="range-line"><label for="weightSpectral">Overlap roughness</label><span id="weightSpectralValue" class="value">65</span></div><input id="weightSpectral" type="range" min="0" max="100" value="65"></div>
+        <div class="field"><div class="range-line"><span class="muted">Voice crossing</span><span class="value">0 · prevented</span></div><div class="hint" style="margin:0">Order-preserving assignment prevents crossing; additions and removals are costed explicitly.</div></div>
+      </div>
+      <div class="btn-row" style="margin-bottom:12px">
+        <button id="buildMapBtn" class="btn">Rebuild candidate map</button>
+        <button id="planRoutesBtn" class="btn primary">Search closed routes</button>
+        <button id="clearAnchorBtn" class="btn">Clear map anchor</button>
+        <span id="plannerStats" class="hint" style="align-self:center;margin:0">Route search combines pitch-class constraints with a second-stage register and spectrum optimizer.</span>
+      </div>
+      <div class="planner-grid">
+        <div>
+          <div class="range-line" style="margin-bottom:7px"><strong style="font-size:11px;color:var(--text)">Candidate compatibility map</strong><span id="mapNodeCount" class="muted">—</span></div>
+          <div class="map-viewport"><svg id="candidateMap" role="img" aria-label="Chord candidate compatibility map"></svg></div>
+          <div class="map-legend" id="mapLegend"></div>
+        </div>
+        <div>
+          <div class="range-line" style="margin-bottom:7px"><strong style="font-size:11px;color:var(--text)">Non-dominated route alternatives</strong><span id="routeCount" class="muted">0 routes</span></div>
+          <div id="routeResults" class="route-list"><div class="status">Build the map, select a chord candidate, then search for closed routes.</div></div>
+        </div>
+      </div>
+      <div class="rule"></div>
+      <div class="panel-head" style="margin-bottom:8px"><div><h3 style="margin:0">Register-aware voice route · selected Pareto solution</h3><p class="hint">Each chord tone is assigned an actual MIDI register. Lines connect order-preserving voices; the dashed lower arc is cycle closure. Spectral roughness is a sustained full-chord proxy, not a measurement of the arpeggiated output.</p></div><span id="voicingBadge" class="tag">NO VOICING ROUTE</span></div>
+      <div id="voicingSummary" class="status" style="margin-bottom:9px">Search routes, then select one to solve its cyclic register assignments and overlap spectrum.</div>
+      <div class="map-viewport"><svg id="voicingMap" role="img" aria-label="Register-aware voice-leading route"></svg></div>
+      <div id="voicingLegend" class="map-legend"></div>
+      <div id="plannerExplanation" class="footer-note">The planner first searches compatible chord cycles, then solves a cyclic register-assignment problem for promising routes. Register assignments preserve voice order, charge for voice insertions/removals, and evaluate instrument-dependent partial roughness across full-chord overlap. The route search is bounded; its result is not a proof of global optimality.</div>
+    </section>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+
+<script>
+'use strict';
+
+/* --------------------------------------------------------------------------
+   Harmonic vocabulary and notation
+   -------------------------------------------------------------------------- */
+const NOTE_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NOTE_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const FLAT_ROOTS = new Set([1,3,5,8,10]);
+const FORMULAS = {
+  maj:[0,4,7], min:[0,3,7], dim:[0,3,6], aug:[0,4,8],
+  sus2:[0,2,7], sus4:[0,5,7], add4:[0,4,5,7], sus24:[0,2,5,7],
+  six:[0,4,7,9], m6:[0,3,7,9],
+  maj7:[0,4,7,11], dom7:[0,4,7,10], m7:[0,3,7,10],
+  mMaj7:[0,3,7,11], m7b5:[0,3,6,10], dim7:[0,3,6,9],
+  maj9:[0,2,4,7,11], m9:[0,2,3,7,10], dom9:[0,2,4,7,10], dom11:[0,2,4,5,7,10], dom13:[0,2,4,7,9,10], m7b9:[0,1,3,7,10], aug7:[0,4,8,10],
+  mMaj9:[0,2,3,7,11], sixNine:[0,2,4,7,9], mSixNine:[0,2,3,7,9],
+  add9:[0,2,4,7], madd9:[0,2,3,7], sevenSus4:[0,5,7,10], nineSus4:[0,2,5,7,10],
+  quartal:[0,3,5,10], lydian:[0,4,6,7,11], dom7b9:[0,1,4,7,10],
+  dom7sharp11:[0,4,6,7,10], minor11:[0,2,3,5,7,10], major13:[0,2,4,7,9,11],
+  power:[0,7], maj7sharp5:[0,4,8,11], maj7flat5:[0,4,6,11],
+  dom7sharp5:[0,4,8,10], dom7sharp9:[0,3,4,7,10],
+  dom9sharp11:[0,2,4,6,7,10], maj9sharp11:[0,2,4,6,7,11],
+  minor13:[0,2,3,5,7,9,10], minorMaj13:[0,2,3,5,7,9,11], minor9flat5:[0,2,3,6,10]
+};
+const TYPE_LABELS = {
+  maj:'', min:'m', dim:'dim', aug:'aug', sus2:'sus2', sus4:'sus4',
+  add4:'add4', sus24:'sus2sus4', six:'6', m6:'m6', maj7:'maj7', dom7:'7',
+  m7:'m7', mMaj7:'mMaj7', m7b5:'m7b5', dim7:'dim7', maj9:'maj9', m9:'m9',
+  dom9:'9', dom11:'11', dom13:'13', m7b9:'m7b9', aug7:'aug7', mMaj9:'mMaj9', sixNine:'6/9', mSixNine:'m6/9', add9:'add9',
+  madd9:'m(add9)', sevenSus4:'7sus4', nineSus4:'9sus4', quartal:'quartal',
+  lydian:'maj7#11', dom7b9:'7b9', dom7sharp11:'7#11', minor11:'m11', major13:'maj13',
+  power:'5', maj7sharp5:'maj7#5', maj7flat5:'maj7b5', dom7sharp5:'7#5', dom7sharp9:'7#9',
+  dom9sharp11:'9#11', maj9sharp11:'maj9#11', minor13:'m13', minorMaj13:'mMaj13', minor9flat5:'m9b5'
+};
+const VOCABULARIES = {
+  triads:['maj','min','dim','aug','sus2','sus4','add4','sus24'],
+  sevenths:['maj','min','dim','aug','sus2','sus4','six','m6','maj7','dom7','m7','mMaj7','m7b5','dim7'],
+  extended:['maj','min','dim','aug','sus2','sus4','six','m6','maj7','dom7','m7','mMaj7','m7b5','dim7','maj9','m9','dom9','mMaj9','sixNine','mSixNine','add9','madd9','sevenSus4','nineSus4','quartal','dom11','dom13','minor11','major13','lydian'],
+  all:Object.keys(FORMULAS)
+};
+const POLICY = {
+  strict:{label:'Strict cross-consonance',forbidden:[1,2,6]},
+  consonant:{label:'Consonant · allow class 2',forbidden:[1,6]},
+  open:{label:'Open · reject class 1',forbidden:[1]},
+  raw:{label:'Unrestricted',forbidden:[]}
+};
+const PROFILES = {
+  balanced:{label:'Balanced',pivotTarget:2, root:[0,-1,0,2,3,3,-2,3,2,2,0,-1]},
+  flowing:{label:'Common-tone flow',pivotTarget:2.7,root:[0,0,1,2,2,2,-2,2,2,1,0,0]},
+  wide:{label:'Wide root travel',pivotTarget:1.5,root:[0,-1,0,2,2,3,1,3,2,3,0,-1]},
+  colourful:{label:'Colour & variety',pivotTarget:1.8,root:[0,1,1,2,1,2,-1,2,2,2,1,0]}
+};
+function mod(n,m){return((n%m)+m)%m;}
+function pcName(pc,preferFlat=false){return(preferFlat?NOTE_FLAT:NOTE_SHARP)[mod(pc,12)];}
+function intervalClass(a,b){const d=mod(a-b,12);return Math.min(d,12-d);}
+// Minimum-cost partial assignment between changing pitch-class collections.
+// Every tone on the smaller side is matched once; unmatched tones on the larger
+// side incur a 3-semitone insertion/deletion cost instead of being called free.
+function optimalVoiceLeadingDistance(a,b){
+  if(!a.length&&!b.length)return 0;
+  if(!a.length||!b.length)return 3;
+  const small=a.length<=b.length?a:b;
+  const large=a.length<=b.length?b:a;
+  const n=small.length,m=large.length;
+  const size=1<<m,dp=new Float64Array(size);dp.fill(Infinity);dp[0]=0;
+  const bits=new Uint8Array(size);
+  for(let mask=1;mask<size;mask++)bits[mask]=bits[mask>>>1]+(mask&1);
+  for(let mask=0;mask<size;mask++){
+    const i=bits[mask];if(i>=n||!Number.isFinite(dp[mask]))continue;
+    for(let j=0;j<m;j++){
+      const bit=1<<j;if(mask&bit)continue;
+      const next=mask|bit,cost=dp[mask]+intervalClass(small[i],large[j]);
+      if(cost<dp[next])dp[next]=cost;
+    }
+  }
+  let best=Infinity;
+  for(let mask=0;mask<size;mask++)if(bits[mask]===n&&dp[mask]<best)best=dp[mask];
+  return (best+3*(m-n))/m;
+}
+const CHORD_FAMILY={
+  maj:'major',maj7:'major',maj9:'major',six:'major',sixNine:'major',add9:'major',major13:'major',lydian:'major',
+  maj7sharp5:'major',maj7flat5:'major',maj9sharp11:'major',
+  min:'minor',m7:'minor',m9:'minor',m6:'minor',mSixNine:'minor',madd9:'minor',minor11:'minor',minor13:'minor',
+  mMaj7:'minor',mMaj9:'minor',minorMaj13:'minor',
+  dom7:'dominant',dom9:'dominant',dom11:'dominant',dom13:'dominant',sevenSus4:'dominant',nineSus4:'dominant',
+  dom7b9:'dominant',dom7sharp11:'dominant',dom7sharp5:'dominant',dom7sharp9:'dominant',dom9sharp11:'dominant',
+  dim:'diminished',m7b5:'diminished',dim7:'diminished',minor9flat5:'diminished',
+  aug:'augmented',aug7:'augmented',
+  sus2:'suspended',sus4:'suspended',add4:'suspended',sus24:'suspended',power:'open',
+  quartal:'quartal',m7b9:'altered'
+};
+function chordFamily(type){return CHORD_FAMILY[type]||'other';}
+function makeChord(rootPc,type){
+  const intervals=FORMULAS[type]; if(!intervals||!Number.isInteger(rootPc)||rootPc<0||rootPc>11)return null;
+  const preferFlat=FLAT_ROOTS.has(rootPc);
+  const pitchClasses=[...new Set(intervals.map(i=>mod(rootPc+i,12)))].sort((a,b)=>a-b);
+  const pitchMask=pitchClasses.reduce((mask,pc)=>mask|(1<<pc),0);
+  return {rootPc,type,family:chordFamily(type),quality:TYPE_LABELS[type],preferFlat,symbol:pcName(rootPc,preferFlat)+TYPE_LABELS[type],pitchClasses,pitchMask};
+}
+function parseChordSymbol(raw){
+  const s=String(raw).trim();
+  const match=s.match(/^([A-Ga-g])([#b♯♭]?)(.*)$/); if(!match)return null;
+  const rootToken=match[1].toUpperCase()+match[2].replace('♯','#').replace('♭','b');
+  const ROOTS={C:0,'B#':0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,Fb:4,'E#':5,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
+  const rootPc=ROOTS[rootToken]; if(rootPc===undefined)return null;
+  const rawQ=match[3].trim().replace(/\s+/g,'');
+  const cleanQ=rawQ.replace(/[()]/g,'');
+  let q=cleanQ.toLowerCase().replace(/Δ/g,'maj').replace(/−/g,'-');
+  // Preserve the conventional uppercase M shorthand for major: CM7 != Cm7.
+  if(cleanQ==='M')q='maj'; else if(/^M(7|9|13)(#11|#5|b5)?$/.test(cleanQ))q='maj'+cleanQ.slice(1);
+  const aliases={
+    '':'maj','major':'maj','maj':'maj','m':'min','min':'min','minor':'min','-':'min',
+    'o':'dim','°':'dim','dim':'dim','°7':'dim7','o7':'dim7','+':'aug','aug':'aug','+7':'aug7','aug7':'aug7',
+    'sus2':'sus2','2':'sus2','sus4':'sus4','sus':'sus4','add4':'add4','sus2sus4':'sus24',
+    '6':'six','maj6':'six','m6':'m6','min6':'m6',
+    'maj7':'maj7','ma7':'maj7','m7':'m7','min7':'m7','-7':'m7','7':'dom7',
+    'mmaj7':'mMaj7','minmaj7':'mMaj7','m(maj7)':'mMaj7',
+    'm7b5':'m7b5','ø':'m7b5','ø7':'m7b5','dim7':'dim7',
+    'maj9':'maj9','ma9':'maj9','m9':'m9','min9':'m9','-9':'m9','9':'dom9','11':'dom11','13':'dom13','m7b9':'m7b9',
+    'mmaj9':'mMaj9','m6/9':'mSixNine','6/9':'sixNine','maj6/9':'sixNine',
+    'add9':'add9','madd9':'madd9','m(add9)':'madd9',
+    '7sus4':'sevenSus4','sus7':'sevenSus4','9sus4':'nineSus4',
+    'quartal':'quartal','q':'quartal','maj7#11':'lydian','7#11':'dom7sharp11',
+    '7b9':'dom7b9','m11':'minor11','maj13':'major13',
+    '5':'power','power':'power','maj7#5':'maj7sharp5','maj7b5':'maj7flat5',
+    '7#5':'dom7sharp5','7#9':'dom7sharp9','9#11':'dom9sharp11','maj9#11':'maj9sharp11',
+    'm13':'minor13','mmaj13':'minorMaj13','m9b5':'minor9flat5',
+    'major7':'maj7','major9':'maj9','major13':'major13','major7#11':'lydian','min11':'minor11',
+    'min13':'minor13','minmaj9':'mMaj9','minmaj13':'minorMaj13'
+  };
+  const type=aliases[q];
+  if(!type)return null;
+  return makeChord(rootPc,type);
+}
+function evaluateFullChordOverlap(chordA,chordB,policyKey,minShared){
+  const setA=new Set(chordA.pitchClasses),setB=new Set(chordB.pitchClasses);
+  const shared=[...setA].filter(pc=>setB.has(pc)).sort((a,b)=>a-b);
+  const exclusiveA=[...setA].filter(pc=>!setB.has(pc)).sort((a,b)=>a-b);
+  const exclusiveB=[...setB].filter(pc=>!setA.has(pc)).sort((a,b)=>a-b);
+  const policy=POLICY[policyKey]||POLICY.strict;
+  const forbidden=new Set(policy.forbidden);
+  const crossPairs=[],conflicts=[];
+  for(const a of exclusiveA)for(const b of exclusiveB){
+    const ic=intervalClass(a,b);const pair={a,b,intervalClass:ic,allowed:!forbidden.has(ic)};
+    crossPairs.push(pair);if(!pair.allowed)conflicts.push(pair);
+  }
+  const minPivotOK=shared.length>=minShared;
+  const compatible=minPivotOK&&conflicts.length===0;
+  const relation=!exclusiveA.length?'A contained in B':!exclusiveB.length?'B contained in A':'Two-sided chord change';
+  const consonanceWeight={1:.10,2:.28,3:1,4:1,5:.78,6:.08};
+  // No newly introduced cross-pairs is neutral, not a perfect consonance bonus.
+  const quality=crossPairs.length?crossPairs.reduce((sum,p)=>sum+consonanceWeight[p.intervalClass],0)/crossPairs.length:0.70;
+  // Solve the changing-voice assignment globally. This avoids nearest-neighbour
+  // many-to-one matches and charges for added/removed tones in nested chords.
+  const voiceLeadDistance=optimalVoiceLeadingDistance(exclusiveA,exclusiveB);
+  return{compatible,shared,exclusiveA,exclusiveB,crossPairs,conflicts,minPivotOK,minShared,relation,
+    bidirectionalChange:exclusiveA.length>0&&exclusiveB.length>0,quality,voiceLeadDistance};
+}
+function rootMotionScore(from,to,profileKey){
+  const p=PROFILES[profileKey]||PROFILES.balanced;
+  return p.root[mod(to-from,12)];
+}
+const CHORD_PRIOR_BALANCED={maj:9,min:9,maj7:8,dom7:7.5,m7:8,mMaj7:4,m7b5:2.5,dim7:2,six:6,m6:6,maj9:7.5,m9:7.5,dom9:6.5,mMaj9:4.2,sixNine:6,mSixNine:5.6,add9:5,madd9:5,sus2:-2,sus4:-2,add4:-2,sus24:-3,sevenSus4:-2,nineSus4:-2,dim:2,aug:0,quartal:-4,lydian:0,dom7b9:-1,dom7sharp11:0,minor11:4,major13:5,dom11:3.8,dom13:4.2,m7b9:.2,aug7:-1,power:1,maj7sharp5:1.5,maj7flat5:0.8,dom7sharp5:1,dom7sharp9:0.7,dom9sharp11:0.8,maj9sharp11:1.5,minor13:4.2,minorMaj13:3.5,minor9flat5:1.5};
+const CHORD_PRIOR_COLOUR={maj:2.5,min:2.5,maj7:3,dom7:3,m7:3,mMaj7:3,m7b5:3,dim7:2.8,six:2.2,m6:2.2,maj9:3.5,m9:3.5,dom9:3.5,mMaj9:3.5,sixNine:3,mSixNine:3,add9:3.2,madd9:3.2,sus2:2.8,sus4:2.8,add4:2.8,sus24:2.5,sevenSus4:3,nineSus4:3,dim:2.6,aug:2.8,quartal:4,lydian:4,dom7b9:4,dom7sharp11:4,minor11:3.5,major13:3.5,dom11:3.5,dom13:3.8,m7b9:4,aug7:2.8,power:2.5,maj7sharp5:3.8,maj7flat5:3.5,dom7sharp5:3.8,dom7sharp9:4.2,dom9sharp11:4.2,maj9sharp11:4.2,minor13:3.8,minorMaj13:3.8,minor9flat5:4};
+function chordTypePrior(type,profileKey){
+  const balanced=CHORD_PRIOR_BALANCED,colour=CHORD_PRIOR_COLOUR;
+  if(profileKey==='colourful')return colour[type]??2;
+  if(profileKey==='wide')return (colour[type]??2)*.7+(balanced[type]??1)*.3;
+  if(profileKey==='flowing')return (balanced[type]??1)*.8+(colour[type]??1)*.2;
+  return balanced[type]??1;
+}
+function progressionEdgeScore(a,b,test,profileKey){
+  const profile=PROFILES[profileKey]||PROFILES.balanced;
+  const sharedCount=test.sharedCount??test.shared.length;
+  const pivot=10-Math.abs(sharedCount-profile.pivotTarget)*3.2;
+  const quality=test.quality*6;
+  const bilateral=test.bidirectionalChange?3:-7;
+  const familyChange=a.family===b.family?-1.2:2.0;
+  const typeVariation=a.type===b.type?-1.2:0.8;
+  const sizeDelta=Math.abs(a.pitchClasses.length-b.pitchClasses.length);
+  const sizeBalance=-sizeDelta*0.65;
+  const density=(profileKey==='colourful'?Math.min(5,b.pitchClasses.length)*0.8:0);
+  const motion=test.voiceLeadDistance??0;
+  const motionWeight=profileKey==='flowing'?1.65:profileKey==='wide'?0.45:profileKey==='colourful'?0.65:1.0;
+  const economicalMotion=(4-motion)*motionWeight;
+  return pivot+quality+bilateral+familyChange+typeVariation+sizeBalance+density+economicalMotion+chordTypePrior(b.type,profileKey)*3.2+rootMotionScore(a.rootPc,b.rootPc,profileKey);
+}
+function popCount12(x){
+  x=x-((x>>>1)&0x555);
+  x=(x&0x333)+((x>>>2)&0x333);
+  return (((x+(x>>>4))&0x0F0F)*0x0101)>>>8 & 0x1F;
+}
+// Lookup table for circular pitch-class distance from one PC to any 12-bit set.
+const NEAREST_PC_DISTANCE=Array.from({length:12},(_,pc)=>{
+  const table=new Uint8Array(4096);table[0]=6;
+  for(let mask=1;mask<4096;mask++){
+    const bit=mask&-mask,target=31-Math.clz32(bit);
+    table[mask]=Math.min(table[mask^bit],intervalClass(pc,target));
+  }
+  return table;
+});
+function buildCandidates(startRoot,vocabulary='extended'){
+  const types=VOCABULARIES[vocabulary]||VOCABULARIES.extended;
+  const seen=new Set(),out=[];
+  for(let root=0;root<12;root++)for(const type of types){
+    const chord=makeChord(root,type);if(!chord)continue;
+    // Keep distinct harmonic roots even when they share the same pitch-class set.
+    const key=`${root}:${type}`;
+    if(seen.has(key))continue;seen.add(key);out.push(chord);
+  }
+  // Canonical order makes graph caching independent of the requested start root.
+  out.sort((a,b)=>a.rootPc-b.rootPc||a.type.localeCompare(b.type));
+  return out;
+}
+function buildCompatibilityGraph(candidates,policyKey,minShared,profileKey='balanced'){
+  const policy=POLICY[policyKey]||POLICY.strict;
+  const forbidden=new Set(policy.forbidden);
+  const forbiddenNeighbours=new Uint16Array(12);
+  for(let pc=0;pc<12;pc++)for(let other=0;other<12;other++){
+    if(forbidden.has(intervalClass(pc,other)))forbiddenNeighbours[pc]|=1<<other;
+  }
+  const masks=candidates.map(c=>c.pitchMask);
+  const adjacency=Array.from({length:candidates.length},()=>[]);
+  const weights=[1,.10,.28,1,1,.78,.08];
+  for(let i=0;i<candidates.length;i++){
+    const maskA=masks[i],edges=adjacency[i];
+    for(let j=0;j<candidates.length;j++){
+      if(i===j)continue;
+      const maskB=masks[j],sharedMask=maskA&maskB;
+      if(popCount12(sharedMask)<minShared)continue;
+      const exclusiveA=maskA&(~maskB)&0x0fff;
+      const exclusiveB=maskB&(~maskA)&0x0fff;
+      let conflict=false,bits=exclusiveA;
+      while(bits){
+        const bit=bits&-bits,pc=31-Math.clz32(bit);bits^=bit;
+        if(forbiddenNeighbours[pc]&exclusiveB){conflict=true;break;}
+      }
+      if(conflict)continue;
+      // A transition with no newly introduced cross-pairs is neutral, matching
+      // the detailed inspector rather than receiving a vacuous perfect score.
+      let quality=0.70;
+      if(exclusiveA&&exclusiveB){
+        let sum=0,count=0,aa=exclusiveA;
+        while(aa){
+          const abit=aa&-aa,a=31-Math.clz32(abit);aa^=abit;
+          let bb=exclusiveB;
+          while(bb){
+            const bbit=bb&-bb,b=31-Math.clz32(bbit);bb^=bbit;
+            sum+=weights[intervalClass(a,b)];count++;
+          }
+        }
+        quality=count?sum/count:1;
+      }
+      const sharedCount=popCount12(sharedMask);
+      const pcsA=[],pcsB=[];
+      for(let bits=exclusiveA;bits;){const bit=bits&-bits;pcsA.push(31-Math.clz32(bit));bits^=bit;}
+      for(let bits=exclusiveB;bits;){const bit=bits&-bits;pcsB.push(31-Math.clz32(bit));bits^=bit;}
+      const voiceLeadDistance=optimalVoiceLeadingDistance(pcsA,pcsB);
+      const chordA=candidates[i],chordB=candidates[j];
+      const rootDistance=intervalClass(chordA.rootPc,chordB.rootPc);
+      const densityA=chordA.pitchClasses.length,densityB=chordB.pitchClasses.length;
+      const test={sharedCount,quality,bidirectionalChange:exclusiveA!==0&&exclusiveB!==0,voiceLeadDistance};
+      const metrics={
+        sharedCount,
+        pivot:Math.min(1,sharedCount/3),
+        voiceEconomy:1-Math.min(6,voiceLeadDistance)/6,
+        voiceLeadDistance,
+        quality,
+        rootDistance,
+        rootTravel:rootDistance/6,
+        familyChange:chordA.family!==chordB.family?1:0,
+        typeChange:chordA.type!==chordB.type?1:0,
+        densityA,densityB,
+        densityDelta:Math.abs(densityA-densityB),
+        crossPairs:(popCount12(exclusiveA)*popCount12(exclusiveB))
+      };
+      edges.push({to:j,score:progressionEdgeScore(chordA,chordB,test,profileKey),voiceLeadDistance,metrics});
+    }
+    edges.sort((a,b)=>b.score-a.score||a.to-b.to);
+  }
+  return adjacency;
+}
+const GRAPH_CACHE=new Map();
+function getCachedCompatibilityGraph(startRoot,vocabulary,policyKey,minShared,profileKey){
+  const key=`${vocabulary}|${policyKey}|${minShared}|${profileKey}`;
+  if(GRAPH_CACHE.has(key)){
+    const value=GRAPH_CACHE.get(key);GRAPH_CACHE.delete(key);GRAPH_CACHE.set(key,value);return value;
+  }
+  const candidates=buildCandidates(startRoot,vocabulary);
+  const adjacency=buildCompatibilityGraph(candidates,policyKey,minShared,profileKey);
+  const value={candidates,adjacency};
+  GRAPH_CACHE.set(key,value);
+  // Bound memory use when the user explores many policy/profile combinations.
+  while(GRAPH_CACHE.size>4)GRAPH_CACHE.delete(GRAPH_CACHE.keys().next().value);
+  return value;
+}
+function seededRandom(seed){let x=(seed>>>0)||0x9e3779b9;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296;};}
+function searchClosedCyclePass(startRoot,length,policyKey,minShared,profileKey,vocabulary,seed,repeatLimit){
+  const graph=getCachedCompatibilityGraph(startRoot,vocabulary,policyKey,minShared,profileKey);
+  const {candidates,adjacency}=graph;
+  const starts=candidates.map((c,i)=>c.rootPc===startRoot?i:-1).filter(i=>i>=0);
+  if(!starts.length)return null;
+  const random=seededRandom(seed);
+  starts.sort((a,b)=>chordTypePrior(candidates[b].type,profileKey)-chordTypePrior(candidates[a].type,profileKey));
+  let expanded=0;
+  const nodeBudget=18000;
+  const maxCycles=240;
+  const bestCycles=[];
+  const seenCycles=new Set();
+  const branchLimit=22;
+  const targetRoots=Math.min(length,Math.ceil(length*0.62));
+  const targetTypes=Math.min(3,length);
+  function scoreCycle(path,score){
+    const first=candidates[path[0]],last=candidates[path[path.length-1]];
+    const closing=evaluateFullChordOverlap(last,first,policyKey,minShared);
+    if(!closing.compatible)return;
+    const roots=path.map(i=>candidates[i].rootPc);
+    const types=path.map(i=>candidates[i].type);
+    const families=path.map(i=>candidates[i].family);
+    const distinctRoots=new Set(roots).size,distinctTypes=new Set(types).size,distinctFamilies=new Set(families).size;
+    const intervals=roots.map((r,i)=>mod(roots[(i+1)%roots.length]-r,12));
+    const distinctMoves=new Set(intervals).size;
+    const repeatedMoves=intervals.length-distinctMoves;
+    const total=score+progressionEdgeScore(last,first,closing,profileKey)
+      +chordTypePrior(first.type,profileKey)*3.2+distinctRoots*4+distinctTypes*3.0+distinctFamilies*5.0
+      +Math.min(distinctMoves,length)*2.5
+      -Math.max(0,targetRoots-distinctRoots)*12
+      -Math.max(0,targetTypes-distinctTypes)*6
+      -Math.max(0,Math.min(3,length)-distinctFamilies)*7
+      -repeatedMoves*1.5;
+    const signature=path.map(i=>`${candidates[i].rootPc}:${candidates[i].pitchClasses.join('.')}`).join('|');
+    if(seenCycles.has(signature))return;
+    seenCycles.add(signature);
+    bestCycles.push({score:total,rank:total+(random()-0.5)*2.0,path:path.map(i=>candidates[i])});
+    
+  }
+  function dfs(path,rootCounts,usedTypes,usedFamilies,score){
+    if(expanded++>=nodeBudget)return;
+    if(path.length===length){scoreCycle(path,score);return;}
+    const lastIndex=path[path.length-1],last=candidates[lastIndex];
+    const possible=[];
+    for(const edge of adjacency[lastIndex]){
+      if(path.includes(edge.to))continue;
+      const next=candidates[edge.to],count=rootCounts[next.rootPc];
+      if(next.rootPc===last.rootPc||count>=repeatLimit)continue;
+      const newRoot=count===0,newType=!usedTypes.has(next.type),newFamily=!usedFamilies.has(next.family);
+      const revisitPenalty=newRoot?0:7;
+      const increment=edge.score+(newRoot?5.5:-revisitPenalty)+(newType?1.5:-1.3)+(newFamily?2.2:-0.8);
+      const rank=increment+(random()-0.5)*4.0;
+      possible.push({edge,next,increment,rank,newRoot,newType,newFamily});
+    }
+    possible.sort((a,b)=>b.rank-a.rank);
+    // Limit dense unrestricted graphs but retain the best alternatives per next root.
+    const branch=[],perRoot=new Uint8Array(12),deferred=[];
+    for(const item of possible){const r=item.next.rootPc;if(perRoot[r]<3){branch.push(item);perRoot[r]++;}else deferred.push(item);if(branch.length>=branchLimit)break;}
+    if(branch.length<branchLimit)for(const item of deferred){branch.push(item);if(branch.length>=branchLimit)break;}
+    for(const item of branch){
+      const idx=item.edge.to,root=item.next.rootPc;
+      rootCounts[root]++;if(item.newType)usedTypes.add(item.next.type);if(item.newFamily)usedFamilies.add(item.next.family);
+      path.push(idx);dfs(path,rootCounts,usedTypes,usedFamilies,score+item.increment);path.pop();
+      if(item.newFamily)usedFamilies.delete(item.next.family);if(item.newType)usedTypes.delete(item.next.type);rootCounts[root]--;
+      if(expanded>=nodeBudget)return;
+    }
+  }
+  for(const start of starts){
+    const rootCounts=new Uint8Array(12);rootCounts[startRoot]=1;
+    dfs([start],rootCounts,new Set([candidates[start].type]),new Set([candidates[start].family]),chordTypePrior(candidates[start].type,profileKey)*3.2);
+    if(expanded>=nodeBudget)break;
+  }
+  if(!bestCycles.length)return null;
+  bestCycles.sort((a,b)=>b.rank-a.rank);
+  bestCycles.length=Math.min(bestCycles.length,maxCycles);
+  // Select among near-best cycles to make repeated Generate actions exploratory,
+  // without allowing a low-quality cycle to displace the strongest solutions.
+  const top=bestCycles.slice(0,Math.min(18,bestCycles.length));
+  const temperature=profileKey==='colourful'?7:4;
+  const weights=top.map(c=>Math.exp((c.score-top[0].score)/temperature));
+  const totalWeight=weights.reduce((a,b)=>a+b,0);
+  let pick=random()*totalWeight,index=0;
+  for(;index<weights.length-1;index++){pick-=weights[index];if(pick<=0)break;}
+  return top[index];
+}
+function findBestClosedCycle(startRoot,length,policyKey,minShared,profileKey='balanced',vocabulary='extended',seed=1){
+  const preferredRepeatLimit=profileKey==='colourful'?2:1;
+  let result=searchClosedCyclePass(startRoot,length,policyKey,minShared,profileKey,vocabulary,seed,preferredRepeatLimit);
+  if(!result && preferredRepeatLimit===1){
+    result=searchClosedCyclePass(startRoot,length,policyKey,minShared,profileKey,vocabulary,(seed^0x9e3779b9)>>>0,2);
+  }
+  return result;
+}
+
+
+
+/* --------------------------------------------------------------------------
+   Progression state and diagnostics
+   -------------------------------------------------------------------------- */
+const state = {
+  chords: [], selectedTransition: 0, selectedChord: 0,
+  policy: 'strict', minShared: 1,
+  overlap: 0.40, bpm:118, beatsPerChord:4, subdivision:4,
+  centerMidi:60, octaveSpan:5, direction:'up', timbre:'epiano',
+  performanceMode:'shepard', registerPattern:'arp',
+  playing:false, generationSerial:0
+};
+function validateCycle(chords, policyKey=state.policy, minShared=state.minShared) {
+  const transitions=[];
+  if (chords.length<2) return {valid:false,transitions,invalid:0};
+  for (let i=0;i<chords.length;i++) {
+    transitions.push(evaluateFullChordOverlap(chords[i],chords[(i+1)%chords.length],policyKey,minShared));
+  }
+  return {valid:transitions.every(t=>t.compatible),transitions,invalid:transitions.filter(t=>!t.compatible).length};
+}
+function noteList(chord) { return chord.pitchClasses.map(pc=>pcName(pc,chord.preferFlat)).join(' · '); }
+function setTag(el,text,kind='') { el.textContent=text; el.className='tag'+(kind?' '+kind:''); }
+function toast(message) {
+  const el=document.getElementById('toast');
+  el.textContent=message; el.hidden=false;
+  clearTimeout(toast.timer); toast.timer=setTimeout(()=>{el.hidden=true;},3000);
+}
+function renderProgression() {
+  const cycle=document.getElementById('cycle'); cycle.replaceChildren();
+  document.getElementById('chordCount').textContent=`${state.chords.length} chords`;
+  document.getElementById('customInput').value=state.chords.map(c=>c.symbol).join(', ');
+  state.chords.forEach((chord,i)=>{
+    const btn=document.createElement('button');
+    btn.className='chord'+(i===state.selectedChord?' selected':'');
+    const idx=document.createElement('span'); idx.className='idx'; idx.textContent=String(i+1).padStart(2,'0');
+    const name=document.createElement('div'); name.className='name'; name.textContent=chord.symbol;
+    const notes=document.createElement('div'); notes.className='notes'; notes.textContent=noteList(chord);
+    btn.append(idx,name,notes);
+    btn.addEventListener('click',()=>{
+      state.selectedChord=i; state.selectedTransition=i;
+      renderProgression(); renderInspector();
+    });
+    cycle.appendChild(btn);
+  });
+  const report=validateCycle(state.chords);
+  const validEl=document.getElementById('cycleValidity');
+  const reportEl=document.getElementById('cycleReport');
+  if (report.valid) {
+    setTag(validEl,'ALL TRANSITIONS PASS','good');
+    reportEl.className='status good';
+    reportEl.textContent=`All ${report.transitions.length} transitions, including ${state.chords[state.chords.length-1].symbol} → ${state.chords[0].symbol}, pass ${POLICY[state.policy].label.toLowerCase()} under the complete-chord rule. No chord tones are suppressed.`;
+  } else {
+    setTag(validEl,`${report.invalid} INCOMPATIBLE`,'bad');
+    reportEl.className='status bad';
+    reportEl.textContent=`${report.invalid} of ${report.transitions.length} transitions fail ${POLICY[state.policy].label.toLowerCase()}. Custom progressions remain unfiltered during playback; the clashes shown here will remain audible.`;
+  }
+  const select=document.getElementById('transitionSelect'); select.replaceChildren();
+  state.chords.forEach((c,i)=>{
+    const opt=document.createElement('option'); opt.value=String(i);
+    opt.textContent=`${c.symbol} → ${state.chords[(i+1)%state.chords.length].symbol}${i===state.chords.length-1?' · closure':''}`;
+    select.appendChild(opt);
+  });
+  if (state.chords.length) {
+    state.selectedTransition=mod(state.selectedTransition,state.chords.length);
+    state.selectedChord=mod(state.selectedChord,state.chords.length);
+    select.value=String(state.selectedTransition);
+  }
+  renderInspector();
+}
+function renderInspector() {
+  if (!state.chords.length) return;
+  const i=mod(state.selectedTransition,state.chords.length);
+  const a=state.chords[i], b=state.chords[(i+1)%state.chords.length];
+  const r=evaluateFullChordOverlap(a,b,state.policy,state.minShared);
+  document.getElementById('inspectA').textContent=a.symbol;
+  document.getElementById('inspectB').textContent=b.symbol;
+  document.getElementById('notesA').textContent=noteList(a);
+  document.getElementById('notesB').textContent=noteList(b);
+  setTag(document.getElementById('transitionStatus'),r.compatible?'COMPATIBLE':'CONFLICT',r.compatible?'good':'bad');
+  const stats=document.getElementById('transitionStats'); stats.replaceChildren();
+  const addStat=(text,kind='')=>{const el=document.createElement('span');el.className='tag'+(kind?' '+kind:'');el.textContent=text;stats.appendChild(el);};
+  addStat(`${r.shared.length} shared pivot${r.shared.length===1?'':'s'}`,'good');
+  addStat(`${r.crossPairs.length} new cross-pairs`);
+  addStat(`${r.conflicts.length} forbidden intervals`,r.conflicts.length?'bad':'good');
+  addStat(`mean changed-tone motion ${r.voiceLeadDistance.toFixed(2)} st`);
+  addStat(r.relation);
+  const box=document.getElementById('transitionPairs');
+  box.className='status'+(r.compatible?' good':' bad');
+  const sharedText=r.shared.length?r.shared.map(pc=>pcName(pc,a.preferFlat||b.preferFlat)).join(', '):'none';
+  const conflictText=r.conflicts.length?r.conflicts.map(p=>`${pcName(p.a)}–${pcName(p.b)} (ic ${p.intervalClass})`).join('; '):'none';
+  const crossSummary=r.crossPairs.length
+    ? r.crossPairs.map(p=>`${pcName(p.a)}–${pcName(p.b)}:ic${p.intervalClass}`).join(' · ')
+    : 'No new cross-relations: one chord collection is contained in the other.';
+  box.textContent=`Shared pivots: ${sharedText}. Exclusive A: ${r.exclusiveA.map(pc=>pcName(pc)).join(', ')||'none'}; exclusive B: ${r.exclusiveB.map(pc=>pcName(pc)).join(', ')||'none'}. Cross-relations: ${crossSummary}. Forbidden: ${conflictText}. Mean symmetric nearest-tone movement: ${r.voiceLeadDistance.toFixed(2)} semitones (pitch-class distance).`;
+}
+function loadChords(chords, message, selectedRoute=null) {
+  if (!Array.isArray(chords)||chords.length<2) { toast('A progression needs at least two valid chords.'); return false; }
+  state.chords=chords;
+  state.selectedChord=0; state.selectedTransition=0;
+  // A register plan is valid only for the exact route whose voicings were solved.
+  plannerState.selectedRoute=selectedRoute;
+  plannerState.routeLoaded=!!selectedRoute;
+  const modeSelect=document.getElementById('performanceModeSelect');
+  if (selectedRoute && modeSelect) {
+    modeSelect.value='register'; state.performanceMode='register';
+    document.getElementById('playbackNote').textContent='Register route loaded. Playback uses the selected route’s actual MIDI voicings; choose voice-led arpeggio or complete chord pulses. Shepard lattice remains available as a separate engine.';
+  } else if (modeSelect) {
+    modeSelect.value='shepard'; state.performanceMode='shepard';
+    document.getElementById('playbackNote').textContent='Progression changed without its previous voicing plan. Shepard mode is active; search and select a new route to use register-aware playback.';
+  }
+  renderProgression();
+  if (message) toast(message);
+  return true;
+}
+
+
+/* --------------------------------------------------------------------------
+   Candidate map and multidimensional closed-route planner
+   -------------------------------------------------------------------------- */
+const FAMILY_COLOURS={
+  major:'#62c9ee',minor:'#63d6a5',dominant:'#f2c46d',diminished:'#ff8291',
+  augmented:'#c39cff',suspended:'#8ca6c8',quartal:'#e7a5df',open:'#9ba7b6',altered:'#ffad75',other:'#c4d2e5'
+};
+const plannerState={graph:null,vocabulary:null,anchorKey:null,anchorLocked:false,routes:[],searchStats:null,weights:null,selectedRoute:null,routeLoaded:false};
+function selectedRouteVoicingsForCurrentChords() {
+  const route=plannerState.selectedRoute;
+  if(!plannerState.routeLoaded||!route||!route.voicing||!plannerState.graph||!Array.isArray(route.path)||route.path.length!==state.chords.length)return null;
+  const candidates=route.path.map(i=>plannerState.graph.candidates[i]);
+  for(let i=0;i<candidates.length;i++) {
+    const a=candidates[i],b=state.chords[i];
+    if(!a||!b||a.rootPc!==b.rootPc||a.type!==b.type)return null;
+  }
+  if(!Array.isArray(route.voicing.voicings)||route.voicing.voicings.length!==state.chords.length)return null;
+  const result=route.voicing.voicings.map(v=>({notes:Array.isArray(v.notes)?v.notes.slice():[]}));
+  if(result.some(v=>!v.notes.length||v.notes.some(m=>!Number.isInteger(m)||m<0||m>127)))return null;
+  return result;
+}
+function plannerWeightsFromUI(){
+  const n=id=>Number(document.getElementById(id).value)/100;
+  return {pivot:n('weightPivot'),voice:n('weightVoice'),root:n('weightRoot'),family:n('weightFamily'),quality:n('weightQuality'),density:n('weightDensity'),register:n('weightRegister'),spectral:n('weightSpectral'),rootMode:document.getElementById('routeRootMode').value,beamWidth:Number(document.getElementById('routeBeamWidth').value)||260};
+}
+function plannerDensityTarget(w){return 3+3*w.density;}
+
+/* Register-aware cyclic voicing and timbre-dependent roughness. */
+const PARTIAL_MODELS={
+  epiano:[[1,1],[2,.13],[3,.11],[4,.05],[5,.04]],
+  bell:[[1,1],[2.76,.20],[5.52,.035],[8.28,.012]],
+  pluck:[[1,1],[2,.64],[3,.41],[4,.27],[5,.17],[6,.10],[7,.06]]
+};
+const VOICING_CACHE=new Map(),DYAD_ROUGHNESS_CACHE=new Map(),VOICING_EDGE_CACHE=new Map();
+function voicingConfigFromUI(w){
+  const range=(document.getElementById('voicingRangeSelect').value||'36:84').split(':').map(Number);
+  return{low:range[0],high:range[1],maxSpan:Number(document.getElementById('maxVoicingSpan').value)||24,timbre:document.getElementById('voicingTimbreSelect').value||state.timbre,registerWeight:w.register,spectralWeight:w.spectral,maxVoicings:24};
+}
+function midiFrequency(midi){return 440*Math.pow(2,(midi-69)/12);}
+function dyadSpectralRoughness(midiA,midiB,timbre){
+  if(midiA===midiB)return 0;
+  const a=Math.min(midiA,midiB),b=Math.max(midiA,midiB),key=`${timbre}:${a}:${b}`;
+  if(DYAD_ROUGHNESS_CACHE.has(key))return DYAD_ROUGHNESS_CACHE.get(key);
+  const fa=midiFrequency(a),fb=midiFrequency(b),parts=PARTIAL_MODELS[timbre]||PARTIAL_MODELS.epiano;let sum=0,weight=0;
+  for(const [ra,aa] of parts)for(const [rb,ab] of parts){const f1=fa*ra,f2=fb*rb,scale=.24/(.0207*Math.min(f1,f2)+18.96),x=Math.abs(f2-f1)*scale,w=aa*ab;sum+=w*(Math.exp(-3.5*x)-Math.exp(-5.75*x));weight+=w;}
+  const result=weight?sum/weight:0;DYAD_ROUGHNESS_CACHE.set(key,result);
+  if(DYAD_ROUGHNESS_CACHE.size>60000)DYAD_ROUGHNESS_CACHE.delete(DYAD_ROUGHNESS_CACHE.keys().next().value);
+  return result;
+}
+function chordSpectralRoughness(notes,timbre){let total=0,count=0;for(let i=0;i<notes.length;i++)for(let j=i+1;j<notes.length;j++){total+=dyadSpectralRoughness(notes[i],notes[j],timbre);count++;}return count?total/count:0;}
+function crossSpectralRoughness(notesA,notesB,timbre){let total=0,count=0;for(const a of notesA)for(const b of notesB){if(a===b)continue;total+=dyadSpectralRoughness(a,b,timbre);count++;}return count?total/count:0;}
+function generateChordVoicings(chord,cfg){
+  const key=`${chord.pitchMask}:${cfg.low}:${cfg.high}:${cfg.maxSpan}:${cfg.timbre}`;if(VOICING_CACHE.has(key))return VOICING_CACHE.get(key);
+  const choices=chord.pitchClasses.map(pc=>{const first=cfg.low+mod(pc-cfg.low,12),arr=[];for(let m=first;m<=cfg.high;m+=12)arr.push(m);return arr;});
+  if(choices.some(a=>!a.length))return[];
+  const buckets=new Map(),notes=[],target=(cfg.low+cfg.high)*.5,halfRange=Math.max(1,(cfg.high-cfg.low)*.5);
+  function visit(depth){
+    if(depth===choices.length){
+      const sorted=notes.slice().sort((a,b)=>a-b),span=sorted[sorted.length-1]-sorted[0];if(span>cfg.maxSpan)return;
+      const mean=sorted.reduce((a,b)=>a+b,0)/sorted.length,centreCost=Math.abs(mean-target)/halfRange,spanCost=span/Math.max(1,cfg.maxSpan);
+      // Do not calculate partial-spectrum roughness for every Cartesian-product
+      // voicing. Only the small diverse candidate set retained below needs it.
+      const item={notes:sorted,mean,span,localCost:.12*centreCost+.08*spanCost};
+      const bucket=`${Math.floor((sorted[0]-cfg.low)/12)}:${Math.floor((mean-cfg.low)/10)}`,list=buckets.get(bucket)||[];list.push(item);list.sort((a,b)=>a.localCost-b.localCost);if(list.length>2)list.length=2;buckets.set(bucket,list);return;
+    }
+    for(const midi of choices[depth]){notes.push(midi);visit(depth+1);notes.pop();}
+  }
+  visit(0);
+  const pool=[...buckets.values()].flat().sort((a,b)=>a.localCost-b.localCost||a.notes[0]-b.notes[0]),selected=[];
+  while(pool.length&&selected.length<cfg.maxVoicings){
+    let bestIndex=0,bestValue=-Infinity;
+    for(let i=0;i<pool.length;i++){
+      const c=pool[i];let minDistance=selected.length?Infinity:0;
+      for(const v of selected){let d=0;for(let k=0;k<Math.min(c.notes.length,v.notes.length);k++)d+=Math.abs(c.notes[k]-v.notes[k]);d+=Math.abs(c.notes.length-v.notes.length)*6;minDistance=Math.min(minDistance,d/Math.max(c.notes.length,v.notes.length));}
+      const value=-c.localCost+(selected.length?Math.min(1.5,minDistance/12)*.10:0);if(value>bestValue){bestValue=value;bestIndex=i;}
+    }
+    selected.push(pool.splice(bestIndex,1)[0]);
+  }
+  for(const item of selected){item.internalRoughness=chordSpectralRoughness(item.notes,cfg.timbre);item.localCost+=.02*Math.min(1,item.internalRoughness/.12);}
+  selected.sort((a,b)=>a.localCost-b.localCost);VOICING_CACHE.set(key,selected);if(VOICING_CACHE.size>260)VOICING_CACHE.delete(VOICING_CACHE.keys().next().value);return selected;
+}
+function alignVoicings(notesA,notesB,gapCost=7){
+  const m=notesA.length,n=notesB.length,width=n+1,dp=new Float64Array((m+1)*(n+1)),back=new Uint8Array((m+1)*(n+1));dp.fill(Infinity);dp[0]=0;
+  for(let i=1;i<=m;i++){dp[i*width]=i*gapCost;back[i*width]=2;}for(let j=1;j<=n;j++){dp[j]=j*gapCost;back[j]=3;}
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+    const idx=i*width+j,delta=Math.abs(notesA[i-1]-notesB[j-1]),match=dp[(i-1)*width+j-1]+delta+(delta>7?(delta-7)*.22:0),remove=dp[(i-1)*width+j]+gapCost,add=dp[i*width+j-1]+gapCost;
+    if(match<=remove&&match<=add){dp[idx]=match;back[idx]=1;}else if(remove<=add){dp[idx]=remove;back[idx]=2;}else{dp[idx]=add;back[idx]=3;}
+  }
+  const matches=[],removed=[],added=[];let i=m,j=n;
+  while(i>0||j>0){const op=back[i*width+j];if(op===1){matches.push({fromIndex:i-1,toIndex:j-1,fromMidi:notesA[i-1],toMidi:notesB[j-1],distance:Math.abs(notesA[i-1]-notesB[j-1])});i--;j--;}else if(op===2){removed.push(notesA[i-1]);i--;}else if(op===3){added.push(notesB[j-1]);j--;}else break;}
+  matches.reverse();removed.reverse();added.reverse();
+  return{cost:dp[m*width+n],normalizedCost:dp[m*width+n]/Math.max(1,Math.max(m,n)),matches,removed,added,maxLeap:matches.reduce((v,x)=>Math.max(v,x.distance),0),crossings:0};
+}
+function voicingEdgeMetrics(a,b,timbre){
+  const key=`${timbre}|${a.notes.join(',')}>${b.notes.join(',')}`;if(VOICING_EDGE_CACHE.has(key))return VOICING_EDGE_CACHE.get(key);
+  const alignment=alignVoicings(a.notes,b.notes,7),roughness=crossSpectralRoughness(a.notes,b.notes,timbre),result={alignment,roughness,motion:alignment.normalizedCost,motionScore:1-Math.min(1,alignment.normalizedCost/18),spectralScore:1-Math.min(1,roughness/.12)};
+  VOICING_EDGE_CACHE.set(key,result);if(VOICING_EDGE_CACHE.size>80000)VOICING_EDGE_CACHE.delete(VOICING_EDGE_CACHE.keys().next().value);return result;
+}
+function optimizeCycleVoicing(chords,cfg){
+  const layers=chords.map(c=>generateChordVoicings(c,cfg));if(layers.some(layer=>!layer.length))return null;const n=layers.length;if(n<2)return null;
+  const rw=cfg.registerWeight,sw=cfg.spectralWeight,denom=rw+sw||1,edgeCost=e=>(rw*(e.motion/18)+sw*(e.roughness/.12))/denom;let best=null;
+  for(let first=0;first<layers[0].length;first++){
+    let prev=new Float64Array(layers[0].length);prev.fill(Infinity);prev[first]=layers[0][first].localCost*.12;const backs=[];
+    for(let layer=1;layer<n;layer++){
+      const curr=new Float64Array(layers[layer].length);curr.fill(Infinity);const back=new Int16Array(layers[layer].length);back.fill(-1);
+      for(let j=0;j<layers[layer].length;j++)for(let i=0;i<layers[layer-1].length;i++){
+        if(!Number.isFinite(prev[i]))continue;const e=voicingEdgeMetrics(layers[layer-1][i],layers[layer][j],cfg.timbre),cost=prev[i]+edgeCost(e)+layers[layer][j].localCost*.12;
+        if(cost<curr[j]){curr[j]=cost;back[j]=i;}
+      }
+      backs.push(back);prev=curr;
+    }
+    for(let last=0;last<layers[n-1].length;last++){
+      if(!Number.isFinite(prev[last]))continue;const closing=voicingEdgeMetrics(layers[n-1][last],layers[0][first],cfg.timbre),total=prev[last]+edgeCost(closing);if(best&&total>=best.total)continue;
+      const indexes=new Array(n);indexes[n-1]=last;indexes[0]=first;for(let layer=n-1;layer>=1;layer--)indexes[layer-1]=backs[layer-1][indexes[layer]];if(indexes.some(i=>i<0))continue;
+      const voicings=indexes.map((idx,layer)=>layers[layer][idx]),edges=[];let motion=0,roughness=0,added=0,removed=0,maxLeap=0;
+      for(let i=0;i<n;i++){const e=voicingEdgeMetrics(voicings[i],voicings[(i+1)%n],cfg.timbre);edges.push(e);motion+=e.motion;roughness+=e.roughness;added+=e.alignment.added.length;removed+=e.alignment.removed.length;maxLeap=Math.max(maxLeap,e.alignment.maxLeap);}
+      motion/=n;roughness/=n;best={total,voicings,edges,meanMotion:motion,meanRoughness:roughness,registerScore:1-Math.min(1,motion/18),spectralScore:1-Math.min(1,roughness/.12),added,removed,maxLeap,crossings:0};
+    }
+  }
+  return best;
+}
+function combinedRouteScore(o,w){
+  const terms=[['pivot',w.pivot],['voice',w.voice],['root',w.root],['family',w.family],['quality',w.quality],['density',w.density],['register',w.register],['spectral',w.spectral]],denom=terms.reduce((s,t)=>s+t[1],0)||1;
+  return terms.reduce((s,[key,weight])=>s+(o[key]||0)*weight,0)/denom;
+}
+function enrichRoutesWithVoicing(routes,w){
+  const cfg=voicingConfigFromUI(w),pool=[...routes].sort((a,b)=>b.objective.score-a.objective.score).slice(0,Math.min(96,routes.length)),enriched=[];
+  for(const route of pool){const chords=route.path.map(i=>plannerState.graph.candidates[i]),plan=optimizeCycleVoicing(chords,cfg);if(!plan)continue;
+    route.voicing=plan;route.objective.register=plan.registerScore;route.objective.spectral=plan.spectralScore;route.objective.meanRegisterMotion=plan.meanMotion;route.objective.meanSpectralRoughness=plan.meanRoughness;route.objective.voiceAdditions=plan.added;route.objective.voiceRemovals=plan.removed;route.objective.score=combinedRouteScore(route.objective,w);enriched.push(route);
+  }
+  return enriched;
+}
+function rootTrajectoryScore(distance,mode){
+  const d=distance/6;
+  if(mode==='compact')return 1-d;
+  if(mode==='wide')return d;
+  if(mode==='fifths')return distance===5?1:distance===4?0.72:distance===6?0.35:0.1;
+  return 1-Math.abs(d-0.55)/0.55;
+}
+function plannerEdgeScore(a,b,edge,w){
+  const m=edge.metrics;
+  const densityFit=1-Math.min(1,Math.abs(m.densityB-plannerDensityTarget(w))/4);
+  const rootFit=rootTrajectoryScore(m.rootDistance,w.rootMode);
+  const novelty=0.68*m.familyChange+0.32*m.typeChange;
+  const terms=[
+    [w.pivot,m.pivot],
+    [w.voice,m.voiceEconomy],
+    [w.root,rootFit],
+    [w.family,novelty],
+    [w.quality,m.quality],
+    [w.density,densityFit]
+  ];
+  const totalWeight=terms.reduce((s,t)=>s+t[0],0)||1;
+  return terms.reduce((s,t)=>s+t[0]*t[1],0)/totalWeight;
+}
+function routeObjectives(path,edges,w){
+  const count=path.length;
+  const chords=path.map(i=>plannerState.graph.candidates[i]);
+  const avg=key=>edges.reduce((s,e)=>s+e.metrics[key],0)/Math.max(1,edges.length);
+  const families=new Set(chords.map(c=>c.family)).size;
+  const types=new Set(chords.map(c=>c.type)).size;
+  const meanDensity=chords.reduce((s,c)=>s+c.pitchClasses.length,0)/count;
+  const densityFit=1-Math.min(1,Math.abs(meanDensity-plannerDensityTarget(w))/4);
+  const rootFit=edges.reduce((s,e)=>s+rootTrajectoryScore(e.metrics.rootDistance,w.rootMode),0)/Math.max(1,edges.length);
+  const objective={
+    pivot:avg('pivot'),voice:avg('voiceEconomy'),root:rootFit,
+    family:families/count,quality:avg('quality'),density:densityFit,register:0,spectral:0,
+    meanPivots:avg('sharedCount'),meanMotion:avg('voiceLeadDistance'),
+    meanRoot:avg('rootDistance'),meanDensity,familyCount:families,typeCount:types
+  };
+  const weighted=[['pivot',w.pivot],['voice',w.voice],['root',w.root],['family',w.family],['quality',w.quality],['density',w.density]];
+  const denom=weighted.reduce((s,x)=>s+x[1],0)||1;
+  objective.score=weighted.reduce((s,[key,weight])=>s+objective[key]*weight,0)/denom;
+  // Small cycle-level bonuses prevent a route from gaming all edge objectives
+  // with one repeated chord family or a single repeating root interval.
+  const roots=chords.map(c=>c.rootPc);
+  const rootMoves=roots.map((r,i)=>mod(roots[(i+1)%count]-r,12));
+  objective.rootMoveVariety=new Set(rootMoves).size/count;
+  objective.score=Math.min(1,objective.score+0.055*objective.rootMoveVariety+0.035*(types/count));
+  return objective;
+}
+function dominatesObjectives(a,b){
+  const keys=['pivot','voice','root','family','quality','density','register','spectral'];
+  let strictly=false;
+  for(const k of keys){if(a[k]+1e-8<b[k])return false;if(a[k]>b[k]+1e-8)strictly=true;}
+  return strictly;
+}
+function paretoFilter(routes){
+  // Keep the true non-dominated set; cap only after ranking to protect the UI.
+  const front=[];
+  const sorted=[...routes].sort((a,b)=>b.objective.score-a.objective.score);
+  for(const candidate of sorted){
+    if(front.some(existing=>dominatesObjectives(existing.objective,candidate.objective)))continue;
+    for(let i=front.length-1;i>=0;i--)if(dominatesObjectives(candidate.objective,front[i].objective))front.splice(i,1);
+    front.push(candidate);
+    if(front.length>160){front.sort((a,b)=>b.objective.score-a.objective.score);front.length=160;}
+  }
+  return front.sort((a,b)=>b.objective.score-a.objective.score);
+}
+function routeSignature(path,candidates){return path.map(i=>`${candidates[i].rootPc}:${candidates[i].type}`).join('|');}
+function runBeamRouteSearch(anchorIndices,length,policyKey,minShared,vocabulary,w,maxRootRepeats=1){
+  const graph=plannerState.graph,candidates=graph.candidates,adj=graph.adjacency;
+  const starts=Array.isArray(anchorIndices)?anchorIndices:[anchorIndices];
+  const beamWidth=w.beamWidth;
+  const branchLimit=Math.min(48,Math.max(20,Math.floor(beamWidth/8)));
+  let beam=starts.filter(i=>i>=0).map(anchorIndex=>{
+    const anchor=candidates[anchorIndex],counts=new Uint8Array(12);counts[anchor.rootPc]=1;
+    return {path:[anchorIndex],rootCounts:counts,familyMask:(1<<FAMILY_INDEX[anchor.family])||0,typeSet:new Set([anchor.type]),score:0};
+  });
+  let expanded=0;
+  for(let depth=1;depth<length;depth++){
+    const next=[];
+    for(const node of beam){
+      const lastIndex=node.path[node.path.length-1];
+      const candidatesNext=[];
+      for(const edge of adj[lastIndex]){
+        const idx=edge.to,c=candidates[idx];
+        if(node.path.includes(idx))continue;
+        if(node.rootCounts[c.rootPc]>=maxRootRepeats)continue;
+        const familyBit=1<<FAMILY_INDEX[c.family];
+        const isNewFamily=(node.familyMask&familyBit)===0;
+        const isNewType=!node.typeSet.has(c.type);
+        const local=plannerEdgeScore(candidates[lastIndex],c,edge,w)
+          + (isNewFamily?w.family*0.095:0)
+          + (isNewType?0.018:0)
+          + (node.rootCounts[c.rootPc]? -0.10:0);
+        candidatesNext.push({idx,edge,local,rank:local});
+      }
+      candidatesNext.sort((a,b)=>b.rank-a.rank);
+      for(const item of candidatesNext.slice(0,branchLimit)){
+        const c=candidates[item.idx],rootCounts=node.rootCounts.slice();rootCounts[c.rootPc]++;
+        const typeSet=new Set(node.typeSet);typeSet.add(c.type);
+        next.push({path:[...node.path,item.idx],rootCounts,familyMask:node.familyMask|(1<<FAMILY_INDEX[c.family]),typeSet,score:node.score+item.local});
+        expanded++;
+      }
+    }
+    // Diversity-preserving beam truncation: retain several routes per endpoint
+    // and family mask so one attractive local motif cannot monopolize the search.
+    next.sort((a,b)=>b.score-a.score);
+    const picked=[],groupCounts=new Map();
+    for(const item of next){
+      const last=candidates[item.path[item.path.length-1]];
+      const key=`${last.rootPc}:${item.familyMask}`;
+      const used=groupCounts.get(key)||0;
+      if(used>=3)continue;
+      groupCounts.set(key,used+1);picked.push(item);
+      if(picked.length>=beamWidth)break;
+    }
+    beam=picked;
+    if(!beam.length)break;
+  }
+  const completed=[],seen=new Set();
+  for(const node of beam){
+    if(node.path.length!==length)continue;
+    const last=node.path[node.path.length-1],startIndex=node.path[0];
+    const close=adj[last].find(e=>e.to===startIndex);
+    if(!close)continue;
+    const edgeList=[];
+    for(let i=0;i<node.path.length-1;i++){
+      const edge=adj[node.path[i]].find(e=>e.to===node.path[i+1]);
+      if(edge)edgeList.push(edge);
+    }
+    edgeList.push(close);
+    const objective=routeObjectives(node.path,edgeList,w);
+    const signature=routeSignature(node.path,candidates);
+    if(seen.has(signature))continue;seen.add(signature);
+    completed.push({path:node.path.slice(),objective,edges:edgeList,signature});
+  }
+  return{routes:completed,expanded,beamCount:beam.length,maxRootRepeats};
+}
+const FAMILY_INDEX={major:0,minor:1,dominant:2,diminished:3,augmented:4,suspended:5,quartal:6,open:7,altered:8,other:9};
+function buildPlannerGraph(){
+  const vocabulary=document.getElementById('vocabularySelect').value;
+  const policy=document.getElementById('policySelect').value;
+  const minShared=Number(document.getElementById('sharedSelect').value)||1;
+  plannerState.graph=getCachedCompatibilityGraph(0,vocabulary,policy,minShared,'balanced');
+  plannerState.vocabulary=vocabulary;
+  const candidates=plannerState.graph.candidates;
+  if(plannerState.anchorKey){
+    const [root,type]=plannerState.anchorKey.split(':');
+    if(!candidates.some(c=>c.rootPc===Number(root)&&c.type===type)){plannerState.anchorKey=null;plannerState.anchorLocked=false;}
+  }
+  if(!plannerState.anchorKey){
+    const root=Number(document.getElementById('rootSelect').value)||0;
+    const preferred=candidates.find(c=>c.rootPc===root&&c.type==='maj7')||candidates.find(c=>c.rootPc===root)||candidates[0];
+    plannerState.anchorKey=`${preferred.rootPc}:${preferred.type}`;
+  }
+  renderCandidateMap();
+  return plannerState.graph;
+}
+function plannerAnchorIndex(){
+  if(!plannerState.graph)return-1;
+  const [root,type]=(plannerState.anchorKey||'').split(':');
+  return plannerState.graph.candidates.findIndex(c=>c.rootPc===Number(root)&&c.type===type);
+}
+function renderCandidateMap(){
+  const svg=document.getElementById('candidateMap');if(!svg||!plannerState.graph)return;
+  const candidates=plannerState.graph.candidates,types=VOCABULARIES[plannerState.vocabulary]||VOCABULARIES.extended;
+  const W=1080,rowH=22,top=46,H=Math.max(210,top+types.length*rowH+28);
+  const xFor=root=>56+root*86;
+  const yFor=type=>top+Math.max(0,types.indexOf(type))*rowH;
+  const anchorIndex=plannerAnchorIndex();
+  const edges=anchorIndex>=0?plannerState.graph.adjacency[anchorIndex]:[];
+  const anchorChord=anchorIndex>=0?candidates[anchorIndex]:null;
+  const mapWeights=plannerWeightsFromUI();
+  const bestEdges=anchorChord?[...edges].sort((a,b)=>plannerEdgeScore(anchorChord,candidates[b.to],b,mapWeights)-plannerEdgeScore(anchorChord,candidates[a.to],a,mapWeights)).slice(0,90):[];
+  const targets=new Set(bestEdges.map(e=>e.to));
+  const NS='http://www.w3.org/2000/svg';
+  svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',String(H));
+  const el=(name,attrs={})=>{const n=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
+  // Root grid and vocabulary rows
+  for(let root=0;root<12;root++){
+    const x=xFor(root);svg.appendChild(el('line',{x1:x,y1:30,x2:x,y2:H-12,stroke:'#243247','stroke-width':1}));
+    const t=el('text',{x,y:20,'text-anchor':'middle',fill:'#aab8ca','font-size':11});t.textContent=NOTE_SHARP[root];svg.appendChild(t);
+  }
+  types.forEach((type,row)=>{
+    const y=top+row*rowH;
+    if(row%2===0)svg.appendChild(el('rect',{x:0,y:y-10,width:W,height:rowH,fill:'#ffffff',opacity:.018}));
+    const label=el('text',{x:8,y:y+4,fill:'#7f8ea3','font-size':9});label.textContent=TYPE_LABELS[type]||type;svg.appendChild(label);
+  });
+  // Edges from the selected anchor to high-scoring compatible next candidates.
+  if(anchorIndex>=0){
+    const a=candidates[anchorIndex],x1=xFor(a.rootPc),y1=yFor(a.type);
+    for(const edge of bestEdges){
+      const b=candidates[edge.to],line=el('path',{d:`M ${x1} ${y1} Q ${(x1+xFor(b.rootPc))/2} ${Math.min(y1,yFor(b.type))-10} ${xFor(b.rootPc)} ${yFor(b.type)}`,class:'map-edge',opacity:(0.10+0.36*plannerEdgeScore(a,b,edge,plannerWeightsFromUI())).toFixed(2)});
+      svg.appendChild(line);
+    }
+  }
+  // Candidate nodes remain selectable; all candidates stay visible even when
+  // their outgoing edge is forbidden, making dead ends inspectable.
+  candidates.forEach((c,i)=>{
+    const selected=i===anchorIndex,target=targets.has(i);
+    const circle=el('circle',{cx:xFor(c.rootPc),cy:yFor(c.type),r:selected?7:target?5.8:4.2,fill:FAMILY_COLOURS[c.family]||FAMILY_COLOURS.other,class:`map-node${selected?' anchor':''}${target?' target':''}`,'data-index':i,opacity:selected?1:target?1:.72});
+    const title=el('title');title.textContent=`${c.symbol} · ${c.pitchClasses.map(pc=>pcName(pc,c.preferFlat)).join(' ')} · ${plannerState.graph.adjacency[i].length} compatible successors`;
+    circle.appendChild(title);svg.appendChild(circle);
+  });
+  svg.onclick=e=>{
+    const node=e.target.closest&&e.target.closest('[data-index]');if(!node)return;
+    const idx=Number(node.getAttribute('data-index')),c=candidates[idx];
+    plannerState.anchorKey=`${c.rootPc}:${c.type}`;plannerState.anchorLocked=true;
+    document.getElementById('rootSelect').value=String(c.rootPc);
+    renderCandidateMap();updatePlannerAnchorLabel();
+    document.getElementById('routeResults').innerHTML='<div class="status">Anchor changed. Search to calculate closed routes from this chord.</div>';
+    document.getElementById('routeCount').textContent='0 routes';plannerState.selectedRoute=null;plannerState.routeLoaded=false;renderVoicingPlan(null);
+  };
+  document.getElementById('mapNodeCount').textContent=`${candidates.length} candidates · ${edges.length} compatible exits from anchor`;
+  const families=[...new Set(candidates.map(c=>c.family))];
+  const legend=document.getElementById('mapLegend');legend.replaceChildren();
+  for(const family of families){const item=document.createElement('span'),dot=document.createElement('i');dot.style.background=FAMILY_COLOURS[family]||FAMILY_COLOURS.other;item.append(dot,document.createTextNode(family));legend.appendChild(item);}
+  updatePlannerAnchorLabel();
+  setTag(document.getElementById('plannerStatus'),`${candidates.length} NODES · ${edges.length} OUT EDGES`,'good');
+}
+function updatePlannerAnchorLabel(){
+  const idx=plannerAnchorIndex();if(idx<0)return;
+  const c=plannerState.graph.candidates[idx];
+  const text=plannerState.anchorLocked
+    ? `Fixed start · ${c.symbol} · ${noteList(c)}`
+    : `Root ${pcName(Number(document.getElementById('rootSelect').value)||0)} · all chord structures at this root (map focus: ${c.symbol})` ;
+  document.getElementById('routeAnchorLabel').textContent=text;
+}
+function renderPlannerRoutes(routes,stats){
+  const host=document.getElementById('routeResults');host.replaceChildren();
+  document.getElementById('routeCount').textContent=`${routes.length} Pareto routes`;
+  document.getElementById('plannerStats').textContent=`${stats.expanded.toLocaleString()} pitch-class path expansions · ${stats.beamCount} terminal states · ${plannerState.graph.candidates.length} candidates · register DP refined up to 96 routes${stats.maxRootRepeats>1?' · root repeats relaxed to 2':''}`;
+  if(!routes.length){host.innerHTML='<div class="status warn">No route with a feasible register assignment survived. Increase the available register or maximum chord span, use a smaller chord vocabulary, or widen the pitch-class search. This bounded result is not proof that no solution exists.</div>';return;}
+  routes.slice(0,18).forEach((route,index)=>{
+    const card=document.createElement('button');card.className='route-card';
+    const title=document.createElement('div');title.className='route-title';
+    title.textContent=route.path.map(i=>plannerState.graph.candidates[i].symbol).join(' → ')+` → ${plannerState.graph.candidates[route.path[0]].symbol}`;
+    const o=route.objective;
+    const meta=document.createElement('div');meta.className='route-meta';
+    const v=route.voicing;meta.textContent=`#${index+1} · score ${(o.score*100).toFixed(1)} · pivots ${o.meanPivots.toFixed(2)} · PC motion ${o.meanMotion.toFixed(2)} st · register ${v?v.meanMotion.toFixed(2):'—'} st · roughness ${v?v.meanRoughness.toFixed(3):'—'} · ${o.familyCount} families`;
+    card.append(title,meta);
+    card.addEventListener('click',()=>{
+      if(state.playing){toast('Stop playback before loading a different route.');return;}
+      plannerState.selectedRoute=route;renderVoicingPlan(route);
+      const chords=route.path.map(i=>plannerState.graph.candidates[i]);
+      plannerState.anchorKey=`${chords[0].rootPc}:${chords[0].type}`;plannerState.anchorLocked=true;
+      loadChords(chords,`Loaded Pareto route #${index+1}. Register voicings are now available for playback and MIDI.`,route);
+      renderCandidateMap();
+      document.getElementById('plannerExplanation').textContent=`Loaded route #${index+1}. Objectives: pivot ${o.pivot.toFixed(2)}, pitch-class voice economy ${o.voice.toFixed(2)}, root trajectory ${o.root.toFixed(2)}, family diversity ${o.family.toFixed(2)}, cross-interval quality ${o.quality.toFixed(2)}, density ${o.density.toFixed(2)}, register ${o.register.toFixed(2)}, spectral ${o.spectral.toFixed(2)}. The selected register voicing now drives an independent polyphonic playback mode; Shepard octave projection remains available separately.`;
+    });
+    host.appendChild(card);
+  });
+}
+function renderVoicingPlan(route){
+  const svg=document.getElementById('voicingMap'),summary=document.getElementById('voicingSummary'),badge=document.getElementById('voicingBadge'),legend=document.getElementById('voicingLegend');
+  if(!route||!route.voicing){svg.replaceChildren();svg.setAttribute('viewBox','0 0 900 260');svg.setAttribute('height','260');summary.textContent='No register route selected. Search routes or select a route card.';setTag(badge,'NO VOICING ROUTE','');legend.replaceChildren();return;}
+  const plan=route.voicing,chords=route.path.map(i=>plannerState.graph.candidates[i]),cfg=voicingConfigFromUI(plannerState.weights||plannerWeightsFromUI());
+  const W=960,H=350,top=38,bottom=286,left=54,right=24,plotH=bottom-top,x=i=>left+(chords.length===1?0:i*(W-left-right)/(chords.length-1)),y=m=>top+(cfg.high-m)/(cfg.high-cfg.low)*plotH,NS='http://www.w3.org/2000/svg';
+  const el=(name,attrs={})=>{const node=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));return node;};
+  svg.replaceChildren();svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',String(H));
+  for(let midi=Math.ceil(cfg.low/12)*12;midi<=cfg.high;midi+=12){const yy=y(midi);svg.appendChild(el('line',{x1:left,y1:yy,x2:W-right,y2:yy,stroke:'#314055','stroke-width':1,opacity:.65}));const label=el('text',{x:left-8,y:yy+3,'text-anchor':'end',class:'voice-axis'});label.textContent=midiName(midi);svg.appendChild(label);}
+  const colors=['#62c9ee','#63d6a5','#f2c46d','#ff8291','#b7a0ff','#e7a5df','#9fb6ff'];
+  plan.edges.forEach((edge,i)=>{const j=(i+1)%chords.length;edge.alignment.matches.forEach(match=>{const x1=x(i),x2=x(j),y1=y(match.fromMidi),y2=y(match.toMidi),color=colors[match.fromIndex%colors.length];let d;if(j===0){const arc=H-24;d=`M ${x1} ${y1} C ${x1+50} ${arc}, ${x2-50} ${arc}, ${x2} ${y2}`;}else d=`M ${x1} ${y1} L ${x2} ${y2}`;svg.appendChild(el('path',{d,class:'voice-link',stroke:color,'stroke-dasharray':j===0?'5 4':'none',opacity:j===0?.55:.72}));});});
+  plan.voicings.forEach((voicing,i)=>{const xx=x(i),label=el('text',{x:xx,y:20,'text-anchor':'middle',fill:'#e7edf7','font-size':11,'font-weight':700});label.textContent=chords[i].symbol;svg.appendChild(label);voicing.notes.forEach((midi,k)=>{const yy=y(midi);svg.appendChild(el('circle',{cx:xx,cy:yy,r:5.2,fill:colors[k%colors.length],class:'voice-note'}));const note=el('text',{x:xx+8,y:yy+3,fill:colors[k%colors.length],'font-size':9,'font-family':'ui-monospace,monospace'});note.textContent=midiName(midi);svg.appendChild(note);});});
+  summary.textContent=`Register ${cfg.low}–${cfg.high} MIDI · mean assigned movement ${plan.meanMotion.toFixed(2)} st/voice · max leap ${plan.maxLeap} st · overlap spectral roughness ${plan.meanRoughness.toFixed(4)} · voice additions ${plan.added} · removals ${plan.removed} · crossings ${plan.crossings} (prevented by ordered matching).`;
+  setTag(badge,`REGISTER ${Math.round(plan.registerScore*100)}% · SPECTRAL ${Math.round(plan.spectralScore*100)}%`,'good');legend.replaceChildren();
+  const labels=['Voice 1','Voice 2','Voice 3','Voice 4','Voice 5','Voice 6','Voice 7'];for(let i=0;i<Math.max(...plan.voicings.map(v=>v.notes.length));i++){const item=document.createElement('span'),dot=document.createElement('i');dot.style.background=colors[i%colors.length];item.append(dot,document.createTextNode(labels[i]||`Voice ${i+1}`));legend.appendChild(item);}
+}
+function planRoutesFromAnchor(){
+  if(!plannerState.graph)buildPlannerGraph();
+  const selected=plannerAnchorIndex();if(selected<0){toast('Select a candidate chord on the map first.');return;}
+  const length=Number(document.getElementById('lengthSelect').value)||6;
+  const weights=plannerWeightsFromUI();plannerState.weights=weights;
+  const root=Number(document.getElementById('rootSelect').value)||0;
+  const starts=plannerState.anchorLocked?[selected]:plannerState.graph.candidates.map((c,i)=>c.rootPc===root?i:-1).filter(i=>i>=0);
+  let primary=runBeamRouteSearch(starts,length,state.policy,state.minShared,plannerState.vocabulary,weights,1);
+  if(!primary.routes.length)primary=runBeamRouteSearch(starts,length,state.policy,state.minShared,plannerState.vocabulary,weights,2);
+  const pitchClassRoutes=primary.routes;
+  const registerRoutes=enrichRoutesWithVoicing(pitchClassRoutes,weights);
+  const front=paretoFilter(registerRoutes);
+  plannerState.routes=front;plannerState.searchStats=primary;
+  renderPlannerRoutes(front,primary);
+  if(front.length){plannerState.selectedRoute=front[0];plannerState.routeLoaded=false;renderVoicingPlan(front[0]);}else{plannerState.selectedRoute=null;plannerState.routeLoaded=false;renderVoicingPlan(null);}
+  setTag(document.getElementById('plannerStatus'),`${pitchClassRoutes.length} PITCH-CLASS ROUTES · ${registerRoutes.length} REGISTERED · ${front.length} PARETO`,registerRoutes.length?'good':'warn');
+  document.getElementById('plannerExplanation').textContent=`Hard constraints: every chord transition satisfies ${POLICY[state.policy].label.toLowerCase()} with at least ${state.minShared} shared pivot(s), including closure. The outer bounded beam searches chord paths; cyclic dynamic programming then selects register voicings for up to 96 routes using order-preserving voice assignment and a timbre-specific partial-spectrum roughness proxy. Pareto filtering includes all six harmonic and two register/spectral objectives. The roughness model is an estimate, not a measured psychoacoustic result.`;
+}
+function syncPlannerWeightLabels(){
+  for(const [id,out] of [['weightPivot','weightPivotValue'],['weightVoice','weightVoiceValue'],['weightRoot','weightRootValue'],['weightFamily','weightFamilyValue'],['weightQuality','weightQualityValue'],['weightDensity','weightDensityValue'],['weightRegister','weightRegisterValue'],['weightSpectral','weightSpectralValue']])document.getElementById(out).textContent=document.getElementById(id).value;
+  document.getElementById('maxVoicingSpanValue').textContent=`${document.getElementById('maxVoicingSpan').value} st`;
+}
+
+/* --------------------------------------------------------------------------
+   Persistent two-role pitch sequencer
+
+   The role objects carry physical bus/channel identity. At a chord boundary,
+   B is promoted to A; the old A object becomes the next B. The pitch pointer is
+   never reconstructed at that handoff.
+   -------------------------------------------------------------------------- */
+function nextChordPitch(currentPitch, pitchClasses, direction) {
+  const set=new Set(pitchClasses);
+  for (let offset=1;offset<=12;offset++) {
+    const candidate=currentPitch+direction*offset;
+    if (set.has(mod(candidate,12))) return candidate;
+  }
+  return currentPitch+direction;
+}
+function nearestChordPitch(reference, pitchClasses, direction) {
+  let best=null, bestDistance=Infinity;
+  for (let m=reference-12;m<=reference+12;m++) {
+    if (!pitchClasses.includes(mod(m,12))) continue;
+    const d=Math.abs(m-reference);
+    if (d<bestDistance || (d===bestDistance && (direction>0?m>best:m<best))) { best=m; bestDistance=d; }
+  }
+  return best===null?reference:best;
+}
+function effectiveOverlap(raw, stepsPerChord) {
+  if (raw<=0) return 0;
+  // Guarantee at least one incoming-strand arpeggio event in short chord slots.
+  return Math.min(0.8,Math.max(raw,1/stepsPerChord));
+}
+class BarberPoleSequencer {
+  constructor(chords, config, voicings=null) {
+    this.chords=chords;
+    this.config=config;
+    this.stepsPerChord=config.beatsPerChord*config.subdivision;
+    this.overlap=effectiveOverlap(config.overlap,this.stepsPerChord);
+    this.voicings=Array.isArray(voicings)?voicings:null;
+    this.registerMode=config.performanceMode==='register'&&this.voicings&&this.voicings.length===chords.length;
+    this.registerPattern=config.registerPattern==='block'?'block':'arp';
+    this.slot=-1;
+    this.A=null;
+    this.B=null;
+  }
+  makeRole(physical,chordIndex,direction,initial=false) {
+    const notes=this.registerMode?this.voicings[chordIndex].notes.slice():[];
+    return {physical,chordIndex,pitch:0,pending:false,emitted:false,
+      voicingNotes:notes,registerCursor:direction<0?Math.max(0,notes.length-1):0,
+      registerSeeded:!!initial,registerSeedReference:null,lastMidi:null};
+  }
+  consumeRegister(role,direction,referenceMidi=null) {
+    const notes=role.voicingNotes;
+    if(!notes.length)return[];
+    if(this.registerPattern==='block') {
+      role.registerSeeded=true;
+      role.lastMidi=notes[Math.floor((notes.length-1)*0.5)];
+      role.emitted=true;
+      return notes.slice();
+    }
+    if(!role.registerSeeded) {
+      const reference=Number.isFinite(role.registerSeedReference)?role.registerSeedReference:referenceMidi;
+      if(Number.isFinite(reference)) {
+        let best=0,bestDistance=Infinity;
+        for(let i=0;i<notes.length;i++) {
+          const d=Math.abs(notes[i]-reference);
+          if(d<bestDistance||(d===bestDistance&&(direction>0?notes[i]>notes[best]:notes[i]<notes[best]))) {best=i;bestDistance=d;}
+        }
+        role.registerCursor=best;
+      } else role.registerCursor=direction<0?notes.length-1:0;
+      role.registerSeeded=true;
+    }
+    const index=mod(role.registerCursor,notes.length),midi=notes[index];
+    role.lastMidi=midi;
+    role.registerCursor=mod(index+(direction<0?-1:1),notes.length);
+    role.emitted=true;
+    return[midi];
+  }
+  directionAt(stepIndex) {
+    if (this.config.direction==='down') return -1;
+    if (this.config.direction==='pendulum') {
+      const wave=this.stepsPerChord*2;
+      return Math.floor(stepIndex/wave)%2===0?1:-1;
+    }
+    return 1;
+  }
+  enterSlot(slot,chordIndex,direction) {
+    const nextIndex=(chordIndex+1)%this.chords.length;
+    if (slot===0 || !this.A) {
+      this.A=this.makeRole(0,chordIndex,direction,true);
+      this.A.pitch=nearestChordPitch(this.config.centerMidi,this.chords[chordIndex].pitchClasses,direction);
+      this.B=this.makeRole(1,nextIndex,direction,false);
+    } else if (this.overlap>0 && this.B && this.B.chordIndex===chordIndex) {
+      const oldA=this.A;
+      this.A=this.B;                 // Promote incoming role without resetting its cursor or physical bus.
+      this.B=oldA;                   // Recycle outgoing bus/channel for the next incoming chord.
+      this.B.chordIndex=nextIndex;
+      this.B.voicingNotes=this.registerMode?this.voicings[nextIndex].notes.slice():[];
+      this.B.registerSeeded=false;
+      this.B.registerSeedReference=null;
+      this.B.registerCursor=direction<0?Math.max(0,this.B.voicingNotes.length-1):0;
+      this.B.lastMidi=null;
+      this.B.pending=false;
+      this.B.emitted=false;
+    } else {
+      // Hard-cut mode retains the primary physical strand but reseeds its new chord voicing near its last register.
+      const previous=this.A;
+      previous.chordIndex=chordIndex;
+      previous.pitch=nextChordPitch(previous.pitch,this.chords[chordIndex].pitchClasses,direction);
+      previous.pending=true;
+      previous.emitted=false;
+      if(this.registerMode) {
+        previous.voicingNotes=this.voicings[chordIndex].notes.slice();
+        previous.registerSeeded=false;
+        previous.registerSeedReference=previous.lastMidi;
+        previous.registerCursor=direction<0?Math.max(0,previous.voicingNotes.length-1):0;
+      }
+      this.A=previous;
+      if(!this.B)this.B=this.makeRole(1,nextIndex,direction,false);
+      this.B.chordIndex=nextIndex;
+      this.B.voicingNotes=this.registerMode?this.voicings[nextIndex].notes.slice():[];
+      this.B.registerSeeded=false;
+      this.B.registerSeedReference=null;
+      this.B.registerCursor=direction<0?Math.max(0,this.B.voicingNotes.length-1):0;
+      this.B.pending=false;
+      this.B.emitted=false;
+    }
+    this.B.chordIndex=nextIndex;
+    if(this.registerMode && this.B.voicingNotes.length===0)this.B.voicingNotes=this.voicings[nextIndex].notes.slice();
+    this.B.pending=false;
+    this.B.emitted=false;
+    this.slot=slot;
+  }
+  consume(role,chord,direction) {
+    if (!role.pending) role.pitch=nextChordPitch(role.pitch,chord.pitchClasses,direction);
+    role.pending=false;
+    role.emitted=true;
+    return role.pitch;
+  }
+  next(stepIndex) {
+    const stepInChord=stepIndex%this.stepsPerChord;
+    const slot=Math.floor(stepIndex/this.stepsPerChord);
+    const chordIndex=slot%this.chords.length;
+    const direction=this.directionAt(stepIndex);
+    const slotStarted=slot!==this.slot;
+    if (slotStarted) this.enterSlot(slot,chordIndex,direction);
+    const chordA=this.chords[chordIndex];
+    const chordB=this.chords[(chordIndex+1)%this.chords.length];
+    const progress=stepInChord/this.stepsPerChord;
+    const overlapStart=1-this.overlap;
+    const incomingActive=this.overlap>0 && progress+1e-10>=overlapStart;
+    const blend=this.overlap>0?Math.max(0,Math.min(1,(progress-overlapStart)/this.overlap)):0;
+    if(this.registerMode) {
+      const incomingStarted=incomingActive&&!this.B.emitted;
+      const rawA=this.consumeRegister(this.A,direction,this.config.centerMidi);
+      let rawB=[];
+      if(incomingActive) rawB=this.consumeRegister(this.B,direction,this.A.lastMidi);
+      const commonSet=new Set(incomingActive?this.A.voicingNotes.filter(m=>this.B.voicingNotes.includes(m)):[]);
+      let registerNotesA=rawA,registerNotesB=rawB,registerNotesPivot=[];
+      if(incomingActive) {
+        if(this.registerPattern==='block') {
+          registerNotesPivot=[...commonSet];
+          registerNotesA=rawA.filter(m=>!commonSet.has(m));
+          registerNotesB=rawB.filter(m=>!commonSet.has(m));
+        } else {
+          const pivotSet=new Set([...rawA,...rawB].filter(m=>commonSet.has(m)));
+          registerNotesPivot=[...pivotSet];
+          registerNotesA=rawA.filter(m=>!commonSet.has(m));
+          registerNotesB=rawB.filter(m=>!commonSet.has(m));
+        }
+      }
+      return {
+        slotStarted,slot,stepInChord,chordIndex,chordA,chordB,
+        roleA:this.A,roleB:this.B,midiA:null,midiB:null,incomingActive,incomingStarted,blend,
+        overlap:this.overlap,stepsPerChord:this.stepsPerChord,registerMode:true,
+        registerPattern:this.registerPattern,registerNotesA,registerNotesB,registerNotesPivot
+      };
+    }
+    const midiA=this.consume(this.A,chordA,direction);
+    let midiB=null;
+    if (incomingActive) {
+      if (!this.B.emitted && !this.B.pending) {
+        this.B.pitch=nextChordPitch(midiA,chordB.pitchClasses,direction);
+        this.B.pending=true;
+      }
+      const candidateB=this.consume(this.B,chordB,direction);
+      // Shepard projection emits every octave of a pitch class. Duplicating the
+      // same pitch class on both equal-power buses would create a correlated +3 dB pivot.
+      if(mod(candidateB,12)!==mod(midiA,12))midiB=candidateB;
+    }
+    return {
+      slotStarted,slot,stepInChord,chordIndex,chordA,chordB,
+      roleA:this.A,roleB:this.B,midiA,midiB,incomingActive,blend,
+      overlap:this.overlap,stepsPerChord:this.stepsPerChord
+    };
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Shepard spectral projection and Web Audio engine
+   -------------------------------------------------------------------------- */
+function shepardRadius(center,octaves) {
+  // Keep the entire octave lattice inside the MIDI pitch range, then stop at
+  // an octave boundary at least 3.5 effective sigma from the centre.
+  const available=Math.max(12,Math.min(center,127-center));
+  return Math.max(12,Math.floor(available/12)*12);
+}
+function shepardSigma(center,octaves) {
+  return Math.min(Math.max(1,octaves)*3.1,shepardRadius(center,octaves)/3.5);
+}
+function shepardGain(midi,center,octaves) {
+  const distance=midi-center;
+  if (Math.abs(distance)>shepardRadius(center,octaves)) return 0;
+  const sigma=shepardSigma(center,octaves);
+  const g=Math.exp(-0.5*(distance/sigma)*(distance/sigma));
+  return g<0.003?0:g;
+}
+function shepardEnergyNorm(pitchClass,center,octaves) {
+  const radius=shepardRadius(center,octaves);
+  let energy=0;
+  for(let midi=center-radius;midi<=center+radius;midi++) {
+    if(mod(midi,12)!==pitchClass)continue;
+    const gain=shepardGain(midi,center,octaves);
+    energy+=gain*gain;
+  }
+  return energy>0?1/Math.sqrt(energy):1;
+}
+class AudioEngine {
+  constructor() {
+    this.ctx=null; this.master=null; this.buses=[];
+    this.timer=null; this.nextTime=0; this.stepIndex=0;
+    this.lookaheadMs=25; this.ahead=0.16;
+    this.sequencer=null; this.runConfig=null; this.runChords=null; this.runVoicings=null; this.starting=false;
+  }
+  init() {
+    if (this.ctx) return;
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if (!AudioContextClass) throw new Error('Web Audio is not supported by this browser.');
+    this.ctx=new AudioContextClass();
+    const comp=this.ctx.createDynamicsCompressor();
+    comp.threshold.value=-17; comp.knee.value=16; comp.ratio.value=3.2;
+    comp.attack.value=0.006; comp.release.value=0.18;
+    this.master=this.ctx.createGain();
+    this.master.gain.value=0.8;
+    this.master.connect(comp); comp.connect(this.ctx.destination);
+    this.buses=[0,1,2].map(()=>{
+      const gain=this.ctx.createGain(); gain.gain.value=0; gain.connect(this.master); return gain;
+    });
+  }
+  async start() {
+    if (this.starting||state.playing) return;
+    this.starting=true;
+    try {
+    this.init();
+    if (this.ctx.state==='suspended') await this.ctx.resume();
+    if (state.chords.length<2) throw new Error('Generate or apply a progression first.');
+    this.runChords=state.chords.map(c=>({...c,pitchClasses:[...c.pitchClasses]}));
+    const performanceMode=document.getElementById('performanceModeSelect').value;
+    const registerPattern=document.getElementById('registerPatternSelect').value;
+    const routeVoicings=performanceMode==='register'?selectedRouteVoicingsForCurrentChords():null;
+    if(performanceMode==='register'&&!routeVoicings) throw new Error('Register mode needs a selected, current route. Select a route in the planner or switch back to Shepard mode.');
+    this.runConfig={
+      bpm:state.bpm,beatsPerChord:state.beatsPerChord,subdivision:state.subdivision,
+      centerMidi:state.centerMidi,octaveSpan:state.octaveSpan,direction:state.direction,
+      timbre:state.timbre,overlap:state.overlap,performanceMode,registerPattern
+    };
+    this.runVoicings=routeVoicings;
+    this.sequencer=new BarberPoleSequencer(this.runChords,this.runConfig,this.runVoicings);
+    this.stepIndex=0;
+    const now=this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now); this.master.gain.setValueAtTime(0.8,now);
+    for (const bus of this.buses) { bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(0,now); }
+    this.nextTime=now+0.07;
+    state.playing=true;
+    this.timer=setInterval(()=>this.scheduler(),this.lookaheadMs);
+    document.getElementById('editControls').disabled=true;
+    document.getElementById('playbackControls').disabled=true;
+    document.getElementById('midiControls').disabled=true;
+    document.getElementById('playBtn').disabled=true;
+    document.getElementById('stopBtn').disabled=false;
+    setTag(document.getElementById('transportState'),'PLAYING','good');
+    document.getElementById('playbackNote').textContent='Playing from a fixed settings snapshot. Stop to edit the progression or parameters.';
+    } finally { this.starting=false; }
+  }
+  stop() {
+    if (!this.ctx) return;
+    state.playing=false;
+    if (this.timer) clearInterval(this.timer);
+    this.timer=null;
+    const now=this.ctx.currentTime;
+    for (const bus of this.buses) {
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setTargetAtTime(0,now,0.012);
+    }
+    this.master.gain.setTargetAtTime(0,now,0.018);
+    document.getElementById('editControls').disabled=false;
+    document.getElementById('playbackControls').disabled=false;
+    document.getElementById('midiControls').disabled=false;
+    document.getElementById('playBtn').disabled=false;
+    document.getElementById('stopBtn').disabled=true;
+    setTag(document.getElementById('transportState'),'STOPPED');
+    document.getElementById('playbackNote').textContent='Stopped. Settings can be changed before the next start.';
+    document.getElementById('currentChord').textContent='—';
+    document.getElementById('incomingChord').textContent='—';
+  }
+  scheduler() {
+    if (!state.playing || !this.ctx || !this.sequencer) return;
+    const now=this.ctx.currentTime;
+    const stepDuration=(60/this.runConfig.bpm)/this.runConfig.subdivision;
+    // Do not dump thousands of stale events after a suspended/background tab.
+    // Restart at a clean cycle boundary and re-anchor the physical buses.
+    if (this.nextTime < now-Math.max(0.35,stepDuration*3)) {
+      this.sequencer=new BarberPoleSequencer(this.runChords,this.runConfig,this.runVoicings);
+      this.stepIndex=0; this.nextTime=now+0.05;
+      for (const bus of this.buses) {
+        bus.gain.cancelScheduledValues(now);
+        bus.gain.setValueAtTime(0,now);
+      }
+    }
+    while (this.nextTime < this.ctx.currentTime + this.ahead) {
+      const result=this.sequencer.next(this.stepIndex);
+      if (result.slotStarted) this.scheduleSlotEnvelope(result,this.nextTime,stepDuration);
+      this.scheduleStep(result,this.nextTime,stepDuration);
+      document.getElementById('currentChord').textContent=result.chordA.symbol;
+      document.getElementById('incomingChord').textContent=result.overlap>0?result.chordB.symbol:'—';
+      this.nextTime+=stepDuration;
+      this.stepIndex++;
+    }
+  }
+  scheduleSlotEnvelope(result,stepTime,stepDuration) {
+    const slotStart=stepTime-result.stepInChord*stepDuration;
+    const slotDuration=result.stepsPerChord*stepDuration;
+    const busA=this.buses[result.roleA.physical];
+    const busB=this.buses[result.roleB.physical];
+    // At the boundary, the promoted B bus is already at unity and the old A
+    // bus is at zero. These anchors preserve that state instead of swapping it.
+    if (result.slot===0) {
+      busA.gain.setValueAtTime(1,slotStart);
+      busB.gain.setValueAtTime(0,slotStart);
+      this.buses[2].gain.setValueAtTime(0,slotStart);
+    }
+    // Later boundaries inherit the exact 1/0 endpoints of the preceding curves;
+    // adding another anchor at that same timestamp can create overlapping
+    // AudioParam automation events in some browser implementations.
+    if (result.overlap<=0) return;
+    const start=slotStart+slotDuration*(1-result.overlap);
+    const duration=slotDuration*result.overlap;
+    const count=96;
+    const fadeA=new Float32Array(count),fadeB=new Float32Array(count);
+    for (let i=0;i<count;i++) {
+      const x=i/(count-1);
+      fadeA[i]=i===count-1?0:Math.cos(x*Math.PI*0.5);
+      fadeB[i]=i===count-1?1:Math.sin(x*Math.PI*0.5);
+    }
+    // Curves modulate entire buses, including notes that were triggered earlier.
+    busA.gain.setValueCurveAtTime(fadeA,start,duration);
+    busB.gain.setValueCurveAtTime(fadeB,start,duration);
+    // Exact-register common tones are emitted once on a dedicated pivot bus,
+    // preventing correlated duplicate notes from summing across the two strands.
+    if(result.registerMode) {
+      const pivot=this.buses[2].gain;
+      pivot.setValueAtTime(1,start);
+      pivot.setValueAtTime(0,slotStart+slotDuration);
+    }
+  }
+  scheduleStep(result,time,stepDuration) {
+    if(result.registerMode) {
+      const block=result.registerPattern==='block';
+      const pulse=block?(result.stepInChord%this.runConfig.subdivision===0||result.incomingStarted):true;
+      if(!pulse)return;
+      const beatDuration=stepDuration*this.runConfig.subdivision;
+      const release=block?Math.min(this.runConfig.timbre==='bell'?0.24:0.10,beatDuration*0.22):(this.runConfig.timbre==='bell'?0.18:0.065);
+      const gateDuration=block?beatDuration*0.70:stepDuration*0.90;
+      const emit=(notes,busIndex)=>{
+        if(!notes||!notes.length)return;
+        const amp=(block?0.12:0.115)/Math.sqrt(notes.length);
+        for(const midi of notes)this.triggerVoice(midi,amp,time,gateDuration,release,this.runConfig.timbre,busIndex);
+      };
+      emit(result.registerNotesA,result.roleA.physical);
+      emit(result.registerNotesB,result.roleB.physical);
+      // Pivot notes remain at unity through overlap, instead of being attenuated
+      // by either strand's equal-power curve.
+      emit(result.registerNotesPivot,2);
+      return;
+    }
+    const overlapActive=result.overlap>0;
+    const release=overlapActive
+      ? (this.runConfig.timbre==='bell'?0.22:0.08)
+      : Math.min(this.runConfig.timbre==='bell'?0.22:0.08,stepDuration*0.16);
+    const totalLife=overlapActive?stepDuration*1.38:stepDuration*0.96;
+    const gateDuration=Math.max(0.004,totalLife-release);
+    this.emitShepard(result.midiA,result.roleA.physical,time,gateDuration,release);
+    if (result.midiB!==null) this.emitShepard(result.midiB,result.roleB.physical,time,gateDuration,release);
+  }
+  emitShepard(baseMidi,busIndex,startTime,duration,release) {
+    const pc=mod(baseMidi,12);
+    const radius=shepardRadius(this.runConfig.centerMidi,this.runConfig.octaveSpan);
+    const lo=this.runConfig.centerMidi-radius, hi=this.runConfig.centerMidi+radius;
+    const norm=shepardEnergyNorm(pc,this.runConfig.centerMidi,this.runConfig.octaveSpan);
+    for (let midi=lo;midi<=hi;midi++) {
+      if (mod(midi,12)!==pc) continue;
+      const gain=shepardGain(midi,this.runConfig.centerMidi,this.runConfig.octaveSpan)*norm;
+      if (gain>0.004) this.triggerVoice(midi,gain*0.105,startTime,duration,release,this.runConfig.timbre,busIndex);
+    }
+  }
+  triggerVoice(midi,amplitude,startTime,duration,release,timbre,busIndex) {
+    const freq=440*Math.pow(2,(midi-69)/12);
+    const env=this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001,startTime);
+    const peak=Math.max(0.0002,amplitude);
+    const attack=timbre==='bell'?0.018:0.008;
+    env.gain.linearRampToValueAtTime(peak,startTime+attack);
+    const voiceEnd=startTime+duration+release;
+    env.gain.exponentialRampToValueAtTime(0.0001,voiceEnd);
+    env.connect(this.buses[busIndex]);
+
+    if (timbre==='pluck') {
+      const osc=this.ctx.createOscillator();
+      const filter=this.ctx.createBiquadFilter();
+      osc.type='sawtooth'; osc.frequency.setValueAtTime(freq,startTime);
+      filter.type='lowpass'; filter.frequency.setValueAtTime(Math.min(6200,freq*5),startTime);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(220,freq*1.25),startTime+duration);
+      filter.Q.value=1.1; osc.connect(filter); filter.connect(env);
+      osc.start(startTime); osc.stop(voiceEnd+0.01);
+    } else {
+      const fundamental=this.ctx.createOscillator();
+      fundamental.type=timbre==='bell'?'sine':'triangle';
+      fundamental.frequency.setValueAtTime(freq,startTime);
+      fundamental.connect(env); fundamental.start(startTime);
+      fundamental.stop(voiceEnd+0.01);
+      const partial=this.ctx.createOscillator();
+      const partialGain=this.ctx.createGain();
+      partial.type='sine'; partial.frequency.setValueAtTime(freq*(timbre==='bell'?2.76:2),startTime);
+      partialGain.gain.setValueAtTime(timbre==='bell'?0.20:0.13,startTime);
+      partialGain.gain.exponentialRampToValueAtTime(0.0001,startTime+Math.max(0.04,duration*(timbre==='bell'?0.65:0.8)));
+      partial.connect(partialGain); partialGain.connect(env);
+      partial.start(startTime); partial.stop(voiceEnd+0.01);
+    }
+  }
+}
+const audio=new AudioEngine();
+
+/* --------------------------------------------------------------------------
+   Standard MIDI File exporter — same progression sequencer and strand roles
+   -------------------------------------------------------------------------- */
+function writeVarLen(value) {
+  let buffer=value&0x7f; const bytes=[];
+  while ((value=Math.floor(value/128))>0) { buffer<<=8; buffer|=(value&0x7f)|0x80; }
+  while (true) { bytes.push(buffer&0xff); if (buffer&0x80) buffer>>=8; else break; }
+  return bytes;
+}
+function exportMidi() {
+  if (state.chords.length<2) { toast('Generate or apply a progression first.'); return; }
+  const performanceMode=document.getElementById('performanceModeSelect').value;
+  const registerPattern=document.getElementById('registerPatternSelect').value;
+  const routeVoicings=performanceMode==='register'?selectedRouteVoicingsForCurrentChords():null;
+  if(performanceMode==='register'&&!routeVoicings) { toast('Register MIDI needs a selected, current route from the planner.'); return; }
+  const config={
+    bpm:state.bpm,beatsPerChord:state.beatsPerChord,subdivision:state.subdivision,
+    centerMidi:state.centerMidi,octaveSpan:state.octaveSpan,direction:state.direction,
+    timbre:state.timbre,overlap:state.overlap,performanceMode,registerPattern
+  };
+  const chords=state.chords.map(c=>({...c,pitchClasses:[...c.pitchClasses]}));
+  const seq=new BarberPoleSequencer(chords,config,routeVoicings);
+  const loops=Number(document.getElementById('loopsSelect').value)||4;
+  const baseVelocity=Number(document.getElementById('midiVelocity').value)||96;
+  const PPQ=480, ticksPerStep=PPQ/config.subdivision;
+  const stepsPerChord=config.beatsPerChord*config.subdivision;
+  const totalSteps=stepsPerChord*chords.length*loops;
+  const overlap=effectiveOverlap(config.overlap,stepsPerChord);
+  const events=[];
+  const add=(tick,order,bytes)=>events.push({tick,order,bytes});
+  // A repeated same-pitch note on one channel is merged into a longer note rather
+  // than overlapping note-on/note-off pairs that can retrigger or prematurely stop.
+  const activeNotes=new Map();
+  const emitMidiPitch=(midi,channel,tick,length,velocity)=>{
+    if(!Number.isInteger(midi)||midi<0||midi>127)return;
+    const key=`${channel}:${midi}`,existing=activeNotes.get(key),offTick=tick+Math.max(1,length);
+    if(existing&&tick<=existing.offTick) { existing.offTick=Math.max(existing.offTick,offTick); return; }
+    if(existing) { add(existing.offTick,0,[0x80|channel,midi,0]); activeNotes.delete(key); }
+    const entry={midi,channel,offTick,velocity};activeNotes.set(key,entry);
+    add(tick,2,[0x90|channel,midi,velocity]);
+  };
+  const emitShepard=(baseMidi,channel,tick,length)=>{
+    const pc=mod(baseMidi,12),radius=shepardRadius(config.centerMidi,config.octaveSpan);
+    const norm=shepardEnergyNorm(pc,config.centerMidi,config.octaveSpan);
+    for(let midi=config.centerMidi-radius;midi<=config.centerMidi+radius;midi++) {
+      if(mod(midi,12)!==pc||midi<0||midi>127)continue;
+      const g=shepardGain(midi,config.centerMidi,config.octaveSpan)*norm;
+      if(g<=0.004)continue;
+      const velocity=Math.max(1,Math.min(127,Math.round(baseVelocity*g)));
+      emitMidiPitch(midi,channel,tick,length,velocity);
+    }
+  };
+  const emitRegister=(notes,channel,tick,length,block)=>{
+    if(!notes||!notes.length)return;
+    const scale=block?1/Math.sqrt(notes.length):1;
+    const velocity=Math.max(1,Math.min(127,Math.round(baseVelocity*0.92*scale)));
+    for(const midi of notes)emitMidiPitch(midi,channel,tick,length,velocity);
+  };
+  const expression=gain=>Math.max(0,Math.min(127,Math.round(gain*127)));
+  const controlStep=60;
+  for(let step=0;step<totalSteps;step++) {
+    const result=seq.next(step),tick=step*ticksPerStep;
+    if(result.slotStarted) {
+      const slotTicks=stepsPerChord*ticksPerStep;
+      const fadeStartTick=overlap>0?Math.round(slotTicks*(1-overlap)):slotTicks;
+      const controlOffsets=new Set([0,fadeStartTick,slotTicks]);
+      if(overlap>0)for(let offset=fadeStartTick+controlStep;offset<slotTicks;offset+=controlStep)controlOffsets.add(offset);
+      for(const offset of [...controlOffsets].sort((a,b)=>a-b)) {
+        const x=overlap>0?Math.max(0,Math.min(1,(offset-fadeStartTick)/(slotTicks-fadeStartTick))):0;
+        const ga=overlap>0?Math.cos(x*Math.PI*0.5):1;
+        const gb=overlap>0?Math.sin(x*Math.PI*0.5):0;
+        add(tick+offset,1,[0xB0|result.roleA.physical,11,expression(ga)]);
+        add(tick+offset,1,[0xB0|result.roleB.physical,11,expression(gb)]);
+      }
+      // Third channel owns exact-register common tones during the overlap only.
+      add(tick,1,[0xB2,11,0]);
+      if(result.registerMode&&overlap>0) {
+        add(tick+fadeStartTick,1,[0xB2,11,127]);
+        add(tick+slotTicks,1,[0xB2,11,0]);
+      }
+    }
+    if(result.registerMode) {
+      const block=registerPattern==='block';
+      const pulse=block?(result.stepInChord%config.subdivision===0||result.incomingStarted):true;
+      if(!pulse)continue;
+      const length=block?Math.max(12,Math.round(ticksPerStep*config.subdivision*0.70)):Math.max(8,Math.round(ticksPerStep*0.88));
+      emitRegister(result.registerNotesA,result.roleA.physical,tick,length,block);
+      emitRegister(result.registerNotesB,result.roleB.physical,tick,length,block);
+      emitRegister(result.registerNotesPivot,2,tick,length,block);
+    } else {
+      const noteLength=Math.max(12,Math.round(ticksPerStep*(overlap>0?1.30:0.90)));
+      emitShepard(result.midiA,result.roleA.physical,tick,noteLength);
+      if(result.midiB!==null)emitShepard(result.midiB,result.roleB.physical,tick,noteLength);
+    }
+  }
+  for(const entry of activeNotes.values())add(entry.offTick,0,[0x80|entry.channel,entry.midi,0]);
+  events.sort((a,b)=>a.tick-b.tick||a.order-b.order);
+  const finalEventTick=events.length?events[events.length-1].tick:0;
+  for(let channel=0;channel<3;channel++)add(finalEventTick+1,1,[0xB0|channel,11,127]);
+  events.sort((a,b)=>a.tick-b.tick||a.order-b.order);
+  const tempo=Math.round(60000000/config.bpm),trackName='Shepard Continuum';
+  const track=[0x00,0xff,0x51,0x03,(tempo>>16)&255,(tempo>>8)&255,tempo&255,
+    0x00,0xff,0x03,trackName.length,...Array.from(trackName).map(c=>c.charCodeAt(0)),
+    0x00,0xC0,0x04,0x00,0xC1,0x04,0x00,0xC2,0x04];
+  let lastTick=0;
+  for(const ev of events){const delta=Math.max(0,ev.tick-lastTick);lastTick=ev.tick;track.push(...writeVarLen(delta),...ev.bytes);}
+  track.push(0x00,0xff,0x2f,0x00);
+  const header=[0x4d,0x54,0x68,0x64,0,0,0,6,0,0,0,1,(PPQ>>8)&255,PPQ&255];
+  const len=track.length,trackHeader=[0x4d,0x54,0x72,0x6b,(len>>>24)&255,(len>>>16)&255,(len>>>8)&255,len&255];
+  const blob=new Blob([new Uint8Array([...header,...trackHeader,...track])],{type:'audio/midi'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  a.download=`Shepard_Continuum_${performanceMode}_${config.direction}_${config.bpm}BPM_${loops}x.mid`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  const modeText=performanceMode==='register'?`register voicings (${registerPattern==='block'?'full-chord pulses':'voice-led arpeggio'})`:'Shepard octave lattice';
+  document.getElementById('midiInfo').textContent=`Exported ${loops} cycles using ${modeText}. ${events.length} MIDI events across three channels: outgoing, incoming and exact shared-pivot tones. Repeated same-pitch notes are merged to prevent overlapping note-off errors.`;
+  toast('MIDI exported.');
+}
+
+/* --------------------------------------------------------------------------
+   Controls and startup
+   -------------------------------------------------------------------------- */
+function midiName(midi) {
+  const pc=mod(midi,12);
+  return `${pcName(pc)}${Math.floor(midi/12)-1}`;
+}
+function syncControlLabels() {
+  const set=(id,value)=>document.getElementById(id).textContent=value;
+  const steps=Math.max(1,state.beatsPerChord*state.subdivision);
+  const effective=effectiveOverlap(state.overlap,steps);
+  set('overlapValue',state.overlap<=0?'0%':`${Math.round(state.overlap*100)}%${effective>state.overlap+1e-9?` · effective ${Math.round(effective*100)}%`:''}`);
+  set('bpmValue',`${state.bpm} BPM`);
+  set('beatsValue',String(state.beatsPerChord));
+  set('centerValue',`${midiName(state.centerMidi)} · ${state.centerMidi}`);
+  set('widthValue',`${state.octaveSpan} oct`);
+}
+function bindControls() {
+  document.getElementById('generateBtn').addEventListener('click',()=>{
+    state.policy=document.getElementById('policySelect').value;
+    state.minShared=Number(document.getElementById('sharedSelect').value)||1;
+    buildPlannerGraph();
+    toast('Searching compatible closed routes across the candidate graph…');
+    requestAnimationFrame(()=>planRoutesFromAnchor());
+  });
+  document.getElementById('buildMapBtn').addEventListener('click',()=>{
+    state.policy=document.getElementById('policySelect').value;
+    state.minShared=Number(document.getElementById('sharedSelect').value)||1;
+    buildPlannerGraph();plannerState.routes=[];plannerState.selectedRoute=null;plannerState.routeLoaded=false;document.getElementById('routeResults').innerHTML='<div class="status">Candidate map rebuilt. Search for routes from the current origin.</div>';document.getElementById('routeCount').textContent='0 routes';renderVoicingPlan(null);toast('Candidate compatibility map rebuilt.');
+  });
+  document.getElementById('planRoutesBtn').addEventListener('click',()=>{
+    state.policy=document.getElementById('policySelect').value;
+    state.minShared=Number(document.getElementById('sharedSelect').value)||1;
+    if(!plannerState.graph||plannerState.vocabulary!==document.getElementById('vocabularySelect').value)buildPlannerGraph();
+    planRoutesFromAnchor();
+  });
+  document.getElementById('clearAnchorBtn').addEventListener('click',()=>{
+    plannerState.anchorKey=null;plannerState.anchorLocked=false;buildPlannerGraph();
+    document.getElementById('routeResults').innerHTML='<div class="status">Anchor reset to the selected starting root. Search to generate routes.</div>';
+    document.getElementById('routeCount').textContent='0 routes';plannerState.selectedRoute=null;plannerState.routeLoaded=false;renderVoicingPlan(null);
+  });
+  for(const id of ['weightPivot','weightVoice','weightRoot','weightFamily','weightQuality','weightDensity','weightRegister','weightSpectral'])document.getElementById(id).addEventListener('input',()=>{syncPlannerWeightLabels();if(plannerState.graph)renderCandidateMap();});
+  for(const id of ['voicingRangeSelect','maxVoicingSpan','voicingTimbreSelect'])document.getElementById(id).addEventListener(id==='maxVoicingSpan'?'input':'change',()=>{if(id==='voicingTimbreSelect'){state.timbre=document.getElementById(id).value;document.getElementById('timbreSelect').value=state.timbre;}syncPlannerWeightLabels();VOICING_CACHE.clear();VOICING_EDGE_CACHE.clear();if(plannerState.selectedRoute)document.getElementById('voicingSummary').textContent='Voicing constraints changed. Search routes again to recompute cyclic register assignments.';});
+  document.getElementById('routeRootMode').addEventListener('change',()=>{if(plannerState.graph)renderCandidateMap();});
+  document.getElementById('routeBeamWidth').addEventListener('change',()=>{});
+  document.getElementById('characterSelect').addEventListener('change',e=>{
+    const presets={
+      balanced:[75,70,55,55,65,45,72,65,'mixed'],flowing:[90,95,25,30,85,35,92,72,'compact'],
+      wide:[40,35,95,45,45,45,68,42,'wide'],colourful:[55,55,65,95,65,85,65,92,'fifths']
+    };
+    const p=presets[e.target.value]||presets.balanced;
+    ['weightPivot','weightVoice','weightRoot','weightFamily','weightQuality','weightDensity','weightRegister','weightSpectral'].forEach((id,i)=>document.getElementById(id).value=p[i]);
+    document.getElementById('routeRootMode').value=p[8];syncPlannerWeightLabels();if(plannerState.graph)renderCandidateMap();
+  });
+  document.getElementById('vocabularySelect').addEventListener('change',()=>{plannerState.graph=null;buildPlannerGraph();plannerState.routes=[];plannerState.selectedRoute=null;plannerState.routeLoaded=false;document.getElementById('routeResults').innerHTML='<div class="status">Chord vocabulary changed. Search again to calculate routes.</div>';document.getElementById('routeCount').textContent='0 routes';renderVoicingPlan(null);});
+  document.getElementById('rootSelect').addEventListener('change',()=>{plannerState.anchorKey=null;plannerState.anchorLocked=false;plannerState.graph=null;buildPlannerGraph();plannerState.routes=[];plannerState.selectedRoute=null;plannerState.routeLoaded=false;document.getElementById('routeResults').innerHTML='<div class="status">Starting root changed. Search again to calculate routes.</div>';document.getElementById('routeCount').textContent='0 routes';renderVoicingPlan(null);});
+  document.getElementById('applyCustomBtn').addEventListener('click',()=>{
+    const tokens=document.getElementById('customInput').value.split(/[;,|\n]+/).map(s=>s.trim()).filter(Boolean);
+    const parsed=tokens.map(parseChordSymbol);
+    if (!tokens.length || parsed.some(c=>!c)) { toast('Could not parse every chord. Supported examples: C, Cm, Fsus4, Bbmaj7, Dm9, Gadd9.'); return; }
+    state.policy=document.getElementById('policySelect').value;
+    state.minShared=Number(document.getElementById('sharedSelect').value);
+    loadChords(parsed,'Custom progression applied without removing or weakening any chord tones.');
+  });
+  document.getElementById('transitionSelect').addEventListener('change',e=>{
+    state.selectedTransition=Number(e.target.value)||0; state.selectedChord=state.selectedTransition; renderProgression();
+  });
+  document.getElementById('policySelect').addEventListener('change',e=>{
+    state.policy=e.target.value;renderProgression();plannerState.graph=null;buildPlannerGraph();plannerState.routes=[];plannerState.selectedRoute=null;plannerState.routeLoaded=false;document.getElementById('routeResults').innerHTML='<div class="status">Compatibility policy changed. Search again to rebuild routes.</div>';document.getElementById('routeCount').textContent='0 routes';renderVoicingPlan(null);
+  });
+  document.getElementById('sharedSelect').addEventListener('change',e=>{
+    state.minShared=Number(e.target.value)||1;renderProgression();plannerState.graph=null;buildPlannerGraph();plannerState.routes=[];plannerState.selectedRoute=null;plannerState.routeLoaded=false;document.getElementById('routeResults').innerHTML='<div class="status">Pivot requirement changed. Search again to rebuild routes.</div>';document.getElementById('routeCount').textContent='0 routes';renderVoicingPlan(null);
+  });
+  const range=(id,fn)=>document.getElementById(id).addEventListener('input',e=>{fn(Number(e.target.value));syncControlLabels();});
+  range('overlapSlider',v=>state.overlap=v/100);
+  range('bpmSlider',v=>state.bpm=v);
+  range('beatsSlider',v=>state.beatsPerChord=v);
+  range('centerSlider',v=>state.centerMidi=v);
+  range('widthSlider',v=>state.octaveSpan=v);
+  document.getElementById('subdivisionSelect').addEventListener('change',e=>{state.subdivision=Number(e.target.value);syncControlLabels();});
+  document.getElementById('directionSelect').addEventListener('change',e=>state.direction=e.target.value);
+  document.getElementById('timbreSelect').addEventListener('change',e=>{state.timbre=e.target.value;document.getElementById('voicingTimbreSelect').value=e.target.value;VOICING_CACHE.clear();VOICING_EDGE_CACHE.clear();if(plannerState.selectedRoute)document.getElementById('voicingSummary').textContent='Playback timbre changed. Search routes again to recompute the matching spectral model.';});
+  document.getElementById('performanceModeSelect').addEventListener('change',e=>{
+    state.performanceMode=e.target.value;
+    if(state.performanceMode==='register'&&!selectedRouteVoicingsForCurrentChords()) {
+      document.getElementById('playbackNote').textContent='Register mode is selected, but no current route has been loaded. Select a route card in the planner first.';
+    } else if(state.performanceMode==='register') {
+      document.getElementById('playbackNote').textContent='Register-aware mode is ready. The selected route’s MIDI voicings drive the two complete chord strands; exact shared notes use a dedicated pivot bus.';
+    } else {
+      document.getElementById('playbackNote').textContent='Shepard mode projects the two unbounded pitch-class strands across the Gaussian octave lattice. Register voicings remain available in the planner.';
+    }
+  });
+  document.getElementById('registerPatternSelect').addEventListener('change',e=>{
+    state.registerPattern=e.target.value;
+    document.getElementById('playbackNote').textContent=e.target.value==='block'
+      ?'Full-chord pulses play every note in each selected voicing once per beat. During overlap, both complete voicings sound together; exact shared MIDI notes are owned by the pivot bus.'
+      :'Voice-led arpeggio advances through each selected voicing. The incoming strand starts near the outgoing strand’s last register and is promoted without resetting its cursor.';
+  });
+  document.getElementById('playBtn').addEventListener('click',async()=>{
+    try { await audio.start(); }
+    catch (err) { toast(err&&err.message?err.message:'Could not start audio.'); }
+  });
+  document.getElementById('stopBtn').addEventListener('click',()=>audio.stop());
+  document.getElementById('exportBtn').addEventListener('click',exportMidi);
+}
+
+bindControls();
+state.performanceMode=document.getElementById('performanceModeSelect').value;
+state.registerPattern=document.getElementById('registerPatternSelect').value;
+syncControlLabels();
+state.policy='strict'; state.minShared=1; state.generationSerial=0;
+const initial=findBestClosedCycle(0,6,'strict',1,'balanced','extended',0x53485044);
+if (initial) {
+  loadChords(initial.path,'Initial cycle generated by complete-chord search. Every edge, including closure, passes strict compatibility.');
+  plannerState.anchorKey=`${initial.path[0].rootPc}:${initial.path[0].type}`;
+}
+else {
+  state.policy='consonant';
+  document.getElementById('policySelect').value='consonant';
+  const relaxed=findBestClosedCycle(0,6,'consonant',1,'balanced','extended',0x53485044);
+  if (relaxed) loadChords(relaxed.path,'No strict cycle was found in the initial search; loaded a verified consonant cycle instead.');
+  else toast('No initial compatible cycle found. Choose a different vocabulary or policy and generate one.');
+}
+syncPlannerWeightLabels();
+buildPlannerGraph();
+</script>
+</body>
+</html>
