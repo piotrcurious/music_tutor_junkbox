@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ostinato Generator & Harmonic Trajectory Explorer</title>
+<style>
+  :root {
+    --bg: #111214;
+    --bg-panel: #17191c;
+    --bg-card: #1e2125;
+    --bg-card-hover: #25292f;
+    --border: #2c3138;
+    --border-bright: #3e4550;
+    --text: #e6e8ec;
+    --text-dim: #9aa2b1;
+    --text-muted: #656d7c;
+    --accent: #d4a359;
+    --accent-dim: rgba(212, 163, 89, 0.14);
+    --pos: #5ea87a;
+    --pos-dim: rgba(94, 168, 122, 0.14);
+    --neg: #c46a6a;
+    --neg-dim: rgba(196, 106, 106, 0.14);
+    --info: #729ec4;
+    --info-dim: rgba(114, 158, 196, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --radius: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  /* Layout Shell */
+  .app {
+    display: grid;
+    grid-template-rows: 48px 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Top Transport Bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+    overflow-x: auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+  .brand-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .brand h1 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+  .brand span {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .sep { width: 1px; height: 22px; background: var(--border); flex-shrink: 0; }
+
+  .transport-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  label.inline {
+    color: var(--text-dim);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Buttons & Inputs */
+  button, select, input[type="number"] {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--text);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    outline: none;
+  }
+  button:hover, select:hover { border-color: var(--border-bright); background: var(--bg-card-hover); }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: var(--info-dim);
+    border-color: rgba(114, 158, 196, 0.45);
+    color: var(--info);
+    font-weight: 600;
+  }
+  button.primary.active {
+    background: var(--info);
+    color: #0d1014;
+  }
+  button.amber {
+    background: var(--accent-dim);
+    border-color: rgba(212, 163, 89, 0.45);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  button.amber.active {
+    background: var(--accent);
+    color: #14110b;
+  }
+  button.violet {
+    background: rgba(255,255,255,0.06);
+    border-color: var(--border-bright);
+    color: var(--text);
+    font-weight: 600;
+  }
+  button.green {
+    background: var(--pos-dim);
+    border-color: rgba(94, 168, 122, 0.45);
+    color: var(--pos);
+  }
+  button.red {
+    background: var(--neg-dim);
+    border-color: rgba(196, 106, 106, 0.45);
+    color: var(--neg);
+  }
+  button.sm { padding: 3px 6px; font-size: 10px; border-radius: 5px; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    background: var(--border-bright);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    width: 100%;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg-panel);
+  }
+  button.primary.active {
+    background: var(--cyan);
+    color: #041016;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+  }
+  button.amber {
+    background: var(--amber-dim);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: var(--amber);
+    font-weight: 600;
+  }
+  button.amber.active {
+    background: var(--amber);
+    color: #160e02;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+  }
+  button.violet {
+    background: var(--violet-dim);
+    border-color: rgba(167, 139, 250, 0.5);
+    color: var(--violet);
+    font-weight: 600;
+  }
+  button.green {
+    background: var(--green-dim);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: var(--green);
+  }
+  button.red {
+    background: var(--red-dim);
+    border-color: rgba(251, 113, 133, 0.45);
+    color: var(--red);
+  }
+  button.sm { padding: 3px 6px; font-size: 10px; border-radius: 5px; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--border-bright);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    width: 100%;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--cyan);
+    border: 2px solid #080b12;
+    box-shadow: 0 0 6px rgba(34, 211, 238, 0.6);
+  }
+  input[type="number"] {
+    width: 60px;
+    font-family: var(--mono);
+    padding: 4px 6px;
+  }
+  .mono { font-family: var(--mono); }
+
+  /* Main 3-column Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 270px 1fr 310px;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px;
+    gap: 10px;
+  }
+  .panel.right {
+    border-right: none;
+    border-left: 1px solid var(--border);
+  }
+
+  .section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+  .section-title .badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.06);
+    color: var(--cyan);
+  }
+
+  .control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .control-header span.val {
+    font-family: var(--mono);
+    color: var(--text);
+    font-size: 10px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn-row > button { flex: 1; }
+
+  /* Center Column: WebGL + Bottom Inspector */
+  .center-col {
+    display: grid;
+    grid-template-rows: 1fr 195px;
+    min-height: 0;
+    min-width: 0;
+    background: #06090f;
+  }
+  .viewport-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #glCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #glCanvas:active { cursor: grabbing; }
+
+  .hud-overlay {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hud-pill {
+    background: rgba(8, 11, 18, 0.78);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(6px);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--text-dim);
+    width: fit-content;
+  }
+  .hud-pill b { color: #fff; }
+  .hud-legend {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 10px; color: var(--text-dim);
+    background: rgba(8,11,18,0.72); padding: 2px 7px; border-radius: 4px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Bottom Inspector Strip */
+  .inspector {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .inspector-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .seq-grid {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    flex: 1;
+    align-items: stretch;
+  }
+  .step-cell {
+    min-width: 48px;
+    flex: 1;
+    background: #141619;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 5px 4px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    transition: border-color 0.08s ease, background 0.08s ease;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .step-cell:hover {
+    border-color: var(--border-bright);
+    background: #1c1f24;
+  }
+  .step-cell.has-note {
+    border-color: rgba(114, 158, 196, 0.4);
+    background: rgba(114, 158, 196, 0.08);
+    color: var(--text);
+  }
+  .step-cell.active {
+    border-color: var(--accent);
+    background: rgba(212, 163, 89, 0.18);
+  }
+  .step-idx { color: var(--text-muted); font-size: 8px; }
+  .step-sym { color: var(--info); font-weight: 600; word-break: break-word; line-height: 1.2; }
+  .step-hz { color: var(--text-muted); font-size: 8px; }
+
+  /* Beating Table */
+  .beat-list {
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .beat-row {
+    display: grid;
+    grid-template-columns: 1.2fr 0.7fr 0.8fr 0.9fr;
+    gap: 4px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 6px;
+    background: #0b101b;
+    border-radius: 4px;
+    border-left: 2px solid var(--border);
+  }
+  .beat-row.subsonic { border-left-color: var(--amber); }
+  .beat-row.audible { border-left-color: var(--violet); }
+  .tag {
+    font-size: 9px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .tag.subsonic { background: var(--amber-dim); color: var(--amber); }
+  .tag.audible { background: var(--violet-dim); color: var(--violet); }
+
+  /* Autosopher Candidate List */
+  .cand-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 140px;
+    padding-right: 2px;
+  }
+  .cand-card {
+    background: #0c111d;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .cand-card:hover { border-color: var(--border-bright); background: #121a2b; }
+  .cand-card.selected { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(34,211,238,0.35); }
+  .cand-card.in-route { border-left: 3px solid var(--amber); }
+  .cand-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .cand-name {
+    font-weight: 700;
+    font-size: 11px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cand-score {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .score-pos { background: var(--green-dim); color: var(--green); }
+  .score-neg { background: var(--red-dim); color: var(--red); }
+  .score-neu { background: rgba(255,255,255,0.06); color: var(--text-dim); }
+  .cand-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+  }
+  .cand-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .cand-actions button { padding: 2px 5px; font-size: 9px; }
+
+  /* Responsive fallback */
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 230px 1fr 250px; }
+  }
+  @media (max-width: 820px) {
+    body { overflow-y: auto; }
+    .app { height: auto; min-height: 100vh; }
+    .workspace { grid-template-columns: 1fr; }
+    .center-col { height: 520px; grid-template-rows: 320px 200px; }
+    .panel { max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+    .inspector { grid-template-columns: 1fr; overflow-y: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP TRANSPORT BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <h1>OSTINATO EXPLORER</h1>
+      <span>ℚ(√d) · SVM · WebGL</span>
+    </div>
+    <div class="sep"></div>
+    <div class="transport-group">
+      <button id="btnAudio" class="violet">Enable Audio</button>
+      <button id="btnPlay" class="primary">▶ Play Ostinato</button>
+      <button id="btnPlayRoute" class="amber">⟶ Play Trajectory</button>
+    </div>
+    <div class="sep"></div>
+    <div class="transport-group">
+      <label class="inline" for="bpmInput">BPM</label>
+      <input id="bpmInput" type="number" min="40" max="240" value="112" />
+    </div>
+    <div class="transport-group">
+      <label class="inline" for="volSlider">Vol</label>
+      <input id="volSlider" type="range" min="0" max="1" step="0.01" value="0.55" style="width:72px" />
+    </div>
+    <div class="sep"></div>
+    <div class="transport-group">
+      <label class="inline" for="fieldSelect">Field</label>
+      <select id="fieldSelect">
+        <option value="5">ℚ(√5) Golden Ratio</option>
+        <option value="2">ℚ(√2) Tritone / Oct</option>
+        <option value="3">ℚ(√3) Bohlen-Pierce</option>
+        <option value="0">ℚ Pure Rationals</option>
+      </select>
+    </div>
+    <div class="transport-group" style="margin-left:auto;">
+      <span id="statusText" class="mono" style="font-size:10px;color:var(--text-dim);">Ready · 0 nodes</span>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT PANEL: GENERATOR, TIMBRE, ROUTE PLANNER -->
+    <aside class="panel">
+      <div class="section">
+        <div class="section-title">
+          Candidate Generator
+          <span class="badge" id="fieldBadge">ℚ(√5)</span>
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Base Frequency</span><span class="val" id="valBaseFreq">220 Hz</span></div>
+          <input id="baseFreq" type="range" min="80" max="520" step="1" value="220" />
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Cell Length (Steps)</span><span class="val" id="valCellLen">8</span></div>
+          <input id="cellLen" type="range" min="4" max="16" step="1" value="8" />
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Density</span><span class="val" id="valDensity">0.68</span></div>
+          <input id="density" type="range" min="0.2" max="1.0" step="0.02" value="0.68" />
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Irrationality Bias</span><span class="val" id="valIrrBias">0.55</span></div>
+          <input id="irrBias" type="range" min="0" max="1" step="0.02" value="0.55" />
+        </div>
+        <div class="btn-row">
+          <button id="btnGenerate" class="primary">+ Generate</button>
+          <button id="btnBatch">Batch ×6</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnMutate">Mutate Selected</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          Inharmonic Timbre
+          <span class="badge">Web Audio</span>
+        </div>
+        <select id="timbreSelect" style="width:100%">
+          <option value="bell">Bell / Metallic (Inharmonic)</option>
+          <option value="glass">Bowed Glass (Slow Attack)</option>
+          <option value="piano">Stretched Piano</option>
+          <option value="sine">Pure Sine (Exact Ratio)</option>
+          <option value="sub">Sub-Pulsar (Rhythmic)</option>
+        </select>
+        <div class="control-row">
+          <div class="control-header"><span>Inter-tone Ring Mix</span><span class="val" id="valInterMix">0.35</span></div>
+          <input id="interMix" type="range" min="0" max="1" step="0.02" value="0.35" />
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Subsonic Gate Depth</span><span class="val" id="valSubDepth">0.45</span></div>
+          <input id="subDepth" type="range" min="0" max="1" step="0.02" value="0.45" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          Route Planner (A*)
+          <span class="badge" id="routeLenBadge">0 hops</span>
+        </div>
+        <div class="control-row">
+          <label class="inline">Start Candidate</label>
+          <select id="routeStart" style="width:100%"></select>
+        </div>
+        <div class="control-row">
+          <label class="inline">Goal Candidate</label>
+          <select id="routeGoal" style="width:100%"></select>
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Harmonic Smoothness</span><span class="val" id="valWtHarm">1.0</span></div>
+          <input id="wtHarm" type="range" min="0" max="3" step="0.1" value="1.0" />
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Rhythmic Continuity</span><span class="val" id="valWtRhythm">0.8</span></div>
+          <input id="wtRhythm" type="range" min="0" max="3" step="0.1" value="0.8" />
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>SVM Affinity Bias</span><span class="val" id="valWtSvm">1.2</span></div>
+          <input id="wtSvm" type="range" min="0" max="3" step="0.1" value="1.2" />
+        </div>
+        <div class="control-row">
+          <div class="control-header"><span>Max Step Distance</span><span class="val" id="valMaxDist">1.6</span></div>
+          <input id="maxDist" type="range" min="0.4" max="3.5" step="0.1" value="1.6" />
+        </div>
+        <div class="btn-row">
+          <button id="btnPlanRoute" class="amber">Compute A* Route</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: WEBGL 3D SPACE + BOTTOM INSPECTOR -->
+    <main class="center-col">
+      <div class="viewport-wrap">
+        <canvas id="glCanvas"></canvas>
+        <div class="hud-overlay">
+          <div class="hud-pill" id="hudActive">Selected: <b>—</b></div>
+          <div class="hud-pill" id="hudCamera">Drag: Orbit · Scroll: Zoom · Click Node: Audition</div>
+          <div class="hud-pill" id="hudSvm">SVM: <b>Untrained</b> · Support margin ready</div>
+        </div>
+        <div class="hud-legend">
+          <div class="legend-item"><span class="dot" style="background:var(--green)"></span>Accepted / +SVM</div>
+          <div class="legend-item"><span class="dot" style="background:var(--red)"></span>Rejected / -SVM</div>
+          <div class="legend-item"><span class="dot" style="background:var(--cyan)"></span>Selected / Active</div>
+          <div class="legend-item"><span class="dot" style="background:var(--amber)"></span>A* Trajectory Path</div>
+        </div>
+      </div>
+
+      <section class="inspector">
+        <div class="inspector-box">
+          <div class="section-title">
+            Active Ostinato Cell · Symbolic ℚ(√d)
+            <span class="badge" id="cellMetaBadge">8 steps</span>
+          </div>
+          <div class="seq-grid" id="seqGrid"></div>
+        </div>
+        <div class="inspector-box">
+          <div class="section-title">
+            Inter-tone & Subsonic Beating Inspector
+            <span class="badge" id="beatCountBadge">0 pairs</span>
+          </div>
+          <div class="beat-list" id="beatList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT PANEL: AUTOSOPHER STORE & SVM CLASSIFIER -->
+    <aside class="panel right">
+      <div class="section">
+        <div class="section-title">
+          SVM Classifier & Sorter
+          <span class="badge" id="svmStatsBadge">0+/0-</span>
+        </div>
+        <div class="btn-row">
+          <button id="btnLabelPos" class="green">+1 Accept</button>
+          <button id="btnLabelNeg" class="red">-1 Reject</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnTrainSvm" class="violet">Retrain SVM</button>
+          <button id="btnToggleSort" class="primary active">Auto-Sort: ON</button>
+        </div>
+        <div class="mono" style="font-size:10px;color:var(--text-dim);" id="svmWeightsInfo">
+          w: [0.00, 0.00, 0.00, 0.00, 0.00]
+        </div>
+      </div>
+
+      <div class="section" style="flex:1;min-height:0;">
+        <div class="section-title">
+          Autosopher Candidate Bank
+          <span class="badge" id="bankCountBadge">0</span>
+        </div>
+        <div class="btn-row">
+          <button id="btnPrune" class="sm">Prune Unpinned -1</button>
+          <button id="btnClearBank" class="sm red">Clear Unpinned</button>
+        </div>
+        <div class="cand-list" id="candList"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. FIELD EXTENSIONS ENGINE: Exact Rationals Q and Quadratic Q(sqrt(d))
+  // =========================================================================
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b !== 0) { const t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+
+  class Rational {
+    constructor(n = 0, d = 1) {
+      if (d === 0) throw new Error('Division by zero in Rational');
+      if (d < 0) { n = -n; d = -d; }
+      const g = gcd(n, d);
+      this.n = n / g;
+      this.d = d / g;
+    }
+    add(o) { return new Rational(this.n * o.d + o.n * this.d, this.d * o.d); }
+    sub(o) { return new Rational(this.n * o.d - o.n * this.d, this.d * o.d); }
+    mul(o) { return new Rational(this.n * o.n, this.d * o.d); }
+    div(o) { return new Rational(this.n * o.d, this.d * o.n); }
+    isZero() { return this.n === 0; }
+    toFloat() { return this.n / this.d; }
+    toString() {
+      if (this.d === 1) return `${this.n}`;
+      return `${this.n}/${this.d}`;
+    }
+  }
+
+  class FieldElement {
+    // Represents a + b * sqrt(d), where a, b are Rational, d is square-free int (0 for pure Q)
+    constructor(a, b = new Rational(0, 1), d = 0) {
+      this.a = a instanceof Rational ? a : new Rational(a, 1);
+      this.b = b instanceof Rational ? b : new Rational(b, 1);
+      this.d = d;
+      if (this.d === 0 || this.b.isZero()) this.b = new Rational(0, 1);
+    }
+    add(o) { return new FieldElement(this.a.add(o.a), this.b.add(o.b), this.d || o.d); }
+    sub(o) { return new FieldElement(this.a.sub(o.a), this.b.sub(o.b), this.d || o.d); }
+    mul(o) {
+      const d = this.d || o.d;
+      const a = this.a.mul(o.a).add(this.b.mul(o.b).mul(new Rational(d, 1)));
+      const b = this.a.mul(o.b).add(this.b.mul(o.a));
+      return new FieldElement(a, b, d);
+    }
+    toFloat() {
+      return this.a.toFloat() + (this.d > 0 ? this.b.toFloat() * Math.sqrt(this.d) : 0);
+    }
+    isIrrational() { return this.d > 0 && !this.b.isZero(); }
+    toString() {
+      const aZero = this.a.isZero();
+      const bZero = this.b.isZero() || this.d === 0;
+      if (aZero && bZero) return '0';
+      if (bZero) return this.a.toString();
+      const sqrtStr = `√${this.d}`;
+      const absB = new Rational(Math.abs(this.b.n), this.b.d);
+      const bTerm = (absB.n === 1 && absB.d === 1) ? sqrtStr : `${absB.toString()}${sqrtStr}`;
+      if (aZero) return this.b.n < 0 ? `-${bTerm}` : bTerm;
+      return this.b.n < 0 ? `${this.a.toString()} - ${bTerm}` : `${this.a.toString()} + ${bTerm}`;
+    }
+  }
+
+  function buildFieldPalette(d) {
+    const r = (n, den = 1) => new Rational(n, den);
+    const base = [
+      new FieldElement(r(1, 1), r(0), d),   // Unison
+      new FieldElement(r(9, 8), r(0), d),   // Major 2nd
+      new FieldElement(r(6, 5), r(0), d),   // Minor 3rd
+      new FieldElement(r(5, 4), r(0), d),   // Major 3rd
+      new FieldElement(r(4, 3), r(0), d),   // Perfect 4th
+      new FieldElement(r(3, 2), r(0), d),   // Perfect 5th
+      new FieldElement(r(8, 5), r(0), d),   // Minor 6th
+      new FieldElement(r(5, 3), r(0), d),   // Major 6th
+      new FieldElement(r(7, 4), r(0), d),   // Harmonic 7th
+      new FieldElement(r(2, 1), r(0), d),   // Octave
+    ];
+    if (d === 5) {
+      base.push(
+        new FieldElement(r(1, 2), r(1, 2), 5),  // phi = (1+sqrt5)/2
+        new FieldElement(r(0, 1), r(1, 2), 5),  // sqrt5/2
+        new FieldElement(r(3, 2), r(-1, 2), 5), // 2 - phi inverse flavor
+        new FieldElement(r(1, 1), r(1, 2), 5)   // 1 + sqrt5/2
+      );
+    } else if (d === 2) {
+      base.push(
+        new FieldElement(r(0, 1), r(1, 1), 2),  // sqrt2 (tritone)
+        new FieldElement(r(1, 2), r(1, 2), 2),  // (1+sqrt2)/2
+        new FieldElement(r(1, 1), r(1, 2), 2),  // 1 + sqrt2/2
+        new FieldElement(r(0, 1), r(3, 4), 2)   // 3/4 sqrt2
+      );
+    } else if (d === 3) {
+      base.push(
+        new FieldElement(r(0, 1), r(1, 1), 3),  // sqrt3
+        new FieldElement(r(1, 2), r(1, 2), 3),  // (1+sqrt3)/2
+        new FieldElement(r(1, 1), r(1, 3), 3),  // 1 + sqrt3/3
+        new FieldElement(r(0, 1), r(2, 3), 3)   // 2/3 sqrt3
+      );
+    } else {
+      base.push(
+        new FieldElement(r(11, 8), r(0), 0),
+        new FieldElement(r(13, 8), r(0), 0),
+        new FieldElement(r(7, 5), r(0), 0),
+        new FieldElement(r(9, 5), r(0), 0)
+      );
+    }
+    return base;
+  }
+
+  // =========================================================================
+  // 2. AUDIO ENGINE: Inharmonic Synthesis & Inter-tone Beating Analyzer
+  // =========================================================================
+  const TIMBRES = {
+    bell:  { ratios: [1, 2.0, 2.756, 4.07, 5.4], amps: [0.55, 0.25, 0.16, 0.08, 0.04], atk: 0.005, rel: 0.55, type: 'sine' },
+    glass: { ratios: [1, 1.997, 3.012, 4.21],    amps: [0.6, 0.22, 0.12, 0.06],       atk: 0.09,  rel: 0.65, type: 'sine' },
+    piano: { ratios: [1, 2.004, 3.013, 4.031],   amps: [0.62, 0.24, 0.10, 0.05],      atk: 0.006, rel: 0.42, type: 'triangle' },
+    sine:  { ratios: [1],                        amps: [0.85],                        atk: 0.015, rel: 0.30, type: 'sine' },
+    sub:   { ratios: [0.5, 1, 1.503],            amps: [0.55, 0.4, 0.12],             atk: 0.02,  rel: 0.50, type: 'sine' },
+  };
+
+  const audio = {
+    ctx: null,
+    master: null,
+    enabled: false,
+    level: 0,
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.enabled = true;
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = parseFloat(document.getElementById('volSlider').value);
+      const comp = this.ctx.createDynamicsCompressor();
+      this.master.connect(comp);
+      comp.connect(this.ctx.destination);
+      this.enabled = true;
+    },
+    setVolume(v) {
+      if (this.master && this.ctx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
+    },
+    triggerStep(freqs, symbols, durSec, timbreKey, interMix, subDepth) {
+      if (!this.enabled || !this.ctx || !freqs.length) return { pairs: [], subHz: 0 };
+      const now = this.ctx.currentTime;
+      const preset = TIMBRES[timbreKey] || TIMBRES.bell;
+      const safeDur = Math.max(0.08, durSec);
+      const pairs = analyzeInterTones(freqs, symbols);
+      let dominantSubHz = 0;
+
+      // Determine strongest subsonic beat rate for amplitude modulation
+      for (const p of pairs) {
+        if (p.kind === 'subsonic' && p.diffHz > 0.35) {
+          dominantSubHz = p.diffHz;
+          break;
+        }
+      }
+
+      const voiceGain = this.ctx.createGain();
+      voiceGain.gain.setValueAtTime(0.0001, now);
+      const peak = Math.min(0.45, 0.36 / Math.sqrt(freqs.length));
+      voiceGain.gain.linearRampToValueAtTime(peak, now + preset.atk);
+      voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + safeDur + preset.rel);
+
+      // Apply subsonic beating LFO as rhythmic cue if present
+      let lfo = null;
+      if (dominantSubHz > 0 && subDepth > 0.02) {
+        lfo = this.ctx.createOscillator();
+        lfo.frequency.setValueAtTime(Math.min(18, dominantSubHz), now);
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.value = peak * subDepth * 0.65;
+        lfo.connect(lfoGain);
+        lfoGain.connect(voiceGain.gain);
+        lfo.start(now);
+        lfo.stop(now + safeDur + preset.rel + 0.05);
+      }
+
+      voiceGain.connect(this.master);
+
+      // Additive inharmonic partials for each note in dyad/chord
+      for (const f of freqs) {
+        if (f < 25 || f > 12000) continue;
+        for (let i = 0; i < preset.ratios.length; i++) {
+          const osc = this.ctx.createOscillator();
+          osc.type = preset.type;
+          osc.frequency.setValueAtTime(f * preset.ratios[i], now);
+          const g = this.ctx.createGain();
+          g.gain.value = preset.amps[i];
+          osc.connect(g);
+          g.connect(voiceGain);
+          osc.start(now);
+          osc.stop(now + safeDur + preset.rel + 0.05);
+        }
+      }
+
+      // Synthesize audible difference-tone inter-tones (>= 20 Hz)
+      if (interMix > 0.02) {
+        for (const p of pairs) {
+          if (p.kind === 'audible' && p.diffHz >= 20 && p.diffHz <= 4000) {
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(p.diffHz, now);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(interMix * 0.14, now + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + safeDur + 0.2);
+            osc.connect(g);
+            g.connect(this.master);
+            osc.start(now);
+            osc.stop(now + safeDur + 0.25);
+          }
+        }
+      }
+
+      this.level = 1.0;
+      return { pairs, subHz: dominantSubHz };
+    }
+  };
+
+  function analyzeInterTones(freqs, symbols) {
+    const pairs = [];
+    for (let i = 0; i < freqs.length; i++) {
+      for (let j = i + 1; j < freqs.length; j++) {
+        const diffHz = Math.abs(freqs[i] - freqs[j]);
+        if (diffHz < 0.05) continue;
+        pairs.push({
+          a: symbols[i] || `${freqs[i].toFixed(1)}Hz`,
+          b: symbols[j] || `${freqs[j].toFixed(1)}Hz`,
+          diffHz,
+          bpm: diffHz * 60,
+          kind: diffHz < 20 ? 'subsonic' : 'audible'
+        });
+      }
+    }
+    pairs.sort((x, y) => x.diffHz - y.diffHz);
+    return pairs;
+  }
+
+  // =========================================================================
+  // 3. CANDIDATE GENERATOR, FEATURE EXTRACTION & AUTOSOPHER STORE
+  // =========================================================================
+  let nextCandId = 1;
+
+  function computeFeatures(steps) {
+    // 5D normalized feature vector:
+    // [inharmonicity, beatingRate, pitchEntropy, syncopation, irrationalWeight]
+    const n = steps.length || 1;
+    let activeCount = 0;
+    let irrCount = 0;
+    let noteCount = 0;
+    let syncHits = 0;
+    let beatSum = 0;
+    let inharmSum = 0;
+    const hist = new Map();
+
+    for (let i = 0; i < n; i++) {
+      const s = steps[i];
+      if (!s.notes.length) continue;
+      activeCount++;
+      if (i % 2 === 1) syncHits++;
+      for (const nt of s.notes) {
+        noteCount++;
+        if (nt.el.isIrrational()) irrCount++;
+        const k = nt.sym;
+        hist.set(k, (hist.get(k) || 0) + 1);
+        const fRatio = nt.el.toFloat();
+        const distFromSimple = Math.min(
+          Math.abs(fRatio - 1), Math.abs(fRatio - 1.5),
+          Math.abs(fRatio - 1.3333), Math.abs(fRatio - 1.25), Math.abs(fRatio - 2)
+        );
+        inharmSum += Math.min(1, distFromSimple * 2.5);
+      }
+      if (s.notes.length >= 2) {
+        const pairs = analyzeInterTones(s.notes.map(x => x.hz), s.notes.map(x => x.sym));
+        for (const p of pairs) {
+          if (p.kind === 'subsonic') beatSum += Math.min(1, p.diffHz / 15);
+          else inharmSum += 0.35;
+        }
+      }
+    }
+
+    // Shannon pitch entropy normalized
+    let entropy = 0;
+    if (noteCount > 0) {
+      for (const count of hist.values()) {
+        const p = count / noteCount;
+        entropy -= p * Math.log2(p);
+      }
+      entropy = Math.min(1, entropy / Math.log2(Math.max(2, noteCount)));
+    }
+
+    const inharmonicity = noteCount ? Math.min(1, inharmSum / noteCount) : 0;
+    const beatingRate = activeCount ? Math.min(1, beatSum / activeCount) : 0;
+    const syncopation = activeCount ? Math.min(1, syncHits / activeCount) : 0;
+    const irrationalWeight = noteCount ? irrCount / noteCount : 0;
+
+    return [inharmonicity, beatingRate, entropy, syncopation, irrationalWeight];
+  }
+
+  function signatureOf(steps) {
+    return steps.map(s => s.notes.map(n => n.sym).sort().join('+')).join('|');
+  }
+
+  function generateCandidate({ fieldD, baseFreq, cellLen, density, irrBias, parentId = null, mutateFrom = null }) {
+    const palette = buildFieldPalette(fieldD);
+    const rationalPool = palette.filter(e => !e.isIrrational());
+    const irrationalPool = palette.filter(e => e.isIrrational());
+
+    const pickEl = () => {
+      const useIrr = irrationalPool.length > 0 && Math.random() < irrBias;
+      const pool = useIrr ? irrationalPool : rationalPool;
+      return pool[Math.floor(Math.random() * pool.length)];
+    };
+
+    const steps = [];
+    for (let i = 0; i < cellLen; i++) {
+      if (mutateFrom && i < mutateFrom.steps.length && Math.random() > 0.38) {
+        // Inherit step from parent
+        const copied = mutateFrom.steps[i].notes.map(nt => ({
+          el: nt.el, sym: nt.sym, hz: baseFreq * nt.el.toFloat()
+        }));
+        steps.push({ notes: copied });
+        continue;
+      }
+      const notes = [];
+      if (Math.random() < density) {
+        const el1 = pickEl();
+        notes.push({ el: el1, sym: el1.toString(), hz: baseFreq * el1.toFloat() });
+        // 48% chance of dyad for rich inter-tone beating
+        if (Math.random() < 0.48) {
+          const el2 = pickEl();
+          if (el2.toString() !== el1.toString()) {
+            notes.push({ el: el2, sym: el2.toString(), hz: baseFreq * el2.toFloat() });
+          }
+        }
+      }
+      steps.push({ notes });
+    }
+
+    const features = computeFeatures(steps);
+    const id = nextCandId++;
+    return {
+      id,
+      name: `C-${String(id).padStart(2, '0')}`,
+      fieldD,
+      baseFreq,
+      steps,
+      sig: signatureOf(steps),
+      features,
+      label: 0, // 0 unlabeled, +1 accept, -1 reject
+      pinned: false,
+      parentId,
+      svmScore: 0,
+      subHz: estimateSubHz(steps),
+      pos: [0, 0, 0] // 3D projection computed by layout
+    };
+  }
+
+  function estimateSubHz(steps) {
+    let best = 0;
+    for (const s of steps) {
+      if (s.notes.length >= 2) {
+        const d = Math.abs(s.notes[0].hz - s.notes[1].hz);
+        if (d > 0.25 && d < 20) best = Math.max(best, d);
+      }
+    }
+    return best || 1.2;
+  }
+
+  // =========================================================================
+  // 4. ONLINE LINEAR SVM CLASSIFIER (Hinge Loss + L2 Regularization)
+  // =========================================================================
+  const svm = {
+    w: [0, 0, 0, 0, 0],
+    b: 0,
+    trained: false,
+    train(candidates) {
+      const labeled = candidates.filter(c => c.label !== 0);
+      if (labeled.length === 0) {
+        this.trained = false;
+        this.w = [0, 0, 0, 0, 0];
+        this.b = 0;
+        return;
+      }
+      const lr = 0.12;
+      const lambda = 0.04;
+      const epochs = 180;
+      const w = [...this.w];
+      let b = this.b;
+
+      for (let ep = 0; ep < epochs; ep++) {
+        for (const c of labeled) {
+          const x = c.features;
+          const y = c.label;
+          let dot = b;
+          for (let k = 0; k < 5; k++) dot += w[k] * x[k];
+          if (y * dot < 1) {
+            for (let k = 0; k < 5; k++) w[k] += lr * (y * x[k] - lambda * w[k]);
+            b += lr * y;
+          } else {
+            for (let k = 0; k < 5; k++) w[k] -= lr * lambda * w[k];
+          }
+        }
+      }
+      this.w = w;
+      this.b = b;
+      this.trained = true;
+    },
+    score(features) {
+      let s = this.b;
+      for (let k = 0; k < 5; k++) s += this.w[k] * features[k];
+      return s;
+    }
+  };
+
+  // =========================================================================
+  // 5. STATE & AUTOSOPHER STORE
+  // =========================================================================
+  const state = {
+    candidates: [],
+    selectedId: null,
+    route: [], // array of candidate IDs
+    autoSort: true,
+    playing: false,
+    playingRoute: false,
+    stepIdx: 0,
+    routeStepIdx: 0,
+    routeCycles: 0,
+    timerId: null,
+    fieldD: 5,
+    baseFreq: 220,
+    cellLen: 8,
+    density: 0.68,
+    irrBias: 0.55,
+    timbre: 'bell',
+    interMix: 0.35,
+    subDepth: 0.45,
+    bpm: 112,
+    wtHarm: 1.0,
+    wtRhythm: 0.8,
+    wtSvm: 1.2,
+    maxDist: 1.6,
+    activePairs: [],
+    projectedNodes: [] // screen-space coords for click picking
+  };
+
+  function updateProjections() {
+    for (const c of state.candidates) {
+      c.svmScore = svm.trained ? svm.score(c.features) : 0;
+      // 3D projection: X = Inharmonicity, Y = SVM Score (or Pitch Entropy if untrained), Z = Beating Rate
+      const x = (c.features[0] - 0.5) * 2.4;
+      const y = svm.trained
+        ? Math.max(-1.2, Math.min(1.2, c.svmScore * 0.85))
+        : (c.features[2] - 0.5) * 1.8;
+      const z = (c.features[1] - 0.5) * 2.4;
+      c.pos = [x, y, z];
+    }
+  }
+
+  function addCandidate(cand) {
+    if (state.candidates.some(c => c.sig === cand.sig)) return false;
+    state.candidates.push(cand);
+    state.selectedId = cand.id;
+    updateProjections();
+    return true;
+  }
+
+  // =========================================================================
+  // 6. A* ROUTE PLANNING ENGINE
+  // =========================================================================
+  function dist3(a, b) {
+    const dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
+
+  function computeRoute(startId, goalId) {
+    const cands = state.candidates;
+    const byId = new Map(cands.map(c => [c.id, c]));
+    const start = byId.get(startId);
+    const goal = byId.get(goalId);
+    if (!start || !goal || start.id === goal.id) {
+      state.route = start ? [start.id] : [];
+      return;
+    }
+
+    const open = new Set([start.id]);
+    const cameFrom = new Map();
+    const gScore = new Map([[start.id, 0]]);
+    const fScore = new Map([[start.id, dist3(start.pos, goal.pos)]]);
+
+    while (open.size > 0) {
+      let currentId = null, bestF = Infinity;
+      for (const id of open) {
+        const f = fScore.get(id) ?? Infinity;
+        if (f < bestF) { bestF = f; currentId = id; }
+      }
+      if (currentId === goal.id) {
+        const path = [currentId];
+        while (cameFrom.has(currentId)) {
+          currentId = cameFrom.get(currentId);
+          path.unshift(currentId);
+        }
+        state.route = path;
+        return;
+      }
+
+      open.delete(currentId);
+      const curr = byId.get(currentId);
+      for (const nb of cands) {
+        if (nb.id === curr.id) continue;
+        const d = dist3(curr.pos, nb.pos);
+        if (d > state.maxDist && nb.id !== goal.id) continue;
+
+        const dHarm = Math.abs(curr.features[0] - nb.features[0]) + Math.abs(curr.features[4] - nb.features[4]);
+        const dRhy = Math.abs(curr.features[1] - nb.features[1]) + Math.abs(curr.features[3] - nb.features[3]);
+        const svmPenalty = Math.max(0, 1.0 - nb.svmScore) * 0.5;
+        const edgeCost = d * 0.35 + dHarm * state.wtHarm + dRhy * state.wtRhythm + svmPenalty * state.wtSvm;
+
+        const tentativeG = (gScore.get(currentId) ?? Infinity) + edgeCost;
+        if (tentativeG < (gScore.get(nb.id) ?? Infinity)) {
+          cameFrom.set(nb.id, currentId);
+          gScore.set(nb.id, tentativeG);
+          fScore.set(nb.id, tentativeG + dist3(nb.pos, goal.pos) * 0.5);
+          open.add(nb.id);
+        }
+      }
+    }
+    state.route = [start.id, goal.id];
+  }
+
+  // =========================================================================
+  // 7. PURE WEBGL 3D VISUALIZATION ENGINE (Zero Dependencies)
+  // =========================================================================
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+
+  const cam = { yaw: 0.72, pitch: 0.42, dist: 4.9, dragging: false, lastX: 0, lastY: 0, moved: false };
+
+  function m4Identity() { return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; }
+  function m4Perspective(fov, aspect, near, far) {
+    const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
+    return [f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,(2*far*near)*nf,0];
+  }
+  function m4LookAt(eye, target, up) {
+    const z = norm([eye[0]-target[0], eye[1]-target[1], eye[2]-target[2]]);
+    const x = norm(cross(up, z));
+    const y = cross(z, x);
+    return [
+      x[0], y[0], z[0], 0,
+      x[1], y[1], z[1], 0,
+      x[2], y[2], z[2], 0,
+      -dot(x,eye), -dot(y,eye), -dot(z,eye), 1
+    ];
+  }
+  function m4Mul(a, b) {
+    const out = new Array(16);
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        out[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+      }
+    }
+    return out;
+  }
+  function dot(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+  function cross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+  function norm(v){ const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l,v[1]/l,v[2]/l]; }
+  function projectToScreen(p, mvp, w, h) {
+    const x = mvp[0]*p[0] + mvp[4]*p[1] + mvp[8]*p[2] + mvp[12];
+    const y = mvp[1]*p[0] + mvp[5]*p[1] + mvp[9]*p[2] + mvp[13];
+    const z = mvp[2]*p[0] + mvp[6]*p[1] + mvp[10]*p[2] + mvp[14];
+    const ww = mvp[3]*p[0] + mvp[7]*p[1] + mvp[11]*p[2] + mvp[15];
+    if (ww <= 0.001) return null;
+    return { x: (x/ww * 0.5 + 0.5) * w, y: (1 - (y/ww * 0.5 + 0.5)) * h, z: z/ww };
+  }
+
+  let progLine = null, progPoint = null;
+  if (gl) {
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    };
+    const mkProg = (vs, fs) => {
+      const p = gl.createProgram();
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      return p;
+    };
+
+    progLine = mkProg(
+      `attribute vec3 aPos; attribute vec4 aCol; uniform mat4 uMvp; varying vec4 vCol;
+       void main(){ gl_Position = uMvp * vec4(aPos, 1.0); vCol = aCol; }`,
+      `precision mediump float; varying vec4 vCol;
+       void main(){ gl_FragColor = vCol; }`
+    );
+    progPoint = mkProg(
+      `attribute vec3 aPos; attribute vec4 aCol; attribute float aSize;
+       uniform mat4 uMvp; varying vec4 vCol;
+       void main(){ gl_Position = uMvp * vec4(aPos, 1.0); gl_PointSize = aSize; vCol = aCol; }`,
+      `precision mediump float; varying vec4 vCol;
+       void main(){
+         vec2 uv = gl_PointCoord - vec2(0.5);
+         float r = length(uv);
+         if (r > 0.5) discard;
+         float glow = smoothstep(0.5, 0.12, r);
+         gl_FragColor = vec4(vCol.rgb, vCol.a * glow);
+       }`
+    );
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  const lineBuf = gl ? gl.createBuffer() : null;
+  const ptBuf = gl ? gl.createBuffer() : null;
+
+  function drawLines(verts, mvp) {
+    if (!gl || !verts.length) return;
+    gl.useProgram(progLine);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progLine, 'uMvp'), false, new Float32Array(mvp));
+    gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
+    const aPos = gl.getAttribLocation(progLine, 'aPos');
+    const aCol = gl.getAttribLocation(progLine, 'aCol');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 28, 0);
+    gl.enableVertexAttribArray(aCol);
+    gl.vertexAttribPointer(aCol, 4, gl.FLOAT, false, 28, 12);
+    gl.drawArrays(gl.LINES, 0, verts.length / 7);
+  }
+
+  function drawPoints(verts, mvp) {
+    if (!gl || !verts.length) return;
+    gl.useProgram(progPoint);
+    gl.uniformMatrix4fv(gl.getUniformLocation(progPoint, 'uMvp'), false, new Float32Array(mvp));
+    gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
+    const aPos = gl.getAttribLocation(progPoint, 'aPos');
+    const aCol = gl.getAttribLocation(progPoint, 'aCol');
+    const aSize = gl.getAttribLocation(progPoint, 'aSize');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 32, 0);
+    gl.enableVertexAttribArray(aCol);
+    gl.vertexAttribPointer(aCol, 4, gl.FLOAT, false, 32, 12);
+    gl.enableVertexAttribArray(aSize);
+    gl.vertexAttribPointer(aSize, 1, gl.FLOAT, false, 32, 28);
+    gl.drawArrays(gl.POINTS, 0, verts.length / 8);
+  }
+
+  function pushLine(arr, a, b, col) {
+    arr.push(a[0],a[1],a[2], col[0],col[1],col[2],col[3]);
+    arr.push(b[0],b[1],b[2], col[0],col[1],col[2],col[3]);
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width * dpr));
+    const h = Math.max(1, Math.floor(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+    }
+  }
+
+  function renderGL(tSec) {
+    if (!gl) return;
+    resizeCanvas();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.025, 0.036, 0.062, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    const aspect = canvas.width / Math.max(1, canvas.height);
+    const eye = [
+      cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
+      cam.dist * Math.sin(cam.pitch),
+      cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)
+    ];
+    const mvp = m4Mul(
+      m4Perspective(0.85, aspect, 0.1, 40),
+      m4LookAt(eye, [0, 0, 0], [0, 1, 0])
+    );
+
+    const lines = [];
+    // Floor grid
+    const gCol = [0.16, 0.24, 0.38, 0.28];
+    for (let i = -3; i <= 3; i++) {
+      const k = i * 0.55;
+      pushLine(lines, [-1.65, -1.25, k], [1.65, -1.25, k], gCol);
+      pushLine(lines, [k, -1.25, -1.65], [k, -1.25, 1.65], gCol);
+    }
+    // Axes
+    pushLine(lines, [-1.65, -1.25, -1.65], [1.75, -1.25, -1.65], [0.13, 0.82, 0.93, 0.5]);
+    pushLine(lines, [-1.65, -1.25, -1.65], [-1.65, 1.35, -1.65], [0.65, 0.55, 0.98, 0.5]);
+    pushLine(lines, [-1.65, -1.25, -1.65], [-1.65, -1.25, 1.75], [0.96, 0.62, 0.04, 0.5]);
+
+    // SVM separating hyperplane (y = 0 translucent grid when trained)
+    if (svm.trained) {
+      const hCol = [0.65, 0.55, 0.98, 0.32];
+      for (let i = -4; i <= 4; i++) {
+        const k = i * 0.4;
+        pushLine(lines, [-1.6, 0, k], [1.6, 0, k], hCol);
+        pushLine(lines, [k, 0, -1.6], [k, 0, 1.6], hCol);
+      }
+    }
+
+    // Subtle Autosopher lineage & similarity edges
+    const byId = new Map(state.candidates.map(c => [c.id, c]));
+    for (const c of state.candidates) {
+      if (c.parentId && byId.has(c.parentId)) {
+        pushLine(lines, c.pos, byId.get(c.parentId).pos, [0.35, 0.48, 0.68, 0.35]);
+      }
+    }
+
+    // Active Route Trajectory path (glowing amber)
+    const routeSet = new Set(state.route);
+    for (let i = 0; i < state.route.length - 1; i++) {
+      const a = byId.get(state.route[i]);
+      const b = byId.get(state.route[i + 1]);
+      if (a && b) {
+        const pulse = 0.72 + 0.28 * Math.sin(tSec * 4.5 - i);
+        pushLine(lines, a.pos, b.pos, [0.96, 0.62, 0.08, pulse]);
+      }
+    }
+
+    // Audio-reactive phase ring around selected node
+    const sel = byId.get(state.selectedId);
+    if (sel && audio.level > 0.03) {
+      const segs = 28;
+      const rad = 0.2 + (1 - audio.level) * 0.42;
+      const rCol = [0.13, 0.83, 0.93, audio.level * 0.7];
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI * 2;
+        const a1 = ((i + 1) / segs) * Math.PI * 2;
+        pushLine(
+          lines,
+          [sel.pos[0] + Math.cos(a0) * rad, sel.pos[1], sel.pos[2] + Math.sin(a0) * rad],
+          [sel.pos[0] + Math.cos(a1) * rad, sel.pos[1], sel.pos[2] + Math.sin(a1) * rad],
+          rCol
+        );
+      }
+    }
+    audio.level *= 0.92;
+
+    drawLines(lines, mvp);
+
+    // Candidate Nodes as glowing soft points
+    const pts = [];
+    const cssRect = canvas.getBoundingClientRect();
+    state.projectedNodes = [];
+
+    for (const c of state.candidates) {
+      const isSel = c.id === state.selectedId;
+      const inRoute = routeSet.has(c.id);
+      let col = [0.55, 0.65, 0.82, 0.9];
+      if (c.label > 0 || (svm.trained && c.svmScore > 0.15)) col = [0.20, 0.83, 0.60, 0.95];
+      else if (c.label < 0 || (svm.trained && c.svmScore < -0.15)) col = [0.98, 0.44, 0.52, 0.95];
+      if (inRoute && !isSel) col = [0.96, 0.62, 0.08, 1.0];
+      if (isSel) col = [0.13, 0.83, 0.93, 1.0];
+
+      const beatPulse = Math.sin(tSec * c.subHz * 2.0) * 3.5;
+      const size = (isSel ? 26 : inRoute ? 21 : 15) + beatPulse;
+      pts.push(c.pos[0], c.pos[1], c.pos[2], col[0], col[1], col[2], col[3], Math.max(8, size));
+
+      const scr = projectToScreen(c.pos, mvp, cssRect.width, cssRect.height);
+      if (scr) state.projectedNodes.push({ id: c.id, x: scr.x, y: scr.y });
+    }
+    drawPoints(pts, mvp);
+
+    requestAnimationFrame((ms) => renderGL(ms * 0.001));
+  }
+
+  // Orbit & Click Picking
+  canvas.addEventListener('pointerdown', (e) => {
+    cam.dragging = true; cam.moved = false; cam.lastX = e.clientX; cam.lastY = e.clientY;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!cam.dragging) return;
+    const dx = e.clientX - cam.lastX, dy = e.clientY - cam.lastY;
+    if (Math.hypot(dx, dy) > 2) cam.moved = true;
+    cam.yaw -= dx * 0.008;
+    cam.pitch = Math.max(-1.3, Math.min(1.3, cam.pitch + dy * 0.008));
+    cam.lastX = e.clientX; cam.lastY = e.clientY;
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (cam.dragging && !cam.moved) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let hit = null, bestD = 22;
+      for (const p of state.projectedNodes) {
+        const d = Math.hypot(mx - p.x, my - p.y);
+        if (d < bestD) { bestD = d; hit = p.id; }
+      }
+      if (hit != null) {
+        state.selectedId = hit;
+        auditionCandidate(getSelected());
+        renderUI();
+      }
+    }
+    cam.dragging = false;
+  });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cam.dist = Math.max(2.2, Math.min(10.0, cam.dist + e.deltaY * 0.004));
+  }, { passive: false });
+
+  // =========================================================================
+  // 8. PLAYBACK & UI RENDERING
+  // =========================================================================
+  function getSelected() {
+    return state.candidates.find(c => c.id === state.selectedId) || state.candidates[0] || null;
+  }
+
+  function auditionCandidate(cand) {
+    if (!cand) return;
+    audio.init();
+    document.getElementById('btnAudio').textContent = 'Audio Active';
+    const first = cand.steps.find(s => s.notes.length > 0);
+    if (first) {
+      const res = audio.triggerStep(
+        first.notes.map(n => n.hz), first.notes.map(n => n.sym),
+        0.35, state.timbre, state.interMix, state.subDepth
+      );
+      state.activePairs = res.pairs;
+      renderInspector();
+    }
+  }
+
+  function tick() {
+    const cand = getSelected();
+    if (!cand) return;
+    const stepDur = (60 / state.bpm) / 2; // 8th-note steps
+    const idx = state.stepIdx % cand.steps.length;
+    const step = cand.steps[idx];
+
+    if (step.notes.length > 0) {
+      const res = audio.triggerStep(
+        step.notes.map(n => n.hz), step.notes.map(n => n.sym),
+        stepDur * 0.92, state.timbre, state.interMix, state.subDepth
+      );
+      state.activePairs = res.pairs;
+    }
+
+    renderInspector(idx);
+    state.stepIdx++;
+
+    if (state.playingRoute && state.route.length > 1 && state.stepIdx >= cand.steps.length) {
+      state.stepIdx = 0;
+      state.routeStepIdx = (state.routeStepIdx + 1) % state.route.length;
+      state.selectedId = state.route[state.routeStepIdx];
+      renderUI();
+    }
+
+    state.timerId = setTimeout(tick, stepDur * 1000);
+  }
+
+  function stopPlayback() {
+    state.playing = false;
+    state.playingRoute = false;
+    if (state.timerId) { clearTimeout(state.timerId); state.timerId = null; }
+    document.getElementById('btnPlay').classList.remove('active');
+    document.getElementById('btnPlayRoute').classList.remove('active');
+    document.getElementById('btnPlay').textContent = '▶ Play Ostinato';
+    document.getElementById('btnPlayRoute').textContent = '⟶ Play Trajectory';
+  }
+
+  function renderInspector(activeStep = -1) {
+    const cand = getSelected();
+    const grid = document.getElementById('seqGrid');
+    grid.innerHTML = '';
+    if (cand) {
+      document.getElementById('cellMetaBadge').textContent = `${cand.steps.length} steps · ${cand.baseFreq}Hz (click step to toggle)`;
+      cand.steps.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'step-cell' + (s.notes.length ? ' has-note' : '') + (i === activeStep ? ' active' : '');
+        const syms = s.notes.length ? s.notes.map(n => n.sym).join('<br>') : '·';
+        const hzs = s.notes.length ? s.notes.map(n => n.hz.toFixed(0)).join('/') + 'Hz' : 'rest';
+        div.innerHTML = `<span class="step-idx">${i + 1}</span><span class="step-sym">${syms}</span><span class="step-hz">${hzs}</span>`;
+        div.title = 'Click to toggle rest / regenerate note in current field';
+        div.addEventListener('click', () => {
+          if (s.notes.length > 0) {
+            s.notes = [];
+          } else {
+            const palette = buildFieldPalette(cand.fieldD);
+            const el = palette[Math.floor(Math.random() * palette.length)];
+            s.notes = [{ el, sym: el.toString(), hz: cand.baseFreq * el.toFloat() }];
+          }
+          cand.features = computeFeatures(cand.steps);
+          cand.sig = signatureOf(cand.steps);
+          cand.subHz = estimateSubHz(cand.steps);
+          if (svm.trained) svm.train(state.candidates);
+          renderUI();
+        });
+        grid.appendChild(div);
+      });
+    }
+
+    const bl = document.getElementById('beatList');
+    bl.innerHTML = '';
+    document.getElementById('beatCountBadge').textContent = `${state.activePairs.length} pairs`;
+    if (!state.activePairs.length) {
+      bl.innerHTML = `<div style="color:var(--text-muted);font-size:10px;padding:6px;">Play a dyad/chord cell to inspect difference-tone beating (|f₁ - f₂|).</div>`;
+    } else {
+      for (const p of state.activePairs.slice(0, 6)) {
+        const row = document.createElement('div');
+        row.className = `beat-row ${p.kind}`;
+        const label = p.kind === 'subsonic'
+          ? `${p.diffHz.toFixed(2)}Hz (${p.bpm.toFixed(0)} BPM)`
+          : `${p.diffHz.toFixed(1)}Hz`;
+        row.innerHTML = `
+          <span>${p.a} · ${p.b}</span>
+          <span style="color:#fff">${label}</span>
+          <span style="color:var(--text-muted)">Δ|f₁−f₂|</span>
+          <span class="tag ${p.kind}">${p.kind === 'subsonic' ? 'PULSE CUE' : 'INTER-TONE'}</span>
+        `;
+        bl.appendChild(row);
+      }
+    }
+  }
+
+  function renderUI() {
+    updateProjections();
+    const sel = getSelected();
+    const fieldName = state.fieldD === 0 ? 'ℚ' : `ℚ(√${state.fieldD})`;
+    document.getElementById('fieldBadge').textContent = fieldName;
+    document.getElementById('statusText').textContent = `${fieldName} · ${state.candidates.length} candidates`;
+    document.getElementById('bankCountBadge').textContent = state.candidates.length;
+    document.getElementById('routeLenBadge').textContent = `${Math.max(0, state.route.length - 1)} hops`;
+
+    const posCount = state.candidates.filter(c => c.label > 0).length;
+    const negCount = state.candidates.filter(c => c.label < 0).length;
+    document.getElementById('svmStatsBadge').textContent = `${posCount}+/${negCount}-`;
+    document.getElementById('svmWeightsInfo').textContent = `w: [${svm.w.map(v => v.toFixed(2)).join(', ')}]`;
+    document.getElementById('hudSvm').innerHTML = svm.trained
+      ? `SVM: <b>Trained</b> · Bias b=${svm.b.toFixed(2)}`
+      : `SVM: <b>Untrained</b> · Label +1 / -1 & Retrain`;
+    document.getElementById('hudActive').innerHTML = sel
+      ? `Selected: <b>${sel.name}</b> · Inh:${sel.features[0].toFixed(2)} · Sub:${sel.subHz.toFixed(1)}Hz`
+      : `Selected: <b>—</b>`;
+
+    // Route dropdowns
+    const startSel = document.getElementById('routeStart');
+    const goalSel = document.getElementById('routeGoal');
+    const prevS = startSel.value, prevG = goalSel.value;
+    startSel.innerHTML = ''; goalSel.innerHTML = '';
+    for (const c of state.candidates) {
+      startSel.add(new Option(`${c.name} (SVM ${c.svmScore.toFixed(2)})`, c.id));
+      goalSel.add(new Option(`${c.name} (SVM ${c.svmScore.toFixed(2)})`, c.id));
+    }
+    if (state.candidates.some(c => String(c.id) === prevS)) startSel.value = prevS;
+    if (state.candidates.some(c => String(c.id) === prevG)) goalSel.value = prevG;
+    else if (state.candidates.length > 1) goalSel.selectedIndex = state.candidates.length - 1;
+
+    // Autosopher list
+    const list = document.getElementById('candList');
+    list.innerHTML = '';
+    const ordered = [...state.candidates];
+    if (state.autoSort && svm.trained) ordered.sort((a, b) => b.svmScore - a.svmScore);
+    const routeSet = new Set(state.route);
+
+    for (const c of ordered) {
+      const card = document.createElement('div');
+      card.className = 'cand-card'
+        + (c.id === state.selectedId ? ' selected' : '')
+        + (routeSet.has(c.id) ? ' in-route' : '');
+      const scClass = c.svmScore > 0.1 ? 'score-pos' : c.svmScore < -0.1 ? 'score-neg' : 'score-neu';
+      const lblTag = c.label > 0 ? '★' : c.label < 0 ? '✕' : '';
+      card.innerHTML = `
+        <div class="cand-top">
+          <div class="cand-name">${c.name} ${c.pinned ? '📌' : ''} ${lblTag}</div>
+          <span class="cand-score ${scClass}">${svm.trained ? c.svmScore.toFixed(2) : '—'}</span>
+        </div>
+        <div class="cand-meta">
+          <span>Inh ${c.features[0].toFixed(2)}</span>
+          <span>Beat ${c.subHz.toFixed(1)}Hz</span>
+          <span>Irr ${(c.features[4]*100).toFixed(0)}%</span>
+        </div>
+        <div class="cand-actions">
+          <button data-act="play" data-id="${c.id}">▶</button>
+          <button data-act="pos" data-id="${c.id}" class="green">+1</button>
+          <button data-act="neg" data-id="${c.id}" class="red">-1</button>
+          <button data-act="pin" data-id="${c.id}">${c.pinned ? 'Unpin' : 'Pin'}</button>
+          <button data-act="del" data-id="${c.id}">Del</button>
+        </div>
+      `;
+      card.addEventListener('click', (ev) => {
+        const act = ev.target.dataset?.act;
+        if (!act) {
+          state.selectedId = c.id;
+          renderUI();
+          return;
+        }
+        ev.stopPropagation();
+        if (act === 'play') { state.selectedId = c.id; auditionCandidate(c); }
+        else if (act === 'pos') { c.label = 1; svm.train(state.candidates); }
+        else if (act === 'neg') { c.label = -1; svm.train(state.candidates); }
+        else if (act === 'pin') { c.pinned = !c.pinned; }
+        else if (act === 'del') {
+          state.candidates = state.candidates.filter(x => x.id !== c.id);
+          if (state.selectedId === c.id) state.selectedId = state.candidates[0]?.id ?? null;
+        }
+        renderUI();
+      });
+      list.appendChild(card);
+    }
+
+    renderInspector();
+  }
+
+  // Wire Controls
+  const bindRange = (id, valId, fmt, key) => {
+    const el = document.getElementById(id);
+    const out = document.getElementById(valId);
+    el.addEventListener('input', () => {
+      state[key] = parseFloat(el.value);
+      out.textContent = fmt(state[key]);
+    });
+  };
+  bindRange('baseFreq', 'valBaseFreq', v => `${v} Hz`, 'baseFreq');
+  bindRange('cellLen', 'valCellLen', v => `${v}`, 'cellLen');
+  bindRange('density', 'valDensity', v => v.toFixed(2), 'density');
+  bindRange('irrBias', 'valIrrBias', v => v.toFixed(2), 'irrBias');
+  bindRange('interMix', 'valInterMix', v => v.toFixed(2), 'interMix');
+  bindRange('subDepth', 'valSubDepth', v => v.toFixed(2), 'subDepth');
+  bindRange('wtHarm', 'valWtHarm', v => v.toFixed(1), 'wtHarm');
+  bindRange('wtRhythm', 'valWtRhythm', v => v.toFixed(1), 'wtRhythm');
+  bindRange('wtSvm', 'valWtSvm', v => v.toFixed(1), 'wtSvm');
+  bindRange('maxDist', 'valMaxDist', v => v.toFixed(1), 'maxDist');
+
+  document.getElementById('bpmInput').addEventListener('input', e => {
+    state.bpm = Math.max(40, Math.min(240, parseInt(e.target.value, 10) || 112));
+  });
+  document.getElementById('volSlider').addEventListener('input', e => audio.setVolume(parseFloat(e.target.value)));
+  document.getElementById('fieldSelect').addEventListener('change', e => {
+    state.fieldD = parseInt(e.target.value, 10);
+    renderUI();
+  });
+  document.getElementById('timbreSelect').addEventListener('change', e => state.timbre = e.target.value);
+
+  document.getElementById('btnAudio').addEventListener('click', () => {
+    audio.init();
+    document.getElementById('btnAudio').textContent = 'Audio Active';
+  });
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    if (state.playing && !state.playingRoute) { stopPlayback(); return; }
+    stopPlayback(); audio.init();
+    document.getElementById('btnAudio').textContent = 'Audio Active';
+    state.playing = true; state.stepIdx = 0;
+    document.getElementById('btnPlay').classList.add('active');
+    document.getElementById('btnPlay').textContent = '■ Stop';
+    tick();
+  });
+  document.getElementById('btnPlayRoute').addEventListener('click', () => {
+    if (state.playingRoute) { stopPlayback(); return; }
+    if (state.route.length < 2) {
+      const s = parseInt(document.getElementById('routeStart').value, 10);
+      const g = parseInt(document.getElementById('routeGoal').value, 10);
+      computeRoute(s, g);
+    }
+    if (!state.route.length) return;
+    stopPlayback(); audio.init();
+    state.playing = true; state.playingRoute = true;
+    state.routeStepIdx = 0; state.stepIdx = 0;
+    state.selectedId = state.route[0];
+    document.getElementById('btnPlayRoute').classList.add('active');
+    document.getElementById('btnPlayRoute').textContent = '■ Stop Route';
+    renderUI();
+    tick();
+  });
+
+  document.getElementById('btnGenerate').addEventListener('click', () => {
+    addCandidate(generateCandidate(state));
+    renderUI();
+  });
+  document.getElementById('btnBatch').addEventListener('click', () => {
+    for (let i = 0; i < 6; i++) addCandidate(generateCandidate(state));
+    renderUI();
+  });
+  document.getElementById('btnMutate').addEventListener('click', () => {
+    const sel = getSelected();
+    if (!sel) return;
+    addCandidate(generateCandidate({ ...state, parentId: sel.id, mutateFrom: sel }));
+    renderUI();
+  });
+  document.getElementById('btnPlanRoute').addEventListener('click', () => {
+    const s = parseInt(document.getElementById('routeStart').value, 10);
+    const g = parseInt(document.getElementById('routeGoal').value, 10);
+    computeRoute(s, g);
+    renderUI();
+  });
+  document.getElementById('btnLabelPos').addEventListener('click', () => {
+    const sel = getSelected(); if (!sel) return;
+    sel.label = 1; svm.train(state.candidates); renderUI();
+  });
+  document.getElementById('btnLabelNeg').addEventListener('click', () => {
+    const sel = getSelected(); if (!sel) return;
+    sel.label = -1; svm.train(state.candidates); renderUI();
+  });
+  document.getElementById('btnTrainSvm').addEventListener('click', () => {
+    svm.train(state.candidates); renderUI();
+  });
+  document.getElementById('btnToggleSort').addEventListener('click', (e) => {
+    state.autoSort = !state.autoSort;
+    e.target.classList.toggle('active', state.autoSort);
+    e.target.textContent = `Auto-Sort: ${state.autoSort ? 'ON' : 'OFF'}`;
+    renderUI();
+  });
+  document.getElementById('btnPrune').addEventListener('click', () => {
+    state.candidates = state.candidates.filter(c => c.pinned || c.label >= 0);
+    renderUI();
+  });
+  document.getElementById('btnClearBank').addEventListener('click', () => {
+    state.candidates = state.candidates.filter(c => c.pinned);
+    state.route = [];
+    renderUI();
+  });
+
+  // Seed initial candidates so the 3D space is alive on load
+  for (let i = 0; i < 8; i++) {
+    const c = generateCandidate({ ...state, irrBias: (i % 2 === 0 ? 0.25 : 0.78) });
+    if (i === 0) c.label = 1;
+    if (i === 1) c.label = -1;
+    addCandidate(c);
+  }
+  svm.train(state.candidates);
+  computeRoute(state.candidates[0].id, state.candidates[state.candidates.length - 1].id);
+  renderUI();
+  requestAnimationFrame((ms) => renderGL(ms * 0.001));
+})();
+</script>
+</body>
+</html>
