@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101419">
+<title>Ostinato — Field Lab</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#101419;--panel:#171e25;--panel2:#1c252d;--line:#2d3943;--line2:#40505c;
+  --text:#e2e8eb;--muted:#91a0aa;--faint:#657580;--accent:#8cc9b3;--accent2:#d5b978;--danger:#d58b83;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}body{min-width:320px;overflow:hidden}
+button,input,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-rows:58px minmax(0,1fr)}
+.topbar{display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid var(--line);background:#12181e;min-width:0}
+.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand strong{font-size:14px;letter-spacing:.17em;font-weight:720}.brand span{color:var(--muted);font:10px var(--mono);letter-spacing:.11em}
+.top-meta{margin-left:auto;display:flex;align-items:center;gap:14px;color:var(--muted);font:10px var(--mono);white-space:nowrap}.status{display:inline-flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#697780;display:inline-block}.dot.good{background:var(--accent)}.dot.warn{background:var(--accent2)}
+.app-grid{display:grid;grid-template-columns:270px minmax(340px,1fr) 360px;min-height:0;gap:0}
+.panel{min-width:0;min-height:0;background:var(--panel);display:flex;flex-direction:column}.left{border-right:1px solid var(--line);overflow:auto}.right{border-left:1px solid var(--line);overflow:hidden}.center{overflow:auto;background:#11171c}
+.panel-head{padding:15px 16px 12px;border-bottom:1px solid var(--line)}.eyebrow{font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.section{padding:13px 15px;border-bottom:1px solid var(--line)}.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#c5d0d5;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.field{margin:0 0 10px}.field:last-child{margin-bottom:0}.field label{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;color:var(--muted);font-size:10px;letter-spacing:.035em}.field label output{color:#dce7e6;font:10px var(--mono)}
+input[type=text],input[type=number],select{width:100%;height:31px;border:1px solid var(--line2);border-radius:4px;background:#11181e;color:var(--text);padding:0 8px;font-size:11px;min-width:0}select{cursor:pointer}input[type=range]{width:100%;accent-color:var(--accent);height:15px;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.btn{border:1px solid var(--line2);background:#202a32;border-radius:4px;padding:8px 10px;font-size:11px;font-weight:650;transition:background .15s,border-color .15s}.btn:hover{background:#293741;border-color:#61717c}.btn.primary{background:#29443e;border-color:#527f71;color:#e3f2ec}.btn.primary:hover{background:#34564c}.btn.subtle{background:transparent}.btn.danger{color:#e5b3ad;border-color:#73514e}.btn.small{padding:5px 7px;font-size:10px}.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn-row{display:flex;gap:7px}.btn-row>*{flex:1}.field-note{color:var(--faint);font-size:9px;line-height:1.45;margin-top:6px}.mono{font-family:var(--mono)}
+.exact-box{border:1px solid #384b4d;background:#131e20;border-radius:4px;padding:9px 10px}.exact-box strong{display:block;color:#b9d8cd;font:11px var(--mono);margin-bottom:3px}.exact-box p{margin:0;color:#91aaa2;font-size:9px;line-height:1.5}
+.checkline{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}.checkline input{accent-color:var(--accent)}
+.center-head{padding:14px 17px 11px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}.center-head h1{font-size:13px;font-weight:650;margin:0;letter-spacing:.04em}.center-head .sub{color:var(--muted);font:10px var(--mono);margin-left:auto}
+.map-wrap{padding:13px 16px 10px}.map-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.map-top .map-label{color:var(--muted);font:10px var(--mono)}.map-top .map-help{color:var(--faint);font-size:9px}
+.map-frame{position:relative;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:#0d1318;height:342px}.map-frame canvas{display:block;width:100%;height:100%;touch-action:none}.axis-x,.axis-y{position:absolute;color:#75868f;font:9px var(--mono);pointer-events:none}.axis-x{bottom:7px;right:11px}.axis-y{top:9px;left:10px;writing-mode:vertical-rl;transform:rotate(180deg)}.map-origin{position:absolute;left:28px;bottom:25px;color:#53616a;font:9px var(--mono);pointer-events:none}
+.map-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;color:var(--muted);font-size:9px}.legend-item{display:flex;align-items:center;gap:5px}.legend-dot{width:7px;height:7px;border-radius:50%;background:#82b8a7}.legend-dot.positive{background:#8ec9aa}.legend-dot.negative{background:#cb8b82}.legend-line{width:15px;height:2px;background:#d4bb79}
+.route-section{padding:0 16px 14px}.route-head{display:flex;align-items:center;gap:9px;margin:2px 0 8px}.route-head strong{font-size:11px;letter-spacing:.07em;text-transform:uppercase}.route-head span{font:10px var(--mono);color:var(--muted);margin-left:auto}.route-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.route-strip{min-height:42px;padding:8px;border:1px solid var(--line);border-radius:4px;background:#151d23;display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--muted);font:10px var(--mono)}.route-chip{border:1px solid #53665f;background:#1c302b;color:#c3dfd3;border-radius:3px;padding:4px 6px;font:10px var(--mono)}.route-empty{color:var(--faint)}
+.detail-section{padding:13px 16px 20px;border-top:1px solid var(--line)}.detail-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}.detail-top h2{margin:0;font-size:12px;font-weight:650}.detail-top .detail-id{color:var(--muted);font:10px var(--mono);margin-left:auto}.feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}.metric{border:1px solid var(--line);border-radius:4px;padding:7px 8px;background:#151d23;min-width:0}.metric small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.metric strong{font:12px var(--mono);color:#d4e5de;white-space:nowrap}.event-row{display:flex;gap:5px;flex-wrap:wrap}.event-cell{min-width:66px;padding:6px 7px;border:1px solid #33414a;border-radius:3px;background:#151d23}.event-cell b{display:block;color:var(--accent2);font:9px var(--mono);margin-bottom:3px}.event-cell span{display:block;font:10px var(--mono);color:#d7e0e2}.event-cell small{display:block;color:var(--muted);font:9px var(--mono);margin-top:3px}.detail-note{color:var(--muted);font-size:10px;line-height:1.55;margin-top:11px}
+.right-head{padding:14px 14px 12px;border-bottom:1px solid var(--line)}.right-title{display:flex;align-items:center;gap:8px}.right-title h2{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.count{margin-left:auto;color:var(--muted);font:10px var(--mono)}.bank-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:11px}.new-bank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:7px}.search-sort{display:grid;grid-template-columns:minmax(0,1fr) 102px;gap:7px;margin-top:8px}.svm-line{display:flex;align-items:center;gap:7px;margin-top:9px;color:var(--muted);font-size:9px}.svm-line strong{color:#c5d8ce;font:10px var(--mono)}
+.card-list{padding:9px;overflow:auto;min-height:0;flex:1}.candidate{border:1px solid var(--line);background:#151d23;border-radius:4px;margin-bottom:7px;padding:9px 9px 8px;cursor:pointer;transition:border-color .15s,background .15s}.candidate:hover{border-color:#52616a}.candidate.selected{border-color:#739b8d;background:#192720}.candidate-main{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;padding:0;text-align:left}.candidate-no{font:10px var(--mono);color:var(--accent2);width:29px;flex:none}.candidate-name{font-size:11px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.candidate-meta{font:9px var(--mono);color:var(--muted);margin-left:auto;white-space:nowrap}.candidate-features{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 7px 37px}.tag{border:1px solid #35434c;border-radius:3px;padding:3px 5px;color:#aab8bf;font:9px var(--mono)}.tag.good{color:#a7d2bd;border-color:#48685b}.tag.warn{color:#d6bd83;border-color:#675d42}.candidate-actions{display:flex;gap:5px;margin-left:37px}.candidate-actions .btn{padding:4px 7px;font-size:9px}.candidate-actions .active-like{border-color:#5b8c76;background:#20372c;color:#b5e0c8}.candidate-actions .active-avoid{border-color:#8c625c;background:#3a2524;color:#e6b6ad}.candidate-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}
+.footer-line{padding:8px 13px;border-top:1px solid var(--line);color:var(--faint);font:9px var(--mono);display:flex;justify-content:space-between;gap:8px}.hidden{display:none!important}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 13px;background:#26352f;border:1px solid #547767;border-radius:4px;color:#d9ebe1;font:11px var(--mono);z-index:10;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:1120px){.app-grid{grid-template-columns:250px minmax(320px,1fr) 320px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){body{overflow:auto}.app{height:auto;min-height:100%;grid-template-rows:54px auto}.app-grid{grid-template-columns:1fr;grid-template-rows:auto auto auto}.left,.right,.center{border:0;overflow:visible}.left{border-bottom:1px solid var(--line)}.center{order:2}.right{order:3;border-top:1px solid var(--line);min-height:450px}.left{order:1}.map-frame{height:300px}.card-list{max-height:520px}.app-grid{display:flex;flex-direction:column}.center{order:2}.left{order:1}.right{order:3}.top-meta{gap:7px}.top-meta .wide-status{display:none}}
+@media(max-width:480px){.topbar{padding:0 11px}.brand span{display:none}.top-meta{font-size:9px}.map-wrap{padding:10px}.map-frame{height:260px}.route-section,.detail-section{padding-left:10px;padding-right:10px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><strong>OSTINATO</strong><span>FIELD LAB / 01</span></div>
+    <div class="top-meta">
+      <span class="status"><i class="dot good" id="webglDot"></i><span id="webglStatus">WEBGL2 READY</span></span>
+      <span class="status wide-status"><i class="dot" id="audioDot"></i><span id="audioStatus">AUDIO SLEEPING</span></span>
+      <span class="status wide-status"><i class="dot warn" id="svmDot"></i><span id="svmStatus">SVM UNTRAINED</span></span>
+    </div>
+  </header>
+  <main class="app-grid">
+    <aside class="panel left">
+      <div class="panel-head"><div class="eyebrow">01 / Function field</div></div>
+      <section class="section">
+        <div class="section-title">Candidate function</div>
+        <div class="field"><label for="fnMode">Generator family</label><select id="fnMode"><option value="interference">Interference braid</option><option value="irrational">Irrational orbit</option><option value="harmonic">Harmonic stack</option><option value="logistic">Logistic orbit</option><option value="weave">Cross-modulated weave</option></select></div>
+        <div class="two">
+          <div class="field"><label for="scaleMode">Pitch field</label><select id="scaleMode"><option value="mixed">Mixed field</option><option value="rational">Rational lattice</option><option value="quadratic">Quadratic field</option><option value="golden">Golden / silver</option></select></div>
+          <div class="field"><label for="steps">Cycle steps</label><select id="steps"><option>8</option><option>12</option><option selected>16</option><option>20</option><option>24</option><option>32</option></select></div>
+        </div>
+        <div class="field"><label for="complexity">Function complexity <output id="complexityOut">0.55</output></label><input id="complexity" type="range" min="0" max="1" step="0.01" value="0.55"></div>
+        <div class="field"><label for="density">Pulse density <output id="densityOut">0.50</output></label><input id="density" type="range" min="0.15" max="0.90" step="0.01" value="0.50"></div>
+        <div class="field"><label for="swing">Timing displacement <output id="swingOut">0.08</output></label><input id="swing" type="range" min="0" max="0.42" step="0.01" value="0.08"></div>
+        <div class="two">
+          <div class="field"><label for="seed">Seed</label><input id="seed" type="number" value="73129" step="1"></div>
+          <div class="field"><label for="candidateCount">Candidates</label><select id="candidateCount"><option>12</option><option>20</option><option selected>32</option><option>48</option><option>64</option></select></div>
+        </div>
+        <button class="btn primary" id="generateBtn" style="width:100%">Generate candidate field</button>
+        <div class="field-note">A deterministic function samples a finite ratio field, then lays its values across a pulse lattice. Change the seed to move to another orbit.</div>
+      </section>
+      <section class="section">
+        <div class="section-title">Sound construction</div>
+        <div class="field"><label for="sourceMode">Inharmonic source</label><select id="sourceMode"><option value="bell">Bell / stretched partials</option><option value="membrane">Membrane</option><option value="wood">Wood / bar modes</option><option value="harmonic">Harmonic spectrum</option><option value="glass">Glass / mixed partials</option><option value="sine">Sine</option></select></div>
+        <div class="field"><label for="chordMode">Chord relation</label><select id="chordMode"><option value="triad">5-limit triad</option><option value="field">Quadratic field chord</option><option value="open">Open fifth / octave</option><option value="quartal">Fourth stack</option><option value="cluster">Adjacent ratios</option></select></div>
+        <div class="two">
+          <div class="field"><label for="baseFreq">Root frequency</label><input id="baseFreq" type="number" min="35" max="880" value="110"></div>
+          <div class="field"><label for="bpm">Tempo (BPM)</label><input id="bpm" type="number" min="30" max="240" value="96"></div>
+        </div>
+        <div class="exact-box"><strong>Q(√2, √3, √5)</strong><p>Ratios are stored as exact rational coefficients over a multiquadratic field. Conversion to Hz happens only at the synthesis boundary. π is used as a numeric phase constant, not falsely treated as an algebraic field element.</p></div>
+      </section>
+      <section class="section">
+        <div class="section-title">Transport</div>
+        <div class="btn-row">
+          <button class="btn primary" id="playBtn">Play selected</button>
+          <button class="btn danger" id="stopBtn" disabled>Stop</button>
+        </div>
+        <div class="field" style="margin-top:11px"><label for="volume">Master level <output id="volumeOut">0.62</output></label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.62"></div>
+        <label class="checkline"><input id="loopToggle" type="checkbox" checked> Loop playback</label>
+        <div class="field-note" id="audioNote">Audio is created only after a playback gesture. Each chord tone is one oscillator using a partial spectrum; polyphony is bounded.</div>
+      </section>
+    </aside>
+
+    <section class="panel center">
+      <div class="center-head"><h1>Candidate phase space</h1><span class="sub" id="mapCount">0 CANDIDATES / 0 SELECTED</span></div>
+      <div class="map-wrap">
+        <div class="map-top"><span class="map-label">FEATURE PROJECTION / INTERTONE RELATIONS</span><span class="map-help">Drag to pan · wheel to zoom · click a point</span></div>
+        <div class="map-frame">
+          <canvas id="fieldCanvas" aria-label="WebGL candidate feature map"></canvas>
+          <div class="axis-x">ROUGHNESS / INHARMONICITY →</div><div class="axis-y">BEAT ENERGY + RHYTHMIC VARIATION ↑</div><div class="map-origin">0 / LOW</div>
+        </div>
+        <div class="map-legend"><span class="legend-item"><i class="legend-dot"></i> unlabelled</span><span class="legend-item"><i class="legend-dot positive"></i> preferred</span><span class="legend-item"><i class="legend-dot negative"></i> avoided</span><span class="legend-item"><i class="legend-line"></i> planned trajectory</span></div>
+      </div>
+      <section class="route-section">
+        <div class="route-head"><strong>Trajectory planner</strong><span id="routeStatus">NO ROUTE</span></div>
+        <div class="route-controls">
+          <div class="field"><label for="routeMode">Trajectory shape</label><select id="routeMode"><option value="wave">Wave arc</option><option value="rise">Ascending energy</option><option value="contrast">Alternating contrast</option><option value="free">Free / continuity only</option></select></div>
+          <div class="field"><label for="routeLength">Route length</label><select id="routeLength"><option>4</option><option selected>8</option><option>12</option><option>16</option></select></div>
+          <div class="field"><label for="continuity">Continuity <output id="continuityOut">0.60</output></label><input id="continuity" type="range" min="0" max="1" step="0.01" value="0.60"></div>
+          <div class="field"><label for="arcWeight">Arc adherence <output id="arcWeightOut">0.55</output></label><input id="arcWeight" type="range" min="0" max="1" step="0.01" value="0.55"></div>
+        </div>
+        <div class="btn-row" style="margin:2px 0 8px"><button class="btn" id="planBtn">Plan trajectory</button><button class="btn" id="playRouteBtn" disabled>Play trajectory</button></div>
+        <div class="route-strip" id="routeStrip"><span class="route-empty">Plan a path through the candidate field. Repeated candidates are excluded while the pool permits.</span></div>
+      </section>
+      <section class="detail-section" id="detailSection">
+        <div class="detail-top"><h2 id="detailName">No candidate selected</h2><span class="detail-id" id="detailId">—</span></div>
+        <div class="feature-grid" id="featureGrid"><div class="metric"><small>Roughness</small><strong>—</strong></div><div class="metric"><small>Beat energy</small><strong>—</strong></div><div class="metric"><small>Beat centre</small><strong>—</strong></div><div class="metric"><small>Motion</small><strong>—</strong></div></div>
+        <div class="eyebrow" style="margin:0 0 8px">Event ratios / exact field expressions</div>
+        <div class="event-row" id="eventRow"><span class="route-empty">Generate a field to inspect candidate events.</span></div>
+        <div class="detail-note" id="detailNote">The spectral analysis compares partials within each chord and between overlapping chords. Differences below 20 Hz contribute to a beat-rate distribution; faster interactions contribute to roughness and spectral density.</div>
+      </section>
+    </section>
+
+    <aside class="panel right">
+      <div class="right-head">
+        <div class="right-title"><h2>Autosopher</h2><span class="count" id="bankCount">0 / 160</span></div>
+        <div class="bank-controls"><select id="bankSelect" aria-label="Autosopher bank"></select><button class="btn small" id="exportBtn">Export</button></div>
+        <div class="new-bank"><input id="newBankName" type="text" placeholder="New autosopher name" maxlength="36"><button class="btn small" id="newBankBtn">Create</button></div>
+        <div class="new-bank"><button class="btn small" id="importBtn">Import JSON</button><button class="btn small" id="deleteBankBtn">Delete bank</button></div>
+        <div class="new-bank"><button class="btn small" id="relatedBtn">Related to selected</button><button class="btn small" id="allCandidatesBtn">Show all</button></div>
+        <div class="search-sort"><input id="searchCandidates" type="text" placeholder="Filter by id / function / ratio"><select id="sortMode"><option value="svm">SVM rank</option><option value="score">Field score</option><option value="newest">Newest</option><option value="beat">Beat energy</option><option value="rough">Roughness</option></select></div>
+        <div class="svm-line"><span class="dot warn" id="svmLineDot"></span><span id="svmLineText">Mark candidates as preferred or avoided to train ranking.</span></div>
+      </div>
+      <div class="card-list" id="candidateList"><div class="candidate-empty">The autosopher is empty.<br>Generate a candidate field to populate this memory bank.</div></div>
+      <div class="footer-line"><span id="bankFooter">LOCAL MEMORY / AUTOSOPHER</span><span>NO SERVER</span></div>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+
+<script>
+(() => {
+'use strict';
+
+/* -------------------------------------------------------------------------
+   Exact field arithmetic: Q(sqrt(2), sqrt(3), sqrt(5)).
+   Every element is an 8-term rational linear combination of square-free
+   basis radicals. Multiplication and inversion stay exact using BigInt.
+   ------------------------------------------------------------------------- */
+const PRIME_RADICALS = [2n, 3n, 5n];
+function absBig(n) { return n < 0n ? -n : n; }
+function gcdBig(a, b) { a = absBig(a); b = absBig(b); while (b) { const t = a % b; a = b; b = t; } return a || 1n; }
+class Q {
+  constructor(n = 0n, d = 1n) {
+    n = typeof n === 'bigint' ? n : BigInt(n);
+    d = typeof d === 'bigint' ? d : BigInt(d);
+    if (d === 0n) throw new RangeError('zero rational denominator');
+    if (d < 0n) { n = -n; d = -d; }
+    const g = gcdBig(n, d); this.n = n / g; this.d = d / g;
+  }
+  add(b) { return new Q(this.n * b.d + b.n * this.d, this.d * b.d); }
+  sub(b) { return new Q(this.n * b.d - b.n * this.d, this.d * b.d); }
+  mul(b) { return new Q(this.n * b.n, this.d * b.d); }
+  div(b) { if (b.n === 0n) throw new RangeError('division by zero'); return new Q(this.n * b.d, this.d * b.n); }
+  neg() { return new Q(-this.n, this.d); }
+  isZero() { return this.n === 0n; }
+  toNumber() { return Number(this.n) / Number(this.d); }
+  toString() { return this.d === 1n ? String(this.n) : `${this.n}/${this.d}`; }
+}
+const Q0 = new Q(0n), Q1 = new Q(1n);
+class FieldElement {
+  constructor(coeffs) {
+    this.c = Array.from({ length: 8 }, (_, i) => coeffs && coeffs[i] instanceof Q ? coeffs[i] : Q0);
+  }
+  static rational(n, d = 1n) { const c = Array(8).fill(Q0); c[0] = new Q(BigInt(n), BigInt(d)); return new FieldElement(c); }
+  static radical(mask, n = 1n, d = 1n) { const c = Array(8).fill(Q0); c[mask] = new Q(BigInt(n), BigInt(d)); return new FieldElement(c); }
+  static deserialize(data) { return new FieldElement((data || []).slice(0, 8).map(pair => new Q(BigInt(pair[0]), BigInt(pair[1])))); }
+  add(b) { return new FieldElement(this.c.map((v, i) => v.add(b.c[i]))); }
+  sub(b) { return new FieldElement(this.c.map((v, i) => v.sub(b.c[i]))); }
+  neg() { return new FieldElement(this.c.map(v => v.neg())); }
+  mul(b) {
+    const out = Array.from({ length: 8 }, () => Q0);
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+      if (this.c[i].isZero() || b.c[j].isZero()) continue;
+      const overlap = i & j; let factor = 1n;
+      for (let bit = 0; bit < 3; bit++) if (overlap & (1 << bit)) factor *= PRIME_RADICALS[bit];
+      const k = i ^ j;
+      out[k] = out[k].add(this.c[i].mul(b.c[j]).mul(new Q(factor)));
+    }
+    return new FieldElement(out);
+  }
+  inverse() {
+    if (this.c.every(v => v.isZero())) throw new RangeError('zero field element');
+    const rows = Array.from({ length: 8 }, () => Array.from({ length: 9 }, () => Q0));
+    for (let col = 0; col < 8; col++) {
+      const basis = FieldElement.radical(col);
+      const product = this.mul(basis);
+      for (let row = 0; row < 8; row++) rows[row][col] = product.c[row];
+    }
+    rows[0][8] = Q1;
+    for (let col = 0; col < 8; col++) {
+      let pivot = col;
+      while (pivot < 8 && rows[pivot][col].isZero()) pivot++;
+      if (pivot === 8) throw new RangeError('singular field element');
+      if (pivot !== col) [rows[pivot], rows[col]] = [rows[col], rows[pivot]];
+      const scale = rows[col][col];
+      for (let j = col; j <= 8; j++) rows[col][j] = rows[col][j].div(scale);
+      for (let r = 0; r < 8; r++) if (r !== col && !rows[r][col].isZero()) {
+        const f = rows[r][col];
+        for (let j = col; j <= 8; j++) rows[r][j] = rows[r][j].sub(f.mul(rows[col][j]));
+      }
+    }
+    return new FieldElement(rows.map(row => row[8]));
+  }
+  div(b) { return this.mul(b.inverse()); }
+  toNumber() {
+    let value = 0;
+    for (let mask = 0; mask < 8; mask++) {
+      let radical = 1;
+      for (let bit = 0; bit < 3; bit++) if (mask & (1 << bit)) radical *= Number(PRIME_RADICALS[bit]);
+      value += this.c[mask].toNumber() * Math.sqrt(radical);
+    }
+    return value;
+  }
+  serialize() { return this.c.map(v => [String(v.n), String(v.d)]); }
+  toString() {
+    const names = ['', '√2', '√3', '√6', '√5', '√10', '√15', '√30'];
+    const terms = [];
+    for (let i = 0; i < 8; i++) {
+      const q = this.c[i]; if (q.isZero()) continue;
+      const abs = new Q(absBig(q.n), q.d);
+      const isUnit = abs.n === abs.d;
+      const body = i === 0 ? abs.toString() : (isUnit ? names[i] : `${abs}·${names[i]}`);
+      if (!terms.length) terms.push(q.n < 0n ? `−${body}` : body);
+      else terms.push(q.n < 0n ? `− ${body}` : `+ ${body}`);
+    }
+    return terms.length ? terms.join(' ') : '0';
+  }
+}
+const F = {
+  q: (n, d = 1) => FieldElement.rational(BigInt(n), BigInt(d)),
+  r: (mask, n = 1, d = 1) => FieldElement.radical(mask, BigInt(n), BigInt(d)),
+  sqrt2: FieldElement.radical(1), sqrt3: FieldElement.radical(2), sqrt5: FieldElement.radical(4)
+};
+F.phi = F.q(1).add(F.sqrt5).div(F.q(2));
+F.silver = F.q(1).add(F.sqrt2);
+const RATIO_PALETTES = {
+  rational: [F.q(1), F.q(9,8), F.q(5,4), F.q(4,3), F.q(3,2), F.q(5,3), F.q(15,8), F.q(2)],
+  quadratic: [F.q(1), F.q(9,8), F.sqrt2, F.q(3,2), F.sqrt3.div(F.q(1)), F.q(8,5), F.q(2)],
+  golden: [F.q(1), F.q(9,8), F.q(5,4), F.phi, F.sqrt2, F.silver.div(F.q(2)), F.q(2)],
+  mixed: [F.q(1), F.q(9,8), F.q(5,4), F.q(4,3), F.sqrt2, F.q(3,2), F.sqrt3.div(F.q(2)), F.q(8,5), F.phi, F.q(7,4), F.q(2)]
+};
+const CHORDS = {
+  triad: [F.q(1), F.q(5,4), F.q(3,2)],
+  field: [F.q(1), F.sqrt2, F.phi],
+  open: [F.q(1), F.q(3,2), F.q(2)],
+  quartal: [F.q(1), F.q(4,3), F.q(16,9)],
+  cluster: [F.q(1), F.q(9,8), F.q(5,4)]
+};
+
+const SOURCES = {
+  sine: { label: 'Sine', partials: [[1,1]] },
+  harmonic: { label: 'Harmonic', partials: [[1,1],[2,.62],[3,.38],[4,.25],[5,.17],[6,.11],[7,.07]] },
+  bell: { label: 'Bell', partials: [[1,1],[2.01,.72],[2.76,.43],[4.07,.26],[5.40,.17],[7.20,.105],[9.10,.065]] },
+  membrane: { label: 'Membrane', partials: [[1,1],[1.59,.77],[2.14,.54],[2.92,.36],[3.86,.24],[4.78,.15],[6.22,.08]] },
+  wood: { label: 'Wood', partials: [[1,1],[2.76,.70],[5.40,.39],[8.93,.22],[11.10,.12],[14.70,.065]] },
+  glass: { label: 'Glass', partials: [[1,1],[Math.SQRT2,.68],[2.2360679775,.42],[Math.PI,.28],[4.71,.19],[6.18,.12],[8.09,.07]] }
+};
+
+/* -------------------------------------------------------------------------
+   Deterministic candidate function generator and spectral interaction model.
+   ------------------------------------------------------------------------- */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function rng() {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function mean(a) { return a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0; }
+function hashString(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function configFromUI() {
+  const value = id => document.getElementById(id).value;
+  return {
+    mode: value('fnMode'), scale: value('scaleMode'), steps: Number(value('steps')),
+    complexity: Number(value('complexity')), density: Number(value('density')), swing: Number(value('swing')),
+    sourceId: value('sourceMode'), chordId: value('chordMode'), baseFreq: clamp(Number(value('baseFreq')) || 110, 35, 880)
+  };
+}
+function functionSignal(mode, t, cfg, p) {
+  const tau = 2 * Math.PI;
+  const a = Math.sin(tau * p.cycles * t + p.phase);
+  const b = Math.sin(tau * p.cycles * Math.SQRT2 * t + p.phase2);
+  const c = Math.sin(tau * p.cycles * 1.618033988749895 * t + p.phase3);
+  const saw = 2 * ((t * p.cycles * 1.618033988749895 + p.phase / tau) % 1) - 1;
+  if (mode === 'harmonic') return .68 * a + .32 * Math.sin(tau * p.cycles * 2.03 * t + p.phase2);
+  if (mode === 'irrational') return .58 * b + .42 * c;
+  if (mode === 'logistic') return .76 * p.logistic[Math.min(p.logistic.length - 1, Math.floor(t * p.logistic.length))] + .24 * a;
+  if (mode === 'weave') return .44 * a + .31 * b + .17 * c + .08 * saw;
+  return .47 * a + .37 * b + .16 * c;
+}
+function euclideanHit(i, n, k, shift) {
+  const a = Math.floor(((i + shift) * k) / n);
+  const b = Math.floor(((i + 1 + shift) * k) / n);
+  return b !== a;
+}
+function paletteFor(mode) { return (RATIO_PALETTES[mode] || RATIO_PALETTES.mixed).slice().sort((a,b)=>a.toNumber()-b.toNumber()); }
+function chordElements(id) { return CHORDS[id] || CHORDS.triad; }
+function createCandidate(seed, cfg, serial) {
+  const rng = mulberry32(seed >>> 0);
+  const palette = paletteFor(cfg.scale);
+  const steps = cfg.steps;
+  const hits = clamp(Math.round(steps * cfg.density), 2, steps);
+  const phase = rng() * 2 * Math.PI;
+  const params = {
+    cycles: 1.2 + cfg.complexity * 4.4 + rng() * .8,
+    phase, phase2: rng() * 2 * Math.PI, phase3: rng() * 2 * Math.PI,
+    logistic: []
+  };
+  let lx = .19 + rng() * .61;
+  for (let i = 0; i < steps; i++) { lx = 3.72 * lx * (1 - lx); params.logistic.push(lx * 2 - 1); }
+  const raw = Array.from({ length: steps }, (_, i) => functionSignal(cfg.mode, i / steps, cfg, params));
+  const chord = chordElements(cfg.chordId);
+  const events = [];
+  const shift = Math.floor(rng() * steps);
+  for (let i = 0; i < steps; i++) {
+    if (!euclideanHit(i, steps, hits, shift)) continue;
+    const signal = raw[i];
+    if (rng() < .045 + cfg.complexity * .09) continue;
+    const normalized = clamp(.5 + .5 * signal + (rng() - .5) * cfg.complexity * .16, 0, .999999);
+    const ratioIndex = Math.floor(normalized * palette.length);
+    const ratio = palette[ratioIndex];
+    const secondary = Math.sin(2 * Math.PI * (i / steps) * (params.cycles + 1.17) + params.phase2);
+    const onset = i + ((i % 2) ? cfg.swing * rng() : 0);
+    const durationSteps = clamp(.57 + (.5 + secondary * .5) * (.38 + cfg.complexity * .35) + (rng() - .5) * .22, .30, 1.36);
+    events.push({
+      step: onset, durationSteps, velocity: clamp(.52 + rng() * .42, .25, .98),
+      ratioIndex, ratio: ratio.toNumber(), ratioLabel: ratio.toString(), ratioCoeffs: ratio.serialize()
+    });
+  }
+  if (!events.length) {
+    const ratio = palette[Math.floor(palette.length / 2)];
+    events.push({ step: 0, durationSteps: .9, velocity: .72, ratioIndex: Math.floor(palette.length / 2), ratio: ratio.toNumber(), ratioLabel: ratio.toString(), ratioCoeffs: ratio.serialize() });
+  }
+  events.sort((a, b) => a.step - b.step);
+  const candidate = {
+    id: `c-${(seed >>> 0).toString(36)}-${serial.toString(36)}`,
+    name: `${cfg.mode.toUpperCase()} / ${String(seed >>> 0).slice(-5)}`,
+    seed: seed >>> 0, createdAt: Date.now(), steps, mode: cfg.mode, scale: cfg.scale,
+    sourceId: cfg.sourceId, chordId: cfg.chordId, baseFreq: cfg.baseFreq,
+    functionParams: { cycles: params.cycles, phase: params.phase, phase2: params.phase2, phase3: params.phase3, complexity: cfg.complexity, density: cfg.density, swing: cfg.swing },
+    events, chordCoeffs: chord.map(v => v.serialize()), chordLabels: chord.map(v => v.toString()),
+    label: 0, score: 0, svmScore: 0, features: {}, beatBins: []
+  };
+  candidate.fingerprint = events.map(e => `${Math.round(e.step * 100)}:${e.ratioIndex}`).join('|') + `/${cfg.sourceId}/${cfg.chordId}`;
+  candidate.features = analyseCandidate(candidate);
+  candidate.score = baseCandidateScore(candidate.features);
+  return candidate;
+}
+
+const BEAT_EDGES = [0.1, .25, .5, 1, 2, 4, 8, 12, 20];
+function pairRoughness(f1, f2) {
+  const lo = Math.min(f1, f2), df = Math.abs(f1 - f2);
+  const x = .24 * df / (.021 * lo + 19);
+  return Math.max(0, Math.exp(-3.5 * x) - Math.exp(-5.75 * x));
+}
+function analyseCandidate(candidate) {
+  const source = SOURCES[candidate.sourceId] || SOURCES.harmonic;
+  const chord = chordElements(candidate.chordId);
+  const base = candidate.baseFreq || 110;
+  const chordFrames = candidate.events.map(event => {
+    const components = [];
+    for (let v = 0; v < chord.length; v++) {
+      const fundamental = base * event.ratio * chord[v].toNumber();
+      for (const [partial, amp] of source.partials) {
+        const f = fundamental * partial;
+        if (f < 20 || f > 12000) continue;
+        components.push({ f, a: amp * event.velocity * (1 / Math.sqrt(chord.length)) });
+      }
+    }
+    return { event, components, start: event.step, end: event.step + event.durationSteps };
+  });
+  let totalWeight = 0, pulseWeight = 0, pulseRateWeight = 0, roughSum = 0, pairCount = 0;
+  const bins = Array(BEAT_EDGES.length).fill(0);
+  const addPair = (a, b) => {
+    const df = Math.abs(a.f - b.f);
+    const weight = a.a * b.a;
+    if (df < .01 || weight <= 0) return;
+    totalWeight += weight; pairCount++;
+    if (df < 20) {
+      const w = weight * Math.exp(-df / 18);
+      pulseWeight += w; pulseRateWeight += df * w;
+      let index = BEAT_EDGES.findIndex(edge => df <= edge); if (index < 0) index = bins.length - 1;
+      bins[index] += w;
+    } else {
+      roughSum += weight * pairRoughness(a.f, b.f);
+    }
+  };
+  for (let i = 0; i < chordFrames.length; i++) {
+    const a = chordFrames[i];
+    for (let p = 0; p < a.components.length; p++) for (let q = p + 1; q < a.components.length; q++) addPair(a.components[p], a.components[q]);
+    for (let j = i + 1; j < chordFrames.length; j++) {
+      const b = chordFrames[j];
+      const overlaps = b.start < a.end && b.end > a.start;
+      const wraps = (b.start + candidate.steps) < a.end || (a.start + candidate.steps) < b.end;
+      if (!overlaps && !wraps) continue;
+      for (const ca of a.components) for (const cb of b.components) addPair(ca, cb);
+    }
+  }
+  const roughness = clamp(roughSum / Math.max(.0001, totalWeight) * 5.2, 0, 1);
+  const beat = clamp(pulseWeight / Math.max(.0001, totalWeight) * 3.4, 0, 1);
+  const pulseHz = pulseWeight > 0 ? pulseRateWeight / pulseWeight : 0;
+  const partialRatios = source.partials.slice(1).map(p => p[0]);
+  const inharmonicity = partialRatios.length ? mean(partialRatios.map(r => Math.abs(r - Math.round(r)) / Math.max(1, r))) : 0;
+  const ratios = candidate.events.map(e => e.ratio);
+  const motionValues = ratios.slice(1).map((r, i) => Math.abs(12 * Math.log2(r / ratios[i])) / 12);
+  const motion = clamp(mean(motionValues) / .75, 0, 1);
+  const unique = new Set(candidate.events.map(e => e.ratioIndex)).size;
+  const entropy = candidate.events.length ? unique / candidate.events.length : 0;
+  const gaps = candidate.events.map((e, i) => {
+    const next = candidate.events[(i + 1) % candidate.events.length];
+    return (i === candidate.events.length - 1 ? next.step + candidate.steps : next.step) - e.step;
+  });
+  const gapMean = mean(gaps);
+  const gapVar = mean(gaps.map(g => (g - gapMean) ** 2));
+  const rhythmVar = clamp(Math.sqrt(gapVar) / Math.max(1, gapMean), 0, 1);
+  const density = clamp(candidate.events.length / candidate.steps, 0, 1);
+  const complexity = clamp(.38 * entropy + .36 * motion + .26 * rhythmVar, 0, 1);
+  const binsTotal = bins.reduce((s, v) => s + v, 0);
+  const beatBins = bins.map(v => binsTotal > 0 ? v / binsTotal : 0);
+  return { roughness, beat, pulseHz, inharmonicity, density, motion, entropy, rhythmVar, complexity, beatBins, eventCount: candidate.events.length, spectrumPairs: pairCount };
+}
+function baseCandidateScore(f) {
+  return clamp(.22 * f.roughness + .20 * f.beat + .18 * f.complexity + .16 * f.entropy + .14 * f.inharmonicity + .10 * f.motion, 0, 1);
+}
+
+/* -------------------------------------------------------------------------
+   Pairwise linear SVM. Positive/negative marks are preference constraints.
+   ------------------------------------------------------------------------- */
+const FEATURE_KEYS = ['roughness','beat','pulseNorm','inharmonicity','density','motion','complexity'];
+function featureVector(c) {
+  const f = c.features || {};
+  return [clamp(f.roughness || 0,0,1), clamp(f.beat || 0,0,1), clamp((f.pulseHz || 0) / 20,0,1), clamp(f.inharmonicity || 0,0,1), clamp(f.density || 0,0,1), clamp(f.motion || 0,0,1), clamp(f.complexity || 0,0,1)];
+}
+class PairwiseSVM {
+  constructor() { this.weights = Array(FEATURE_KEYS.length).fill(0); this.pairs = 0; }
+  train(items) {
+    const pos = items.filter(c => c.label === 1), neg = items.filter(c => c.label === -1);
+    this.weights.fill(0); this.pairs = pos.length * neg.length;
+    if (!this.pairs) return;
+    const pairs = [];
+    for (const p of pos) for (const n of neg) pairs.push(featureVector(p).map((v, i) => v - featureVector(n)[i]));
+    const epochs = 44;
+    for (let epoch = 0; epoch < epochs; epoch++) {
+      const eta = .16 / (1 + epoch * .055);
+      const shrink = 1 - eta * .018;
+      for (let i = 0; i < this.weights.length; i++) this.weights[i] *= shrink;
+      for (let p = 0; p < pairs.length; p++) {
+        const diff = pairs[(p + epoch * 13) % pairs.length];
+        const margin = this.weights.reduce((s, w, i) => s + w * diff[i], 0);
+        if (margin < 1) for (let i = 0; i < this.weights.length; i++) this.weights[i] += eta * diff[i];
+      }
+    }
+  }
+  score(candidate) { return this.weights.reduce((s, w, i) => s + w * featureVector(candidate)[i], 0); }
+}
+
+/* -------------------------------------------------------------------------
+   Autosopher: bounded local candidate memory with simple novelty protection.
+   ------------------------------------------------------------------------- */
+class Autosopher {
+  constructor(id, name, items = [], capacity = 160, createdAt = Date.now()) {
+    this.id = id; this.name = name; this.items = Array.isArray(items) ? items : [];
+    this.capacity = capacity; this.createdAt = createdAt;
+  }
+  add(candidate) {
+    if (this.items.some(c => c.id === candidate.id)) return false;
+    this.items.unshift(candidate);
+    while (this.items.length > this.capacity) {
+      let victim = -1, oldest = Infinity;
+      for (let i = 0; i < this.items.length; i++) {
+        const c = this.items[i];
+        if (c.label === 0 && c.createdAt < oldest) { oldest = c.createdAt; victim = i; }
+      }
+      if (victim < 0) victim = this.items.length - 1;
+      this.items.splice(victim, 1);
+    }
+    return true;
+  }
+  retrieve(query, count = 8) {
+    const q = featureVector(query);
+    return this.items.map(c => ({ c, d: featureVector(c).reduce((s, v, i) => s + (v - q[i]) ** 2, 0) }))
+      .sort((a, b) => a.d - b.d).slice(0, count).map(x => x.c);
+  }
+}
+
+const STORAGE_KEY = 'ostinato-field-lab-v1';
+let banks = [];
+let activeBankId = '';
+let selectedId = '';
+let currentRoute = [];
+let currentRouteIds = [];
+let serialCounter = 0;
+const svm = new PairwiseSVM();
+let toastTimer = 0;
+function makeBank(name) { return new Autosopher(`a-${Date.now().toString(36)}-${Math.floor(Math.random()*1e6).toString(36)}`, name, [], 160); }
+function activeBank() { return banks.find(b => b.id === activeBankId) || banks[0] || null; }
+function saveMemory() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, activeBankId, banks: banks.map(b => ({ id:b.id, name:b.name, items:b.items, capacity:b.capacity, createdAt:b.createdAt })) })); }
+  catch (err) { showToast(`Local memory unavailable: ${err.message}`); }
+}
+function loadMemory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data && data.version === 1 && Array.isArray(data.banks)) {
+        banks = data.banks.filter(b => b && typeof b.id === 'string').map(b => new Autosopher(b.id, String(b.name || 'Autosopher'), Array.isArray(b.items) ? b.items.filter(validCandidate) : [], clamp(Number(b.capacity)||160,20,500), Number(b.createdAt)||Date.now()));
+        activeBankId = data.activeBankId || (banks[0] && banks[0].id) || '';
+      }
+    }
+  } catch (err) { console.warn('Could not restore local candidate memory', err); }
+  if (!banks.length) { const bank = makeBank('Main field'); banks = [bank]; activeBankId = bank.id; }
+  if (!activeBank()) activeBankId = banks[0].id;
+}
+function validCandidate(c) {
+  try {
+    if (!c || typeof c.id !== 'string' || !Array.isArray(c.events) || !c.events.length) return false;
+    if (!Number.isInteger(c.steps) || c.steps < 4 || c.steps > 128) return false;
+    if (!SOURCES[c.sourceId] || !CHORDS[c.chordId] || !Number.isFinite(c.baseFreq) || c.baseFreq < 20 || c.baseFreq > 1200) return false;
+    if (!Number.isFinite(c.createdAt) || !Number.isFinite(c.score) || ![-1,0,1].includes(c.label)) return false;
+    const requiredFeatures = ['roughness','beat','pulseHz','inharmonicity','density','motion','entropy','rhythmVar','complexity','spectrumPairs'];
+    if (!c.features || requiredFeatures.some(k => !Number.isFinite(c.features[k]))) return false;
+    for (const event of c.events) {
+      if (!Number.isFinite(event.step) || event.step < 0 || event.step >= c.steps + .5) return false;
+      if (!Number.isFinite(event.durationSteps) || event.durationSteps <= 0 || event.durationSteps > 4) return false;
+      if (!Number.isFinite(event.velocity) || event.velocity < 0 || event.velocity > 1) return false;
+      if (!Number.isFinite(event.ratio) || event.ratio <= 0 || typeof event.ratioLabel !== 'string') return false;
+      if (!Array.isArray(event.ratioCoeffs) || event.ratioCoeffs.length !== 8) return false;
+      const exact = FieldElement.deserialize(event.ratioCoeffs);
+      if (Math.abs(exact.toNumber() - event.ratio) > 1e-8 * Math.max(1,event.ratio)) return false;
+    }
+    return true;
+  } catch (_) { return false; }
+}
+function updateSVM() {
+  const items = activeBank()?.items || [];
+  svm.train(items);
+  for (const c of items) c.svmScore = svm.score(c);
+  const status = svm.pairs ? `SVM TRAINED / ${svm.pairs} PAIRS` : `SVM UNTRAINED / ${items.filter(c=>c.label!==0).length} LABELS`;
+  document.getElementById('svmStatus').textContent = status;
+  document.getElementById('svmLineText').textContent = svm.pairs ? `${svm.pairs} preference pairs · ${items.filter(c=>c.label===1).length} preferred / ${items.filter(c=>c.label===-1).length} avoided` : 'Mark at least one candidate preferred and one avoided to train ranking.';
+  document.getElementById('svmDot').className = `dot ${svm.pairs ? 'good' : 'warn'}`;
+  document.getElementById('svmLineDot').className = `dot ${svm.pairs ? 'good' : 'warn'}`;
+}
+function sortItems(items) {
+  const mode = document.getElementById('sortMode').value;
+  const copy = items.slice();
+  if (mode === 'newest') copy.sort((a,b) => b.createdAt-a.createdAt);
+  else if (mode === 'beat') copy.sort((a,b) => b.features.beat-a.features.beat);
+  else if (mode === 'rough') copy.sort((a,b) => b.features.roughness-a.features.roughness);
+  else if (mode === 'score') copy.sort((a,b) => b.score-a.score);
+  else if (svm.pairs) copy.sort((a,b) => b.svmScore-a.svmScore);
+  else copy.sort((a,b) => b.score-a.score);
+  return copy;
+}
+
+/* -------------------------------------------------------------------------
+   Web Audio additive engine. A chord tone is a bounded oscillator with a
+   PeriodicWave spectrum. The scheduler uses a short lookahead, no delay loop.
+   ------------------------------------------------------------------------- */
+class AudioEngine {
+  constructor(onState) {
+    this.ctx = null; this.master = null; this.compressor = null; this.periodic = new Map();
+    this.voices = new Set(); this.maxVoices = 96; this.timer = null; this.isPlaying = false;
+    this.onState = onState; this.endAt = 0; this.lastMode = '';
+  }
+  async ensure() {
+    if (!this.ctx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error('Web Audio API is not available in this browser');
+      this.ctx = new AudioContextClass({ latencyHint: 'interactive' });
+      this.master = this.ctx.createGain(); this.master.gain.value = Number(document.getElementById('volume').value);
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.compressor.threshold.value = -16; this.compressor.knee.value = 12; this.compressor.ratio.value = 4;
+      this.compressor.attack.value = .004; this.compressor.release.value = .16;
+      this.master.connect(this.compressor); this.compressor.connect(this.ctx.destination);
+    }
+    if (this.ctx.state !== 'running') await this.ctx.resume();
+  }
+  setVolume(v) { if (this.master && this.ctx) this.master.gain.setTargetAtTime(clamp(v,0,1), this.ctx.currentTime, .025); }
+  scheduleChord(candidate, event, when, duration) {
+    const chord = chordElements(candidate.chordId);
+    const source = SOURCES[candidate.sourceId] || SOURCES.harmonic;
+    const root = candidate.baseFreq * event.ratio;
+    const end = when + Math.max(.045, duration);
+    const attack = Math.min(.014, Math.max(.004, duration * .16));
+    // Inharmonic partials are separate sine oscillators. PeriodicWave would
+    // quantize them to integer harmonics and erase the very ratios being tested.
+    for (const interval of chord) {
+      const fundamental = root * interval.toNumber();
+      for (const [partial, partialAmp] of source.partials) {
+        if (this.voices.size >= this.maxVoices) return;
+        const frequency = fundamental * partial;
+        if (!Number.isFinite(frequency) || frequency < 18 || frequency > this.ctx.sampleRate * .42) continue;
+        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(frequency, when);
+        const amplitude = .078 * event.velocity * partialAmp / Math.sqrt(chord.length);
+        gain.gain.setValueAtTime(.0001, when);
+        gain.gain.exponentialRampToValueAtTime(Math.max(.0002, amplitude), when + attack);
+        gain.gain.setValueAtTime(Math.max(.0002, amplitude), Math.max(when + attack, end - Math.min(.035, duration * .18)));
+        gain.gain.exponentialRampToValueAtTime(.0001, end);
+        osc.connect(gain); gain.connect(this.master);
+        const record = { osc, gain };
+        this.voices.add(record);
+        osc.onended = () => { this.voices.delete(record); try { osc.disconnect(); gain.disconnect(); } catch (_) {} };
+        osc.start(when); osc.stop(end + .012);
+      }
+    }
+  }
+  async play(candidates, bpm, loop) {
+    if (!candidates || !candidates.length) throw new Error('No candidate sequence to play');
+    await this.ensure(); this.stop(false);
+    const tempo = clamp(Number(bpm) || 96, 30, 240);
+    const timeline = []; let segment = 0;
+    for (const candidate of candidates) {
+      for (const event of candidate.events) {
+        timeline.push({ candidate, event, beat: segment * 4 + event.step * 4 / candidate.steps, duration: event.durationSteps * 4 / candidate.steps });
+      }
+      segment++;
+    }
+    timeline.sort((a,b) => a.beat-b.beat);
+    const cycleBeats = candidates.length * 4;
+    const secondsPerBeat = 60 / tempo;
+    const startAt = this.ctx.currentTime + .075;
+    let index = 0, cycle = 0, doneScheduling = false;
+    this.isPlaying = true; this.lastMode = loop ? 'LOOP' : 'ONE PASS';
+    this.onState(true, this.lastMode);
+    const tick = () => {
+      if (!this.ctx || !this.isPlaying) return;
+      const now = this.ctx.currentTime, horizon = now + .14;
+      while (!doneScheduling && true) {
+        if (index >= timeline.length) {
+          if (loop) { index = 0; cycle++; }
+          else { doneScheduling = true; break; }
+        }
+        const item = timeline[index];
+        const when = startAt + (cycle * cycleBeats + item.beat) * secondsPerBeat;
+        if (when > horizon) break;
+        if (when >= now - .03) this.scheduleChord(item.candidate, item.event, Math.max(when, now + .003), item.duration * secondsPerBeat);
+        this.endAt = Math.max(this.endAt, when + item.duration * secondsPerBeat + .04);
+        index++;
+      }
+      if (doneScheduling && now >= this.endAt) this.stop(false);
+    };
+    this.timer = window.setInterval(tick, 22); tick();
+  }
+  stop(notify = true) {
+    if (this.timer !== null) { clearInterval(this.timer); this.timer = null; }
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      for (const record of Array.from(this.voices)) {
+        try {
+          record.gain.gain.cancelScheduledValues(now); record.gain.gain.setTargetAtTime(.0001, now, .012);
+          record.osc.stop(now + .055);
+        } catch (_) {}
+      }
+    }
+    this.isPlaying = false; this.endAt = 0;
+    if (notify) this.onState(false, 'STOPPED'); else this.onState(false, 'READY');
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Route planning: beam search over candidate feature vectors. It optimizes
+   continuity and a configurable target arc while preventing repeats.
+   ------------------------------------------------------------------------- */
+function targetAt(mode, t) {
+  if (mode === 'rise') return [.14 + .72*t, .10 + .68*t, .42 - .12*t, .2 + .55*t];
+  if (mode === 'contrast') { const high = Math.round(t * 7) % 2 === 0; return high ? [.78,.75,.45,.82] : [.18,.16,.58,.25]; }
+  if (mode === 'free') return [.45,.42,.45,.45];
+  const wave = Math.sin(Math.PI * t);
+  return [.22 + .48*wave, .14 + .72*wave, .48 - .12*wave, .22 + .52*(1-t)];
+}
+function routeVector(c) { const f=c.features; return [f.roughness, f.beat, f.density, f.complexity]; }
+function distanceSq(a,b) { return a.reduce((s,v,i) => s + (v-b[i])**2, 0); }
+function planTrajectory(items, length, mode, continuity, arcWeight) {
+  if (items.length < 2) return [];
+  const pool = items.slice(0, Math.min(items.length, 100));
+  const beamWidth = 64;
+  let beam = [{ path: [], used: new Set(), score: 0, last: null }];
+  for (let step = 0; step < Math.min(length, pool.length); step++) {
+    const next = [];
+    for (const state of beam) {
+      for (let i = 0; i < pool.length; i++) {
+        if (state.used.has(pool[i].id)) continue;
+        const c = pool[i], v = routeVector(c), target = targetAt(mode, step / Math.max(1, length - 1));
+        const targetCost = mode === 'free' ? 0 : distanceSq(v, target) / 4;
+        const transition = state.last ? distanceSq(v, routeVector(state.last)) / 4 : .12;
+        const labelCost = c.label === -1 ? .12 : (c.label === 1 ? -.035 : 0);
+        const increment = arcWeight * targetCost + continuity * transition + labelCost;
+        const used = new Set(state.used); used.add(c.id);
+        next.push({ path: state.path.concat(c), used, score: state.score + increment, last: c });
+      }
+    }
+    next.sort((a,b) => a.score-b.score);
+    beam = next.slice(0, beamWidth);
+    if (!beam.length) break;
+  }
+  return beam.length ? beam[0].path : [];
+}
+
+/* -------------------------------------------------------------------------
+   WebGL2 map: candidate features as points and planned path as a line strip.
+   ------------------------------------------------------------------------- */
+class FieldRenderer {
+  constructor(canvas) {
+    this.canvas = canvas; this.gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'low-power' });
+    this.points = []; this.route = []; this.pan = [0,0]; this.zoom = 1; this.drag = null; this.ready = false;
+    if (!this.gl) return;
+    const gl = this.gl;
+    const bgVS = `#version 300 es\nin vec2 a_pos; out vec2 v_uv; void main(){v_uv=a_pos*.5+.5;gl_Position=vec4(a_pos,0.,1.);}`;
+    const bgFS = `#version 300 es\nprecision highp float; in vec2 v_uv; uniform vec2 u_res; out vec4 outColor; void main(){vec2 p=(gl_FragCoord.xy/u_res-.5)*2.;vec2 f=fract((p+1.)*10.);vec2 fm=fract((p+1.)*2.);float minor=max(1.-smoothstep(.0,.012,min(min(f.x,1.-f.x),min(f.y,1.-f.y))),0.);float major=max(1.-smoothstep(.0,.018,min(min(fm.x,1.-fm.x),min(fm.y,1.-fm.y))),0.);float grid=minor*.045+major*.075;outColor=vec4(vec3(.045,.065,.078)+grid*vec3(.48,.62,.60),1.);}`;
+    const pointVS = `#version 300 es\nin vec2 a_pos;in vec4 a_color;in float a_size;uniform vec2 u_pan;uniform float u_zoom;out vec4 v_color;void main(){gl_Position=vec4((a_pos+u_pan)*u_zoom,0.,1.);gl_PointSize=a_size;v_color=a_color;}`;
+    const pointFS = `#version 300 es\nprecision highp float;in vec4 v_color;uniform float u_round;out vec4 outColor;void main(){if(u_round>.5&&length(gl_PointCoord-.5)>.49)discard;outColor=v_color;}`;
+    try {
+      this.bgProgram = this.makeProgram(bgVS,bgFS); this.pointProgram = this.makeProgram(pointVS,pointFS);
+      this.bgBuffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,this.bgBuffer); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+      this.pointBuffer = gl.createBuffer(); this.colorBuffer = gl.createBuffer(); this.sizeBuffer = gl.createBuffer();
+      this.ready = true; this.resize();
+    } catch (err) { console.error(err); this.ready = false; }
+    this.bindInput();
+    if (typeof ResizeObserver !== 'undefined') { this.resizeObserver = new ResizeObserver(() => this.resize()); this.resizeObserver.observe(canvas); }
+  }
+  shader(type, source) {
+    const gl=this.gl, sh=gl.createShader(type); gl.shaderSource(sh,source); gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const e=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw new Error(e);} return sh;
+  }
+  makeProgram(vs,fs) {
+    const gl=this.gl,p=gl.createProgram();gl.attachShader(p,this.shader(gl.VERTEX_SHADER,vs));gl.attachShader(p,this.shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;
+  }
+  resize() {
+    if(!this.ready)return; const rect=this.canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+    const w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));
+    if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;} this.render();
+  }
+  featurePoints(items) {
+    if(!items.length){this.points=[];return;}
+    // A composite vertical coordinate keeps the map informative when a
+    // chosen chord/source yields only a narrow range of sub-20 Hz beat energy.
+    // The raw beat descriptor remains separate in the candidate analysis.
+    const xs=items.map(c=>.78*c.features.roughness+.22*c.features.inharmonicity);
+    const ys=items.map(c=>.62*c.features.beat+.38*c.features.rhythmVar);
+    let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+    if(maxX-minX<.025){minX-=.05;maxX+=.05;} if(maxY-minY<.025){minY-=.05;maxY+=.05;}
+    this.points=items.map(c=>{
+      const jitter=(hashString(c.id)%1000)/1000-.5;
+      const xValue=.78*c.features.roughness+.22*c.features.inharmonicity;
+      const yValue=.62*c.features.beat+.38*c.features.rhythmVar;
+      const x=-.82+1.64*(xValue-minX)/(maxX-minX)+jitter*.009;
+      const y=-.82+1.64*(yValue-minY)/(maxY-minY)+((hashString(c.id+'y')%1000)/1000-.5)*.009;
+      let color=c.label===1?[.55,.82,.68,1]:c.label===-1?[.82,.48,.43,1]:[.48,.68,.67,.88];
+      if(c.id===selectedId)color=[.91,.78,.48,1];
+      return {id:c.id,x,y,color,size:c.id===selectedId?17:10};
+    });
+  }
+  setRoute(route) { this.route=route; this.render(); }
+  bindInput() {
+    this.canvas.addEventListener('pointerdown',e=>{this.drag={x:e.clientX,y:e.clientY,pan:this.pan.slice(),moved:false};this.canvas.setPointerCapture(e.pointerId);});
+    this.canvas.addEventListener('pointermove',e=>{if(!this.drag)return;const dx=e.clientX-this.drag.x,dy=e.clientY-this.drag.y;if(Math.abs(dx)+Math.abs(dy)>2)this.drag.moved=true;if(this.drag.moved){const r=this.canvas.getBoundingClientRect();this.pan=[this.drag.pan[0]+2*dx/r.width/this.zoom,this.drag.pan[1]-2*dy/r.height/this.zoom];this.render();}});
+    this.canvas.addEventListener('pointerup',e=>{if(this.drag&&!this.drag.moved)this.pick(e.clientX,e.clientY);this.drag=null;});
+    this.canvas.addEventListener('pointercancel',()=>{this.drag=null;});
+    this.canvas.addEventListener('wheel',e=>{e.preventDefault();this.zoom=clamp(this.zoom*(e.deltaY<0?1.12:.89),.55,4);this.render();},{passive:false});
+    this.canvas.addEventListener('dblclick',()=>{this.zoom=1;this.pan=[0,0];this.render();});
+  }
+  pick(clientX,clientY) {
+    if(!this.points.length)return;const r=this.canvas.getBoundingClientRect(),x=(clientX-r.left)/r.width*2-1,y=1-(clientY-r.top)/r.height*2;
+    let best=null,dist=Infinity;
+    for(const p of this.points){const sx=(p.x+this.pan[0])*this.zoom,sy=(p.y+this.pan[1])*this.zoom;const d=Math.hypot((sx-x)*r.width/2,(sy-y)*r.height/2);if(d<dist){dist=d;best=p;}}
+    if(best&&dist<24)selectCandidate(best.id);
+  }
+  render() {
+    if(!this.ready)return;const gl=this.gl,w=this.canvas.width,h=this.canvas.height;if(!w||!h)return;
+    gl.viewport(0,0,w,h);gl.disable(gl.BLEND);gl.useProgram(this.bgProgram);
+    const bgLoc=gl.getAttribLocation(this.bgProgram,'a_pos');gl.bindBuffer(gl.ARRAY_BUFFER,this.bgBuffer);gl.enableVertexAttribArray(bgLoc);gl.vertexAttribPointer(bgLoc,2,gl.FLOAT,false,0,0);
+    gl.uniform2f(gl.getUniformLocation(this.bgProgram,'u_res'),w,h);gl.drawArrays(gl.TRIANGLES,0,6);
+    if(!this.points.length&&!this.route.length)return;
+    gl.useProgram(this.pointProgram);gl.uniform2f(gl.getUniformLocation(this.pointProgram,'u_pan'),this.pan[0],this.pan[1]);gl.uniform1f(gl.getUniformLocation(this.pointProgram,'u_zoom'),this.zoom);
+    const pos=this.points.flatMap(p=>[p.x,p.y]),colors=this.points.flatMap(p=>p.color),dpr=Math.min(2,window.devicePixelRatio||1),sizes=this.points.map(p=>p.size*dpr);
+    const bind=(buffer,data,location,size)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,size,gl.FLOAT,false,0,0);};
+    bind(this.pointBuffer,pos,gl.getAttribLocation(this.pointProgram,'a_pos'),2);
+    bind(this.colorBuffer,colors,gl.getAttribLocation(this.pointProgram,'a_color'),4);
+    bind(this.sizeBuffer,sizes,gl.getAttribLocation(this.pointProgram,'a_size'),1);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1f(gl.getUniformLocation(this.pointProgram,'u_round'),1);gl.drawArrays(gl.POINTS,0,this.points.length);
+    if(this.route.length>1){
+      const routePos=this.route.map(c=>this.points.find(p=>p.id===c.id)).filter(Boolean);
+      if(routePos.length>1){const data=routePos.flatMap(p=>[p.x,p.y]);bind(this.pointBuffer,data,gl.getAttribLocation(this.pointProgram,'a_pos'),2);gl.disableVertexAttribArray(gl.getAttribLocation(this.pointProgram,'a_color'));gl.vertexAttrib4f(gl.getAttribLocation(this.pointProgram,'a_color'),.85,.72,.42,.85);gl.disableVertexAttribArray(gl.getAttribLocation(this.pointProgram,'a_size'));gl.vertexAttrib1f(gl.getAttribLocation(this.pointProgram,'a_size'),2.1*dpr);gl.uniform1f(gl.getUniformLocation(this.pointProgram,'u_round'),0);gl.drawArrays(gl.LINE_STRIP,0,routePos.length);}
+    }
+    gl.disable(gl.BLEND);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   UI: DOM is constructed with textContent rather than injecting candidate data.
+   ------------------------------------------------------------------------- */
+const $ = id => document.getElementById(id);
+function showToast(message) {
+  const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300);
+}
+function setAudioState(playing, mode) {
+  $('audioDot').className=`dot ${playing?'good':''}`;
+  $('audioStatus').textContent=playing?`AUDIO ${mode}`:'AUDIO READY';
+  $('stopBtn').disabled=!playing;
+}
+function el(tag, className, text) { const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node; }
+const renderer = new FieldRenderer($('fieldCanvas'));
+if(!renderer.gl){$('webglDot').className='dot warn';$('webglStatus').textContent='WEBGL2 UNAVAILABLE';$('fieldCanvas').outerHTML='<div style="padding:28px;color:#d5b978;font:11px ui-monospace,monospace">WebGL2 is unavailable in this browser. Candidate generation and audio remain usable.</div>';}
+else if(!renderer.ready){$('webglDot').className='dot warn';$('webglStatus').textContent='WEBGL2 INIT ERROR';}
+const audio = new AudioEngine(setAudioState);
+
+function selectedCandidate() { return activeBank()?.items.find(c=>c.id===selectedId)||null; }
+function selectCandidate(id) {
+  if(!activeBank()?.items.some(c=>c.id===id))return;
+  selectedId=id;renderAll();
+}
+function renderBankSelect() {
+  const select=$('bankSelect');select.replaceChildren();
+  for(const bank of banks){const option=el('option','',bank.name);option.value=bank.id;select.append(option);}
+  select.value=activeBankId;
+}
+function renderCandidates() {
+  const bank=activeBank();const list=$('candidateList');list.replaceChildren();
+  const query=$('searchCandidates').value.trim().toLowerCase();
+  let items=sortItems(bank?.items||[]);
+  if(relatedIds)items=items.filter(c=>relatedIds.includes(c.id));
+  if(query)items=items.filter(c=>`${c.id} ${c.name} ${c.mode} ${c.scale} ${c.events.map(e=>e.ratioLabel).join(' ')}`.toLowerCase().includes(query));
+  if(!items.length){list.append(el('div','candidate-empty',bank?.items.length?'No candidates match this filter.':'The autosopher is empty. Generate a candidate field to populate this memory bank.'));}
+  items.forEach((c,index)=>{
+    const card=el('article',`candidate ${c.id===selectedId?'selected':''}`);
+    const main=el('button','candidate-main');main.type='button';main.addEventListener('click',()=>selectCandidate(c.id));
+    main.append(el('span','candidate-no',String(index+1).padStart(2,'0')));
+    main.append(el('span','candidate-name',c.name));
+    main.append(el('span','candidate-meta',`${c.events.length} EVT`));card.append(main);
+    const tags=el('div','candidate-features');
+    tags.append(el('span','tag',`R ${c.features.roughness.toFixed(2)}`));
+    tags.append(el('span','tag good',`B ${c.features.beat.toFixed(2)}`));
+    tags.append(el('span','tag',`M ${c.features.motion.toFixed(2)}`));
+    if(c.label===1)tags.append(el('span','tag good','PREFERRED'));
+    if(c.label===-1)tags.append(el('span','tag warn','AVOIDED'));
+    card.append(tags);
+    const actions=el('div','candidate-actions');
+    const like=el('button',`btn ${c.label===1?'active-like':''}`,'Prefer');like.type='button';like.addEventListener('click',e=>{e.stopPropagation();setLabel(c.id,c.label===1?0:1);});
+    const avoid=el('button',`btn ${c.label===-1?'active-avoid':''}`,'Avoid');avoid.type='button';avoid.addEventListener('click',e=>{e.stopPropagation();setLabel(c.id,c.label===-1?0:-1);});
+    const drop=el('button','btn subtle','Remove');drop.type='button';drop.addEventListener('click',e=>{e.stopPropagation();removeCandidate(c.id);});
+    actions.append(like,avoid,drop);card.append(actions);list.append(card);
+  });
+  $('bankCount').textContent=`${bank?.items.length||0} / ${bank?.capacity||160}`;
+  $('mapCount').textContent=`${bank?.items.length||0} CANDIDATES / ${selectedCandidate()?'1 SELECTED':'0 SELECTED'}`;
+  $('bankFooter').textContent=`${bank?.name.toUpperCase()||'LOCAL MEMORY'} / ${bank?.items.length||0} STORED`;
+  renderer.featurePoints(bank?.items||[]);renderer.setRoute(currentRoute);
+}
+function renderDetail() {
+  const c=selectedCandidate();
+  if(!c){$('detailName').textContent='No candidate selected';$('detailId').textContent='—';$('featureGrid').replaceChildren();$('eventRow').replaceChildren(el('span','route-empty','Generate a field to inspect candidate events.'));return;}
+  $('detailName').textContent=c.name;$('detailId').textContent=c.id;
+  const metrics=[['Roughness',c.features.roughness.toFixed(3)],['Beat energy',c.features.beat.toFixed(3)],['Beat centre',`${c.features.pulseHz.toFixed(2)} Hz`],['Motion',c.features.motion.toFixed(3)],['Inharmonicity',c.features.inharmonicity.toFixed(3)],['Density',c.features.density.toFixed(3)],['Complexity',c.features.complexity.toFixed(3)],['Field score',c.score.toFixed(3)]];
+  const grid=$('featureGrid');grid.replaceChildren();for(const [label,value] of metrics){const m=el('div','metric');m.append(el('small','',label),el('strong','',value));grid.append(m);}
+  const row=$('eventRow');row.replaceChildren();
+  for(const [i,event] of c.events.entries()){
+    const cell=el('div','event-cell');cell.append(el('b','',`STEP ${event.step.toFixed(2)}`),el('span','',event.ratioLabel),el('small','',`${(c.baseFreq*event.ratio).toFixed(1)} Hz`));row.append(cell);
+  }
+  const source=SOURCES[c.sourceId]?.label||c.sourceId;
+  $('detailNote').textContent=`${c.mode} function · ${c.scale} pitch field · ${source} spectrum · ${c.chordId} chord. The spectral estimator compares ${c.features.spectrumPairs.toFixed(0)} weighted partial-pair interactions (intra-chord and overlapping-chord). Sub-20 Hz components are retained as pulse cues; faster close components contribute to roughness. Exact event ratios are in Q(√2, √3, √5), converted to floating point only for analysis/playback.`;
+}
+function renderRoute() {
+  const strip=$('routeStrip');strip.replaceChildren();
+  if(!currentRoute.length){strip.append(el('span','route-empty','Plan a path through the candidate field. Repeated candidates are excluded while the pool permits.'));$('routeStatus').textContent='NO ROUTE';$('playRouteBtn').disabled=true;return;}
+  currentRoute.forEach((c,i)=>{const chip=el('span','route-chip',`${String(i+1).padStart(2,'0')} · ${c.name.split('/')[0].trim()}`);chip.title=c.id;chip.addEventListener('click',()=>selectCandidate(c.id));strip.append(chip);});
+  const shape=$('routeMode').selectedOptions[0].textContent.toUpperCase();$('routeStatus').textContent=`${currentRoute.length} STOPS / ${shape}`;$('playRouteBtn').disabled=false;
+}
+function renderAll() {
+  updateSVM();renderBankSelect();renderCandidates();renderDetail();renderRoute();
+}
+function setLabel(id,label) {
+  const c=activeBank()?.items.find(x=>x.id===id);if(!c)return;c.label=label;updateSVM();saveMemory();renderAll();
+}
+function removeCandidate(id) {
+  const bank=activeBank();if(!bank)return;bank.items=bank.items.filter(c=>c.id!==id);
+  if(selectedId===id)selectedId=bank.items[0]?.id||'';
+  relatedIds=null;
+  currentRoute=currentRoute.filter(c=>c.id!==id);currentRouteIds=currentRoute.map(c=>c.id);
+  saveMemory();renderAll();
+}
+function generateField() {
+  const cfg=configFromUI(),bank=activeBank();if(!bank)return;
+  const baseSeed=(Number($('seed').value)||1)>>>0,count=Number($('candidateCount').value)||32;
+  let generated=[];
+  for(let i=0;i<count;i++){
+    const seed=(baseSeed+Math.imul(i+1,0x9E3779B1))>>>0;
+    const c=createCandidate(seed,cfg,++serialCounter);bank.add(c);generated.push(c);
+  }
+  selectedId=generated[0]?.id||selectedId;currentRoute=[];currentRouteIds=[];relatedIds=null;
+  $('seed').value=String((baseSeed+0x6D2B79F5)>>>0);saveMemory();renderAll();showToast(`${generated.length} candidates added to ${bank.name}`);
+}
+function planRouteNow() {
+  const bank=activeBank();if(!bank||bank.items.length<2){showToast('Generate or import at least two candidates first.');return;}
+  const ordered=sortItems(bank.items);
+  const length=Number($('routeLength').value)||8;
+  currentRoute=planTrajectory(ordered,length,$('routeMode').value,Number($('continuity').value),Number($('arcWeight').value));
+  currentRouteIds=currentRoute.map(c=>c.id);renderer.setRoute(currentRoute);renderRoute();
+  if(currentRoute.length){selectCandidate(currentRoute[0].id);showToast(`Trajectory planned: ${currentRoute.length} distinct candidates`);}
+}
+
+const bindRange=(id,out,format=v=>Number(v).toFixed(2))=>{$(id).addEventListener('input',()=>$(out).textContent=format($(id).value));};
+bindRange('complexity','complexityOut');bindRange('density','densityOut');bindRange('swing','swingOut');bindRange('volume','volumeOut');bindRange('continuity','continuityOut');bindRange('arcWeight','arcWeightOut');
+$('volume').addEventListener('input',()=>audio.setVolume(Number($('volume').value)));
+$('generateBtn').addEventListener('click',generateField);
+$('playBtn').addEventListener('click',async()=>{try{const c=selectedCandidate();if(!c)throw new Error('Select or generate a candidate first');await audio.play([c],$('bpm').value,$('loopToggle').checked);}catch(err){showToast(err.message);}});
+$('playRouteBtn').addEventListener('click',async()=>{try{if(!currentRoute.length)throw new Error('Plan a trajectory first');await audio.play(currentRoute,$('bpm').value,$('loopToggle').checked);}catch(err){showToast(err.message);}});
+$('stopBtn').addEventListener('click',()=>audio.stop());
+$('planBtn').addEventListener('click',planRouteNow);
+$('sortMode').addEventListener('change',()=>{updateSVM();renderCandidates();renderer.render();});
+$('searchCandidates').addEventListener('input',renderCandidates);
+$('bankSelect').addEventListener('change',()=>{activeBankId=$('bankSelect').value;selectedId=activeBank()?.items[0]?.id||'';currentRoute=[];relatedIds=null;updateSVM();saveMemory();renderAll();});
+$('newBankBtn').addEventListener('click',()=>{
+  const name=$('newBankName').value.trim();if(!name){showToast('Enter a name for the new autosopher.');return;}
+  const bank=makeBank(name);banks.unshift(bank);activeBankId=bank.id;selectedId='';currentRoute=[];relatedIds=null;$('newBankName').value='';saveMemory();renderAll();showToast(`Created ${name}`);
+});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('exportBtn').addEventListener('click',()=>{
+  const bank=activeBank();if(!bank)return;
+  const payload={format:'ostinato-field-lab',version:1,field:'Q(sqrt(2),sqrt(3),sqrt(5))',bank:{name:bank.name,capacity:bank.capacity},candidates:bank.items};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${bank.name.replace(/[^a-z0-9_-]+/gi,'_')}.ostinato.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Autosopher exported as JSON');
+});
+$('importFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const data=JSON.parse(await file.text());const imported=Array.isArray(data)?data:data.candidates;
+    if(!Array.isArray(imported))throw new Error('The file does not contain a candidates array');
+    const bank=activeBank();let count=0;relatedIds=null;
+    for(const raw of imported){if(!validCandidate(raw))continue;
+      const c=raw;
+      // Reject malformed field coefficients before admitting data to the archive.
+      for(const event of c.events){if(event.ratioCoeffs)FieldElement.deserialize(event.ratioCoeffs);if(!Number.isFinite(event.ratio)||event.ratio<=0)throw new Error('Invalid event ratio in import');}
+      if(bank.add(c))count++;
+    }
+    saveMemory();renderAll();showToast(`Imported ${count} candidates`);
+  }catch(err){showToast(`Import failed: ${err.message}`);}finally{e.target.value='';}
+});
+$('importFile').addEventListener('click',()=>{});
+$('bankFooter').addEventListener('dblclick',()=>$('importFile').click());
+$('deleteBankBtn').addEventListener('click',()=>{
+  if(banks.length<=1){showToast('Keep at least one autosopher bank.');return;}
+  const removed=activeBank();banks=banks.filter(b=>b.id!==activeBankId);activeBankId=banks[0].id;selectedId=activeBank()?.items[0]?.id||'';currentRoute=[];currentRouteIds=[];relatedIds=null;saveMemory();renderAll();showToast(`Deleted ${removed?.name||'autosopher'}`);
+});
+let relatedIds=null;
+$('relatedBtn').addEventListener('click',()=>{
+  const c=selectedCandidate();if(!c){showToast('Select a candidate first.');return;}
+  relatedIds=activeBank().retrieve(c,12).map(x=>x.id);renderCandidates();$('relatedBtn').classList.add('primary');
+});
+$('allCandidatesBtn').addEventListener('click',()=>{relatedIds=null;renderCandidates();$('relatedBtn').classList.remove('primary');});
+$('newBankName').addEventListener('keydown',e=>{if(e.key==='Enter')$('newBankBtn').click();});
+
+/* Startup self-checks: field identities and safe generator invariants. */
+function selfCheck() {
+  const a=F.sqrt2, product=a.mul(a).toNumber();
+  const ratio=F.q(3,2).div(F.q(9,8));
+  if(Math.abs(product-2)>1e-9||Math.abs(ratio.toNumber()-4/3)>1e-9)throw new Error('Exact field arithmetic self-check failed');
+  const back=ratio.mul(F.q(9,8));if(Math.abs(back.toNumber()-1.5)>1e-9)throw new Error('Field multiplication self-check failed');
+  const radicalProduct=F.sqrt2.mul(F.sqrt3);
+  if(radicalProduct.toString()!=='√6')throw new Error('Quadratic basis product self-check failed');
+  const phiIdentity=F.phi.mul(F.phi).sub(F.phi).sub(F.q(1));
+  if(Math.abs(phiIdentity.toNumber())>1e-9)throw new Error('Golden field identity self-check failed');
+  if(Math.abs(F.phi.mul(F.phi.inverse()).toNumber()-1)>1e-9)throw new Error('Field inversion self-check failed');
+}
+loadMemory();
+try{selfCheck();$('webglStatus').textContent=renderer.ready?'WEBGL2 READY':'WEBGL2 UNAVAILABLE';}
+catch(err){console.error(err);showToast(err.message);}
+renderAll();
+if(activeBank()?.items.length===0)generateField();
+
+// A narrow test surface is intentionally exposed for browser-console diagnostics.
+window.OstinatoLab = Object.freeze({
+  field: Object.freeze({ rational:(n,d=1)=>F.q(n,d).toString(), sqrt2:F.sqrt2.toString(), phi:F.phi.toString(), multiply:(a,b)=>a.mul(b).toString() }),
+  inspect:()=>({banks:banks.map(b=>({name:b.name,count:b.items.length})),selected:selectedId,route:currentRouteIds.slice(),svmPairs:svm.pairs,webgl:renderer.ready,audio:audio.ctx?.state||'uninitialized',activeOscillators:audio.voices.size,maxOscillators:audio.maxVoices,featureRanges:(()=>{const a=activeBank()?.items||[];const r=k=>({min:Math.min(...a.map(c=>c.features[k]||0)),max:Math.max(...a.map(c=>c.features[k]||0))});return a.length?{beat:r('beat'),rhythmVar:r('rhythmVar'),roughness:r('roughness'),motion:r('motion')}:{}})()}),
+  regenerate:generateField,plan:planRouteNow
+});
+})();
+</script>
+</body>
+</html>
